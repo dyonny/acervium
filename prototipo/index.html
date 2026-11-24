@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acervia — protótipo v2.2</title>
+<title>Acervia — protótipo v3</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/acervia-simbolo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -42,9 +45,10 @@ abbr{text-decoration:underline dotted;cursor:help}
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
 
 .app>aside{background:var(--blue);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{display:flex;gap:10px;align-items:center;padding:2px 8px 14px}
-.brand b{font-size:22px;letter-spacing:-.01em}
-.brand small{display:block;font-size:12px;opacity:.8;line-height:1.3}
+.brand{display:block;background:#fefefe;border-radius:8px;padding:10px 12px;margin:0 2px 14px;text-decoration:none}
+.brand img{display:block;height:auto}
+.brand-full{width:100%}
+.brand-sym{display:none;width:36px}
 .muni{display:block;width:100%;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.2);border-radius:8px;padding:9px 12px;text-align:left;color:#fff;margin-bottom:10px;cursor:pointer;min-height:44px}
 .muni span{display:block;font-size:12px;opacity:.8}
 nav h2{font-size:13px;font-weight:500;opacity:.75;margin:14px 10px 4px}
@@ -266,7 +270,7 @@ dialog h2{font-size:21px}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
 .app>aside{position:static;height:auto;padding:10px}
 nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}nav a{white-space:nowrap;flex:none}
-.brand{padding-bottom:8px}.muni{margin-bottom:8px}
+.brand{display:inline-block;background:none;padding:0;margin:0 8px 8px 0;vertical-align:middle}.brand-full{display:none}.brand-sym{display:block}.muni{margin-bottom:8px}
 .ex{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;display:none}.side.open{display:block}.ftoggle{display:inline-flex}}
 @media(max-width:600px){.g4,.g2{grid-template-columns:minmax(0,1fr)}.who span{display:none}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}
@@ -278,10 +282,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <a class="skip" href="#main">Ir para o conteúdo</a>
 <div class="app">
 <aside>
-  <div class="brand">
-    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="26" rx="4" fill="#c9a26b"/><rect x="4" y="9" width="32" height="7" rx="3" fill="#b48d58"/><rect x="15" y="20" width="10" height="4" rx="2" fill="#2a1d0a" opacity=".55"/><circle cx="31" cy="9" r="7" fill="#fff"/><path d="M27.8 9.2l2.2 2.2 4-4.2" stroke="#5b3fc4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><b>Acervia</b><small>Digitalização e Arquivo Público Municipal</small></div>
-  </div>
+  <a class="brand" href="#painel" aria-label="Acervia: ir para o painel">
+    <img class="brand-full" src="assets/acervia-logomarca.png" alt="" width="1601" height="480">
+    <img class="brand-sym" src="assets/acervia-simbolo.png" alt="" width="256" height="256">
+  </a>
   <button class="muni" id="muniBtn" type="button"><span>Órgão</span>Prefeitura de Vila Serena – MA</button>
   <nav id="nav" aria-label="Módulos"></nav>
 </aside>
