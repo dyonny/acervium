@@ -76,6 +76,11 @@ main{padding:0 0 60px;outline:none}
 .top .q input{border:0;background:none;padding:10px 0;width:100%;font-size:16px;outline:none}
 .top .q:focus-within{outline:3px solid var(--focus);outline-offset:1px}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:var(--r);overflow:hidden;flex:none}
+.seg button{border:0;border-inline-start:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:14px;padding:0 11px;min-height:36px;cursor:pointer}
+.seg button:first-child{border-inline-start:0}.seg button:hover{background:var(--surf2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button:focus-visible{outline-offset:-3px}
 .av{width:34px;height:34px;border-radius:50%;background:var(--navy2);color:#FEFEFE;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 .page{padding:22px clamp(16px,3vw,28px);max-width:1440px}
 .ph{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
@@ -304,7 +309,7 @@ nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}
 .ex{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;display:none}.side.open{display:block}.ftoggle{display:inline-flex}}
 @media(max-width:600px){.g4,.g2{grid-template-columns:minmax(0,1fr)}.who span{display:none}
 .top{flex-wrap:wrap;position:static;gap:8px}.cert .bar{display:none}.cert td:nth-child(2){width:auto!important}.cert .sg-t{display:block}.who label[for=perfil]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.views{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chipb{flex:none}.top .q{flex:1 1 100%;max-width:none}.who{width:100%;margin-left:0}.who #perfil{flex:1}
+.views{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chipb{flex:none}.top .q{flex:1 1 100%;max-width:none}.who{width:100%;margin-left:0;flex-wrap:wrap}.who #perfil{flex:1}.seg{flex:1 1 100%}.seg button{flex:1;min-height:40px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}
 .prov{grid-template-columns:44px minmax(0,1fr)}.prov>:last-child{grid-column:1/-1}}
 </style>
@@ -330,7 +335,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <input id="qtop" placeholder="Buscar documento, nome, CPF, nº do processo…" autocomplete="off">
       <button class="btn sm" type="submit">Buscar</button>
     </form>
-    <div class="who"><label for="tema">Tema</label><select id="tema" class="i" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><label for="perfil">Ver como <span class="sr">(simulação de perfil)</span></label><select id="perfil" class="i" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"></select><div class="av" id="av" aria-hidden="true">RM</div></div>
+    <div class="who"><div class="seg" role="group" aria-label="Tema de cores"><button type="button" data-tema="" aria-pressed="true">Automático</button><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></div><label for="perfil">Ver como <span class="sr">(simulação de perfil)</span></label><select id="perfil" class="i" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"></select><div class="av" id="av" aria-hidden="true">RM</div></div>
   </div>
   <div class="page" id="view"></div>
 </main>
@@ -977,6 +982,7 @@ window.addEventListener('hashchange',()=>{if(render()){window.scrollTo(0,0);$('#
 
 /* =================== eventos =================== */
 document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDefault();$('#main').focus();return}const t=e.target.closest('button,a,[role=option]');if(!t)return;const D=t.dataset;
+ if(D.tema!==undefined){aplicarTema(D.tema);try{localStorage.setItem('acervia-tema',D.tema)}catch(_){}return}
  if(t.getAttribute('role')==='option'){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
@@ -1028,7 +1034,6 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
   case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
- if(t.id==='tema'){aplicarTema(t.value);try{localStorage.setItem('acervia-tema',t.value)}catch(_){}return}
  if(t.id==='perfil'){SERVIDOR.entrar(t.value);carregar();const s=SESS();$('#av').textContent=s.ini;
   EX.sel.clear();EX.act=0;SIGS.forEach(([k])=>{if(!podeNivel(k))EX.sigs.delete(k)});if(EX.vw==='sig')EX.vw=null;
   render();toast(`Vendo como ${s.nome} (${s.papel}): ${fmt(N)} documentos liberados pelo servidor`);return}
@@ -1043,8 +1048,8 @@ document.addEventListener('submit',e=>{const id=e.target.id;
  if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;render();$('#bq').focus()}
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;if(location.hash==='#busca')render();else location.hash='busca'}
  if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}});
-function aplicarTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
-{let v='';try{v=localStorage.getItem('acervia-tema')||''}catch(_){}aplicarTema(v);$('#tema').value=v}
+function aplicarTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;$$('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===v))}
+{let v='';try{v=localStorage.getItem('acervia-tema')||''}catch(_){}aplicarTema(v)}
 $('#perfil').innerHTML=SERVIDOR.perfis().map(p=>`<option value="${p.k}" ${p.k===SESS().k?'selected':''}>${esc(p.nome)} · ${esc(p.papel)}</option>`).join('');
 render();
 }
