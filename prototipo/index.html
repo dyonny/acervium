@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acervia — protótipo v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ferramenta de trabalho de repartição pública: calma, densa, legível, sem enfeite.
+IDEA: o livro de registro do arquivo municipal; cada documento recebe o carimbo "confere com o original".
+PICTURE: o explorador do acervo (histograma por ano + lista de milhares de documentos) e o selo em tinta violeta.
+COLOUR and TYPE: azul polipropileno das caixas-arquivo (dominante), kraft (apoio), violeta de carimbo (acento). Atkinson Hyperlegible Next + Mono para hashes e protocolos.
+LAYOUT: barra lateral por camadas; explorador em três colunas (árvore e filtros | resultados | pré-visualização); empilha abaixo de 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0e131d);--surf:light-dark(#ffffff,#161d2b);--surf2:light-dark(#f7f8fa,#1c2536);
+--ink:light-dark(#14202b,#e6eaf2);--mut:light-dark(#566170,#a3aec0);--line:light-dark(#dfe3e9,#2a3449);
+--blue:light-dark(#1f4e8c,#1b3f72);--blue-soft:light-dark(#e6eef8,#1b2a44);--blue-txt:light-dark(#1f4e8c,#9cc0f2);
+--kraft:light-dark(#c9a26b,#b48d58);--kraft-soft:light-dark(#f4ead9,#2e2618);
+--stamp:light-dark(#5b3fc4,#a796ff);--stamp-on:light-dark(#fff,#14112a);--stamp-soft:light-dark(#efebff,#241e44);
+--ok:light-dark(#23674a,#6fd3a5);--ok-soft:light-dark(#e3f1ea,#163126);
+--warn:light-dark(#8a5300,#f0b45a);--warn-soft:light-dark(#fbefd9,#33270f);
+--bad:light-dark(#a8382f,#f38c82);--bad-soft:light-dark(#fbe6e3,#3a1d1b);
+--focus:light-dark(#5b3fc4,#c9bcff);
+--r:10px;--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue-txt)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app>aside :focus-visible{outline-color:#fff}
+.btn.p:focus-visible,.btn.s:focus-visible{outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:50;background:var(--surf);padding:10px 14px;border-radius:8px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+abbr{text-decoration:underline dotted;cursor:help}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+
+.app>aside{background:var(--blue);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 8px 14px}
+.brand b{font-size:22px;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;opacity:.8;line-height:1.3}
+.muni{display:block;width:100%;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.2);border-radius:8px;padding:9px 12px;text-align:left;color:#fff;margin-bottom:10px;cursor:pointer;min-height:44px}
+.muni span{display:block;font-size:12px;opacity:.8}
+nav h2{font-size:13px;font-weight:500;opacity:.75;margin:14px 10px 4px}
+nav a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px;min-height:40px}
+nav a:hover{background:rgb(255 255 255/.09)}
+nav a[aria-current=page]{background:#fff;color:#1f4e8c;font-weight:700}
+nav a .n{margin-left:auto;font-size:12px;background:var(--kraft);color:#2a1d0a;border-radius:20px;padding:1px 8px;font-weight:700}
+nav svg{width:18px;height:18px;flex:none}
+main{padding:0 0 60px;outline:none}
+.top{display:flex;gap:12px;align-items:center;padding:12px clamp(16px,3vw,28px);background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .q{flex:1;display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:0 4px 0 12px;max-width:600px}
+.top .q input{border:0;background:none;padding:10px 0;width:100%;font-size:16px;outline:none}
+.top .q:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-left:auto}
+.av{width:34px;height:34px;border-radius:50%;background:var(--kraft);color:#2a1d0a;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.page{padding:22px clamp(16px,3vw,28px);max-width:1440px}
+.ph{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1:focus{outline:none}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.015em;outline:none}
+.ph p{margin:6px 0 0;color:var(--mut);max-width:72ch}
+h2,.h2{font-size:18px;margin:0 0 12px;font-weight:700}
+h3,.h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:14px}
+.kpi .d{font-size:13px;margin-top:6px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:9px 15px;min-height:44px;cursor:pointer;font-weight:500;font-size:15px;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.s{background:var(--stamp);border-color:var(--stamp);color:var(--stamp-on)}
+.btn.d{color:var(--bad)}
+.btn.sm{min-height:36px;padding:5px 11px;font-size:14px}
+.btn[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue-txt);color:var(--blue-txt);font-weight:700}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:1px 9px;border-radius:20px;background:var(--surf2);border:1px solid var(--line);white-space:nowrap;line-height:1.6}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.tag.ia{background:var(--stamp-soft);color:var(--stamp);border-color:transparent;font-weight:700}
+.tag.blue{background:var(--blue-soft);color:var(--blue-txt);border-color:transparent}
+.mono{font-family:var(--mono);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+caption{text-align:left;font-weight:700;font-size:18px;padding-bottom:10px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.meta th{color:var(--mut);font-weight:400;font-size:15px;width:42%;border-bottom:1px solid var(--line);vertical-align:top;padding:10px}
+.bar{height:8px;background:var(--surf2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar.w i{background:var(--warn)}.bar.b i{background:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.list{display:grid;gap:10px}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);font-size:15px}
+.alert b{display:block}
+.lvl{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;height:fit-content;white-space:nowrap}
+.lvl.u{background:var(--bad-soft);color:var(--bad)}.lvl.a{background:var(--warn-soft);color:var(--warn)}.lvl.i{background:var(--stamp-soft);color:var(--stamp)}.lvl.k{background:var(--ok-soft);color:var(--ok)}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:2px solid var(--acc,#1f4e8c);outline-offset:2px}
+.answer{border-left:4px solid var(--stamp);background:var(--stamp-soft);padding:14px 16px;border-radius:0 8px 8px 0;margin-bottom:16px}
+.note{font-size:13px;color:var(--mut);margin-top:28px}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+.err{color:var(--bad);font-size:14px;margin:0}
+.empty{text-align:center;padding:30px;color:var(--mut)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);counter-increment:s}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--surf2);border:1px solid var(--line)}
+.steps li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.steps li.now::before{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* ======== explorador ======== */
+.views{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chipb{border:1px solid var(--line);background:var(--surf);border-radius:20px;padding:6px 13px;min-height:36px;cursor:pointer;font-size:14px}
+.chipb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hist{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 10px;margin-bottom:14px}
+.hbars{display:flex;align-items:flex-end;gap:3px;height:92px;margin-top:8px}
+.hb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.hb i{display:block;background:light-dark(#1f4e8c,#5b8fd6);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.hb:hover i{opacity:1}
+.hb[aria-pressed=true] i{background:var(--stamp);opacity:1}
+.hb.dim i{opacity:.3}
+.hx{display:flex;gap:3px;margin-top:4px}
+@media (forced-colors:active){.hb i{background:CanvasText;forced-color-adjust:none}.hb[aria-pressed=true] i{background:Highlight}.hb.dim i{opacity:.4}.vr.act,.gc.act{outline:2px solid Highlight;outline-offset:-2px}.cx{border:1px solid CanvasText}}
+.hsc{overflow-x:auto;padding-bottom:2px}.hsc>.hbars,.hsc>.hx{min-width:calc(22*27px)}.hb{min-width:24px}
+.hx span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ex{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.side{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.side .h3{margin:14px 6px 6px;font-size:13px;color:var(--mut);font-weight:500}
+.side .h3:first-child{margin-top:2px}
+.tn{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14.5px;min-height:36px}
+.tn:hover{background:var(--surf2)}
+.tn[aria-current=true]{background:var(--blue-soft);color:var(--blue-txt);font-weight:700}
+.tn .c{margin-left:auto;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tn.sub{padding-left:22px;font-size:14px}
+.fc{display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:14.5px;cursor:pointer;border-radius:6px;min-height:34px}
+.fc:hover{background:var(--surf2)}
+.fc input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.fc .c{margin-left:auto;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.res{container-type:inline-size;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tb .fq{flex:1;min-width:180px}
+.tb input,.tb select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surf2);min-height:38px;font-size:15px;width:100%}
+.crumbs{font-size:14px;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs button{border:1px solid var(--line);background:var(--surf2);border-radius:20px;padding:1px 9px;cursor:pointer;font-size:13px}
+.vh,.vr{display:grid;grid-template-columns:28px 40px minmax(0,3fr) minmax(0,1.1fr) 52px 58px 128px 92px;gap:10px;align-items:center;padding:0 12px}
+.vh{height:38px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line);background:var(--surf2)}
+.vh button{border:0;background:none;color:inherit;font-size:13px;cursor:pointer;padding:0;text-align:left}
+.vh button[aria-sort]{color:var(--ink);font-weight:700}
+.vl{height:max(440px,calc(100vh - 430px));overflow-y:auto;position:relative;outline:none}
+.vl:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
+.vin{position:relative}
+.vrows{position:absolute;left:0;right:0;top:0}
+.vr{height:52px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.vr:hover{background:var(--surf2)}
+.vr.act{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue-txt)}
+.vr[aria-selected=true] .ck{background:var(--blue);border-color:var(--blue);color:#fff}
+.ck{width:20px;height:20px;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.ti{display:grid;line-height:1.25;overflow:hidden}
+.ti b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tipo{width:36px;height:30px;border-radius:6px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;letter-spacing:.02em}
+.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard{position:absolute;padding:6px}
+.gc{height:100%;border:1px solid var(--line);border-radius:8px;background:var(--surf);padding:10px;display:grid;grid-template-rows:auto 1fr;gap:8px;cursor:pointer}
+.gc:hover{border-color:var(--mut)}
+.gc.act{border-color:var(--blue-txt);box-shadow:0 0 0 2px var(--blue-txt)}
+.gc[aria-selected=true]{background:var(--blue-soft)}
+.thumb{height:118px;border-radius:4px;background:light-dark(#fffdf8,#202838);border:1px solid var(--line);position:relative;overflow:hidden;padding:10px 12px}
+.thumb i{display:block;height:4px;border-radius:2px;background:light-dark(#d9dde4,#3a4560);margin:6px 0}
+.thumb .band{position:absolute;left:0;right:0;top:0;height:5px}
+.thumb .ms{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border:2px solid var(--stamp);border-radius:50%;color:var(--stamp);display:grid;place-items:center;font-size:12px;font-weight:800;transform:rotate(-12deg)}
+.thumb .gck{position:absolute;left:8px;bottom:8px}
+.gc b{font-weight:500;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc small{font-size:12.5px;color:var(--mut)}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:var(--surf2)}
+.pv{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.mini{aspect-ratio:210/297;max-height:270px;margin:0 auto 12px;background:light-dark(#fffdf8,#202838);border:1px solid var(--line);border-radius:4px;padding:12% 12%;position:relative;overflow:hidden}
+.mini i{display:block;height:5px;border-radius:3px;background:light-dark(#d9dde4,#3a4560);margin:7px 0}
+.mini .ms{position:absolute;right:9%;bottom:8%;width:34%;aspect-ratio:1;border:3px solid var(--stamp);border-radius:50%;transform:rotate(-10deg);color:var(--stamp);display:grid;place-items:center;font-size:11px;font-weight:800;text-align:center;line-height:1.15}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
+.dl dt{color:var(--mut)}.dl dd{margin:0}
+.ftoggle{display:none}
+/* acervo físico */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:6px}
+.shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.est{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.est .h3{display:flex;justify-content:space-between}
+.prat{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:6px 0;border-bottom:3px solid light-dark(#cfd4dc,#323d55);margin-bottom:8px}
+.cx{aspect-ratio:3/4;border-radius:3px;border:0;cursor:pointer;padding:0;box-shadow:inset 0 -6px 0 rgb(0 0 0/.14)}
+.s0{background:var(--kraft)}
+.s1{background:repeating-linear-gradient(135deg,var(--warn) 0 4px,light-dark(#e9b65e,#7a5a1f) 4px 8px)}
+.s2{background:var(--blue)}
+.s3{background:var(--ok)}
+.s4{background:repeating-linear-gradient(45deg,light-dark(#9aa3b0,#56637d) 0 3px,light-dark(#d5d9e0,#2c3548) 3px 7px)}
+.cx[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.cx:hover{transform:translateY(-2px)}}
+/* kanban */
+.kan{display:grid;grid-template-columns:repeat(6,minmax(205px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--surf2);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-height:260px}
+.col .h3{margin:2px 4px 10px;display:flex;justify-content:space-between;color:var(--mut);font-weight:500;font-size:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.card b{display:block;font-size:15px}
+.card .tag{white-space:normal}
+/* documento */
+.doc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+.paper{background:light-dark(#fffdf8,#202838);border:1px solid var(--line);border-radius:6px;aspect-ratio:210/297;position:relative;overflow:hidden;padding:9% 10%;box-shadow:0 18px 40px -26px rgb(20 32 43/.4)}
+.paper .hd{text-align:center;font-weight:700;font-size:clamp(11px,1.2vw,14px);line-height:1.35}
+.paper .ln{height:7px;border-radius:4px;background:light-dark(#d9dde4,#3a4560);margin:9px 0}
+.pii{background:light-dark(#14202b,#e6eaf2);height:10px;border-radius:2px;display:inline-block;width:34%;vertical-align:middle}
+.seal{position:absolute;right:7%;bottom:9%;width:38%;transform:rotate(-9deg);color:var(--stamp)}
+@media (prefers-reduced-motion:no-preference){.seal.go{animation:stamp .55s cubic-bezier(.2,.9,.3,1.3) both}@keyframes stamp{0%{transform:rotate(-9deg) scale(1.9);opacity:0}100%{transform:rotate(-9deg) scale(1);opacity:1}}}
+.chain{display:grid;gap:10px}
+.chain .st{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.chain .ok2{width:28px;height:28px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-weight:800}
+.hash{word-break:break-all}
+/* abas e formulários */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;color:var(--mut);min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--stamp);font-weight:700}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500}
+.i{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);font-size:16px;min-height:44px}
+.i[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+.req{color:var(--bad)}
+.prov{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
+.prov .lg{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.prov p{margin:2px 0 6px;color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.method{font-family:var(--mono);font-size:12px;font-weight:500;padding:2px 7px;border-radius:5px;color:light-dark(#fff,#0e131d)}
+.m-get{background:light-dark(#23674a,#6fd3a5)}.m-post{background:light-dark(#1f4e8c,#9cc0f2)}.m-del{background:light-dark(#a8382f,#f38c82)}
+pre{background:light-dark(#14202b,#0a0f18);color:#e3e9f3;padding:14px;border-radius:8px;font-family:var(--mono);font-size:13px;line-height:1.6;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-all}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;background:light-dark(#b9c0cc,#46526b);border-radius:20px;pointer-events:none;transition:.2s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+span{background:var(--ok)}.switch input:checked+span::after{left:23px}
+.switch input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;background:var(--surf2)}
+.drop.over{border-color:var(--blue-txt);background:var(--blue-soft)}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+/* diálogo e aviso */
+dialog{border:1px solid var(--line);border-radius:14px;width:min(580px,calc(100% - 24px));max-height:92vh;padding:22px;background:var(--surf);color:var(--ink)}
+dialog::backdrop{background:rgb(10 15 25/.55)}
+dialog h2{font-size:21px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:10px;font-size:15px;z-index:30;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.toast:empty,.toast[hidden]{display:none}
+.toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;min-height:34px;padding:2px 10px;cursor:pointer}
+.tree{list-style:none;padding-left:18px;margin:4px 0;font-size:15px}
+.tree>li{margin:4px 0}
+.tree .code{font-family:var(--mono);color:var(--mut);font-size:13px;margin-right:6px}
+@container (max-width:860px){.vh,.vr{grid-template-columns:28px 40px minmax(0,1fr) 48px 128px 84px}.vh>:nth-child(4),.vr>:nth-child(4),.vh>:nth-child(6),.vr>:nth-child(6){display:none}}
+@container (max-width:620px){.vh,.vr{grid-template-columns:28px 36px minmax(0,1fr) 120px}.vh>:nth-child(5),.vr>:nth-child(5),.vh>:nth-child(8),.vr>:nth-child(8){display:none}}
+@container (max-width:420px){.vh,.vr{grid-template-columns:24px minmax(0,1fr) 104px;gap:8px}.vh>:nth-child(2),.vr>:nth-child(2){display:none}}
+@media(max-width:1280px){.ex{grid-template-columns:240px minmax(0,1fr)}.pv{display:none}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g21,.doc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
+.app>aside{position:static;height:auto;padding:10px}
+nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}nav a{white-space:nowrap;flex:none}
+.brand{padding-bottom:8px}.muni{margin-bottom:8px}
+.ex{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;display:none}.side.open{display:block}.ftoggle{display:inline-flex}}
+@media(max-width:600px){.g4,.g2{grid-template-columns:minmax(0,1fr)}.who span{display:none}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}
+.prov{grid-template-columns:44px minmax(0,1fr)}.prov>:last-child{grid-column:1/-1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<div class="app">
+<aside>
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="26" rx="4" fill="#c9a26b"/><rect x="4" y="9" width="32" height="7" rx="3" fill="#b48d58"/><rect x="15" y="20" width="10" height="4" rx="2" fill="#2a1d0a" opacity=".55"/><circle cx="31" cy="9" r="7" fill="#fff"/><path d="M27.8 9.2l2.2 2.2 4-4.2" stroke="#5b3fc4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>Acervia</b><small>Digitalização e Arquivo Público Municipal</small></div>
+  </div>
+  <button class="muni" id="muniBtn" type="button"><span>Órgão</span>Prefeitura de Vila Serena – MA</button>
+  <nav id="nav" aria-label="Módulos"></nav>
+</aside>
+<main id="main" tabindex="-1">
+  <div class="top">
+    <form class="q" id="topSearch" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="qtop" class="sr">Buscar no acervo</label>
+      <input id="qtop" placeholder="Buscar documento, nome, CPF, nº do processo…" autocomplete="off">
+      <button class="btn sm" type="submit">Buscar</button>
+    </form>
+    <div class="who"><span>Rita Moraes · Gestora de arquivo</span><div class="av" aria-hidden="true">RM</div></div>
+  </div>
+  <div class="page" id="view"></div>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="mTitle"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ic={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ files:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+ box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2-3h14l2 3M9 12h6"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+ plug:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
+ tree:'<path d="M6 3v18M6 8h8M6 15h8"/><circle cx="17" cy="8" r="2.5"/><circle cx="17" cy="15" r="2.5"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ gavel:'<path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10M16 16l6-6M8 8l6-6M9 7l8 8"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20c-.4-2.5-1.8-4.2-3.8-5"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+/* =================== dados de exemplo =================== */
+const SECS=['Administração','Finanças','Educação','Saúde','Assistência Social','Obras e Urbanismo'];
+const TIPOS=[
+ {k:'CT',n:'Contrato',c:'#1f4e8c',cls:'030.2 Contratos e convênios',sec:[1,5,3,2],w:9,sig:'r',prazo:'Vigência + 10 anos',dest:'Eliminação',tpl:(n,a,o)=>`Contrato nº ${n}/${a} — ${o}`,o:['coleta e limpeza urbana','merenda escolar','transporte escolar','iluminação pública','manutenção de vias','medicamentos da atenção básica','reforma de escola municipal']},
+ {k:'NE',n:'Nota de empenho',c:'#3d6a7d',cls:'050.2 Execução da despesa',sec:[1],w:22,sig:'r',prazo:'10 anos após aprovação das contas',dest:'Eliminação',tpl:(n,a,o)=>`Nota de empenho nº ${a}/${String(n).padStart(4,'0')} — ${o}`,o:['combustível da frota','material de expediente','merenda escolar','diárias de viagem','medicamentos','serviços de limpeza']},
+ {k:'PO',n:'Portaria',c:'#6b4fb8',cls:'020.1 Atos de pessoal',sec:[0],w:10,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
+ {k:'DE',n:'Decreto',c:'#8a4f9c',cls:'010.2 Atos normativos',sec:[0,2],w:5,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
+ {k:'FP',n:'Folha de pagamento',c:'#2e7d5b',cls:'020.4 Folha de pagamento',sec:[1,0],w:8,sig:'r',prazo:'5 anos + 47 anos',dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
+ {k:'AL',n:'Alvará de construção',c:'#94600f',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
+ {k:'MA',n:'Ficha de matrícula',c:'#b4562f',cls:'070.2 Vida escolar',sec:[2],w:14,sig:'r',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
+ {k:'PR',n:'Prontuário funcional',c:'#a8382f',cls:'020.6 Saúde do servidor',sec:[3,0],w:6,sig:'s',prazo:'100 anos',dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
+ {k:'AT',n:'Ata de conselho',c:'#4a5d8f',cls:'010.4 Colegiados',sec:[4,3,2],w:6,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança']},
+ {k:'CB',n:'Cadastro de benefício',c:'#5b7a2e',cls:'060.3 Benefícios eventuais',sec:[4],w:12,sig:'r',prazo:'5 anos',dest:'Eliminação',tpl:(n,a)=>`Cadastro de benefício eventual nº ${n}/${a}`,o:['']}];
+const STS=[['cert','Certificado'],['conf','Em conferência'],['leg','Legado importado'],['tarj','Aguardando tarja']];
+const SIGS=[['p','Público'],['r','Restrito'],['s','Sigiloso']];
+const N=12480;
+const DOCS=(()=>{let s=20261124;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const tw=TIPOS.reduce((a,t)=>a+t.w,0);const al='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const out=[];
+ for(let i=0;i<N;i++){let x=R()*tw,ti=0;while(x>TIPOS[ti].w){x-=TIPOS[ti].w;ti++}const t=TIPOS[ti];
+  const ano=2005+Math.min(21,Math.floor(Math.pow(R(),.75)*22));const n=1+Math.floor(R()*480);const o=t.o[Math.floor(R()*t.o.length)];
+  const r=R();const st=ano<2010&&r<.45?'leg':r<.05?'conf':r<.08?'tarj':r<.14?'leg':'cert';
+  let id='VSR-';for(let k=0;k<8;k++){id+=al[Math.floor(R()*al.length)];if(k===3)id+='-'}
+  const sec=SECS[t.sec[Math.floor(R()*t.sec.length)]];
+  out.push({i,id,t:t.tpl(n,ano,o),ti,tipo:t.n,cls:t.cls,sec,ano,pg:1+Math.floor(R()*(t.k==='NE'?6:t.k==='MA'?80:40)),st,sig:t.sig,cx:String.fromCharCode(65+Math.floor(R()*6))+String(1+Math.floor(R()*48)).padStart(2,'0')})}
+ return out})();
+const SEC_STATS=SECS.map(s=>{const d=DOCS.filter(x=>x.sec===s);return [s,Math.round(d.filter(x=>x.st==='cert').length/d.length*100),d.length]}).sort((a,b)=>b[1]-a[1]);
+
+const ETAPAS=[['preparacao','Preparação'],['captura','Captura'],['ia','Leitura e IA'],['conferencia','Conferência'],['certificacao','Certificação'],['concluido','Concluído']];
+let LOTES=[
+ {id:'L-0418',sec:'Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.'},
+ {id:'L-0417',sec:'Obras e Urbanismo',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.'},
+ {id:'L-0416',sec:'Educação',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.'},
+ {id:'L-0415',sec:'Finanças',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.'},
+ {id:'L-0414',sec:'Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14},
+ {id:'L-0413',sec:'Finanças',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.'},
+ {id:'L-0412',sec:'Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.'},
+ {id:'L-0411',sec:'Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.'},
+ {id:'L-0410',sec:'Finanças',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.'}];
+const PROV=[
+ {k:'acervia',ab:'AN',n:'Acervia Nuvem',c:'#1f4e8c',t:'s3',d:'Armazenamento padrão, em datacenter no Brasil.',br:1,worm:1,on:1,role:'principal'},
+ {k:'s3c',ab:'S3',n:'S3 compatível no Brasil',c:'#4a5568',t:'s3',d:'Magalu Cloud, MinIO ou outro provedor com API S3 e bloqueio de objetos.',br:1,worm:1,on:1,role:'replica'},
+ {k:'sftp',ab:'SF',n:'Servidor próprio (SFTP)',c:'#23674a',t:'sftp',d:'Servidor da prefeitura ou do consórcio.',br:1,worm:0,on:1,role:'export'},
+ {k:'gdrive',ab:'GD',n:'Google Drive',c:'#1a73e8',t:'oauth',d:'Pasta da prefeitura no Google Workspace.',br:0,worm:0,on:1,role:'export'},
+ {k:'onedrive',ab:'OD',n:'OneDrive / SharePoint',c:'#0f6cbd',t:'oauth',d:'Biblioteca do Microsoft 365 da prefeitura.',br:0,worm:0,on:0,role:'off'},
+ {k:'dropbox',ab:'DB',n:'Dropbox',c:'#0061fe',t:'oauth',d:'Conta Dropbox Business.',br:0,worm:0,on:0,role:'off'},
+ {k:'s3',ab:'AW',n:'Amazon S3',c:'#c7511f',t:'s3',d:'Bucket próprio na região São Paulo (sa-east-1).',br:1,worm:1,on:0,role:'off'},
+ {k:'azure',ab:'AZ',n:'Azure Blob Storage',c:'#0078d4',t:'s3',d:'Contêiner na região Brazil South.',br:1,worm:1,on:0,role:'off'}];
+const ROLES={principal:'Principal',replica:'Réplica',export:'Exportação',off:'Desativado'};
+let KEYS=[{n:'Integração SEI',p:'acv_live_8f2c',sc:['documentos:escrever','busca:ler'],u:'há 2 horas'},{n:'SiFPa — folha',p:'acv_live_31ab',sc:['documentos:escrever'],u:'ontem'}];
+let HOOKS=[{u:'https://sei.vilaserena.ma.gov.br/webhooks/acervia',e:'documento.certificado',s:'ok',sec:'whsec_7Qx2…f81'},{u:'https://siamu.app/hooks/acervo',e:'lote.concluido',s:'ok',sec:'whsec_m4Kd…09a'},{u:'https://ouvidoria.vilaserena.ma.gov.br/lai',e:'lai.pedido.criado',s:'falha',sec:'whsec_Z0pe…c3e'}];
+let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira','Operadora de digitalização','Lotes atribuídos',1,'há 1 hora'],['Davi Lima','Operador de digitalização','Lotes atribuídos',0,'ontem'],['João Sousa','Consulta','Finanças',1,'há 3 dias'],['Márcia Lopes','Ouvidoria (LAI)','Todas, só públicos e LAI',1,'hoje'],['Carlos Mendes','Membro da comissão de avaliação','Todas',1,'há 1 semana'],['Paula Reis (TCE-MA)','Auditor externo','Pacote TCE-2026-14',1,'há 2 dias']];
+let LAI=[{p:'LAI-2026-0091',q:'Cópia do contrato de iluminação pública de 2019',d:16,t:20,e:'Localizado, aguardando tarja'},{p:'LAI-2026-0093',q:'Lista de servidores nomeados em 2013',d:8,t:20,e:'Em busca'},{p:'LAI-2026-0089',q:'Planta do loteamento Jardim Esperança',d:27,t:30,e:'Prorrogado com justificativa'},{p:'LAI-2026-0085',q:'Despesas com combustível em 2025',d:20,t:20,e:'Respondido'},{p:'LAI-2026-0081',q:'Prontuário médico de servidor',d:20,t:20,e:'Negado: informação pessoal (art. 31)',rec:1}];
+let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Vila Serena — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
+const AUD=[['24/11 00:41','Rita Moraes','Certificou o lote','L-0412 · 430 páginas'],['23/11 17:08','Ana Pereira','Devolveu para captura','L-0414 · 14 páginas'],['23/11 16:55','Paula Reis (TCE-MA)','Abriu documento pelo pacote TCE-2026-14','VSR-7K2Q-9F3A'],['23/11 15:20','Sistema','Verificou integridade','312.480 arquivos · 0 falhas'],['23/11 11:02','Davi Lima','Retirou caixa do depósito','Estante B · caixa 14'],['22/11 09:47','Carlos Mendes','Aprovou lista de eliminação','LE-2026/07 · 38 caixas'],['21/11 08:13','Suporte Acervia','Acesso técnico autorizado pela prefeitura','Chamado 2211 · 20 min']];
+
+/* =================== utilidades =================== */
+let toastT;
+const toast=(m)=>{const t=$('#toast');t.hidden=false;t.innerHTML=`<span>${esc(m)}</span><button type="button" id="tClose">Fechar</button>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t.innerHTML=''},8000);$('#tClose').onclick=()=>{t.hidden=true;t.innerHTML=''}};
+const dlg=$('#dlg');let opener=null;
+const openModal=html=>{opener=document.activeElement?.dataset?.fk||null;dlg.innerHTML=html;dlg.showModal();const f=dlg.querySelector('input:not([type=checkbox]),select,textarea,button');f&&f.focus()};
+const closeModal=()=>{dlg.close()};
+dlg.addEventListener('close',()=>{if(opener){const el=document.querySelector(`[data-fk="${CSS.escape(opener)}"]`);el&&el.focus()}});
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]')){closeModal();return}if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
+const copy=txt=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado para a área de transferência'),()=>toast('Não foi possível copiar: selecione o texto e copie manualmente'))}catch(_){toast('Não foi possível copiar: selecione o texto e copie manualmente')}};
+const fieldErr=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');box.id=box.id||'e'+Math.random().toString(36).slice(2);inp.setAttribute('aria-describedby',box.id);box.innerHTML=`<p class="err" role="alert">${esc(msg)}</p>`;inp.focus()};
+const randKey=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
+const ph=(t,p,act='')=>`<div class="ph"><div><h1 tabindex="-1">${t}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
+const stTag=s=>({cert:'<span class="tag ok">✓ Certificado</span>',conf:'<span class="tag blue">Em conferência</span>',leg:'<span class="tag warn" title="Importado de digitalização antiga, sem certificação">Legado</span>',tarj:'<span class="tag ia">Aguardando tarja</span>'})[s];
+const sigTag=s=>({p:'<span class="tag">Público</span>',r:'<span class="tag blue">Restrito</span>',s:'<span class="tag bad">Sigiloso</span>'})[s];
+
+/* =================== explorador do acervo =================== */
+const EX={q:'',sec:null,cls:null,year:null,tipos:new Set(),sts:new Set(),sigs:new Set(),sort:'ano-desc',view:'lista',sel:new Set(),act:0,vw:null,side:false};
+const SAVED=[['all','Todo o acervo',{}],['ct','Contratos dos últimos 5 anos',{tipos:['Contrato'],y0:2022}],['leg','Legado sem certificação',{sts:['leg']}],['sig','Sigilosos',{sigs:['s']}],['tarj','Aguardando tarja para o portal',{sts:['tarj']}]];
+let F=[],BASE=[];
+function passBase(d,skip){const q=EX.q.trim().toLowerCase();
+ if(EX.sec&&d.sec!==EX.sec)return false;if(EX.cls&&d.cls!==EX.cls)return false;
+ if(q&&!(d.t.toLowerCase().includes(q)||d.id.toLowerCase().includes(q)||d.cx.toLowerCase()===q))return false;
+ if(EX.y0&&d.ano<EX.y0)return false;
+ if(skip!=='tipo'&&EX.tipos.size&&!EX.tipos.has(d.tipo))return false;
+ if(skip!=='st'&&EX.sts.size&&!EX.sts.has(d.st))return false;
+ if(skip!=='sig'&&EX.sigs.size&&!EX.sigs.has(d.sig))return false;return true}
+function compute(){BASE=DOCS.filter(d=>passBase(d));F=EX.year?BASE.filter(d=>d.ano===EX.year):BASE.slice();
+ const [k,dir]=EX.sort.split('-');const m=dir==='asc'?1:-1;
+ F.sort((a,b)=>k==='titulo'?a.t.localeCompare(b.t,'pt-BR')*m:k==='pg'?(a.pg-b.pg)*m:k==='tipo'?a.tipo.localeCompare(b.tipo)*m:((a.ano-b.ano)||(a.i-b.i))*m);
+ if(EX.act>=F.length)EX.act=0}
+const count=(arr,f)=>{const m={};arr.forEach(d=>{const k=f(d);m[k]=(m[k]||0)+1});return m};
+function sideHTML(){const bySec=count(DOCS.filter(d=>{const s=EX.sec;EX.sec=null;const ok=passBase(d);EX.sec=s;return ok}),d=>d.sec);
+ const tC=count(DOCS.filter(d=>passBase(d,'tipo')&&(!EX.year||d.ano===EX.year)),d=>d.tipo),sC=count(DOCS.filter(d=>passBase(d,'st')&&(!EX.year||d.ano===EX.year)),d=>d.st),gC=count(DOCS.filter(d=>passBase(d,'sig')&&(!EX.year||d.ano===EX.year)),d=>d.sig);
+ const clsOf=EX.sec?count(BASE.filter(d=>d.sec===EX.sec),d=>d.cls):{};
+ return `<h2 class="h3" id="hOrg">Onde está</h2><div role="group" aria-labelledby="hOrg"><button class="tn" data-fk="sec-all" data-sec="" aria-current="${!EX.sec}">Todas as secretarias<span class="c">${fmt(Object.values(bySec).reduce((a,b)=>a+b,0))}</span></button>
+ ${SECS.map(s=>`<button class="tn" data-fk="sec-${esc(s)}" data-sec="${esc(s)}" aria-current="${EX.sec===s&&!EX.cls}">${esc(s)}<span class="c">${fmt(bySec[s]||0)}</span></button>${EX.sec===s?Object.entries(clsOf).sort().map(([c,n])=>`<button class="tn sub" data-fk="cls-${esc(c)}" data-cls="${esc(c)}" aria-current="${EX.cls===c}">${esc(c)}<span class="c">${fmt(n)}</span></button>`).join(''):''}`).join('')}</div>
+ <h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
+ <h2 class="h3" id="hSt">Situação</h2><div role="group" aria-labelledby="hSt">${STS.map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fs-${k}" data-fs="${k}" ${EX.sts.has(k)?'checked':''}>${n}<span class="c">${fmt(sC[k]||0)}</span></label>`).join('')}</div>
+ <h2 class="h3" id="hSig">Acesso</h2><div role="group" aria-labelledby="hSig">${SIGS.map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fg-${k}" data-fg="${k}" ${EX.sigs.has(k)?'checked':''}>${n}<span class="c">${fmt(gC[k]||0)}</span></label>`).join('')}</div>`}
+const sArr=k=>EX.sort.startsWith(k+'-')?(EX.sort.endsWith('asc')?' ▲':' ▼'):'';
+function histHTML(){const c=count(BASE,d=>d.ano);const ys=[];for(let y=2005;y<=2026;y++)ys.push(y);const mx=Math.max(1,...ys.map(y=>c[y]||0));
+ return `<div class="row"><b>Documentos por ano</b><span class="hint">${EX.year?`mostrando só ${EX.year}. `:''}Clique numa barra para filtrar o ano.</span><span class="sp"></span>${EX.year?`<button class="btn sm" data-fk="yclr" data-year="">Ver todos os anos</button>`:''}</div>
+ <div class="hsc"><div class="hbars" role="group" aria-label="Filtrar por ano (use as setas para trocar de ano)">${ys.map(y=>`<button tabindex="${y===(EX.year||ys[ys.length-1])?0:-1}" class="hb ${EX.year&&EX.year!==y?'dim':''}" data-fk="y${y}" data-year="${y}" aria-pressed="${EX.year===y}" aria-label="${y}: ${fmt(c[y]||0)} documentos" title="${y}: ${fmt(c[y]||0)}"><i style="height:${(c[y]||0)/mx*100}%"></i></button>`).join('')}</div>
+ <div class="hx" aria-hidden="true">${ys.map(y=>`<span>${y%5===0?y:''}</span>`).join('')}</div></div>`}
+function crumbsHTML(){const p=[];if(EX.sec)p.push(['sec',EX.sec]);if(EX.cls)p.push(['cls',EX.cls]);if(EX.year)p.push(['year',EX.year]);if(EX.y0)p.push(['y0','desde '+EX.y0]);EX.tipos.forEach(t=>p.push(['tipo',t]));EX.sts.forEach(s=>p.push(['st',STS.find(x=>x[0]===s)[1]]));EX.sigs.forEach(s=>p.push(['sig',SIGS.find(x=>x[0]===s)[1]]));if(EX.q)p.push(['q','"'+EX.q+'"']);
+ return `<span><b style="color:var(--ink)">${fmt(F.length)}</b> de ${fmt(N)} documentos${EX.sel.size?` · ${fmt(EX.sel.size)} selecionados`:''}</span>${p.map(([k,v])=>`<button data-fk="rm-${k}-${esc(v)}" data-rm="${k}" data-v="${esc(v)}" aria-label="Remover filtro ${esc(v)}">${esc(v)} ✕</button>`).join('')}${p.length?'<button data-fk="rm-all" data-rm="all">Limpar filtros</button>':''}`}
+const tipoOf=d=>TIPOS[d.ti];
+function rowHTML(d,idx){const s=EX.sel.has(d.i);return `<div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="vr ${idx===EX.act?'act':''}" data-idx="${idx}" style="position:absolute;left:0;right:0;top:${idx*52}px">
+ <span class="ck" data-ck="${idx}" aria-hidden="true">${s?'✓':''}</span><span class="tipo" style="background:${tipoOf(d).c}" aria-hidden="true">${tipoOf(d).k}</span>
+ <span class="ti"><b>${esc(d.t)}</b><small>${d.id} · ${esc(d.sec)} · caixa ${d.cx}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
+function cardHTML(d,idx,x,y,w){const s=EX.sel.has(d.i);const t=tipoOf(d);return `<div class="gcard" style="left:${x}px;top:${y}px;width:${w}px;height:236px"><div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="gc ${idx===EX.act?'act':''}" data-idx="${idx}">
+ <div class="thumb"><span class="band" style="background:${t.c}"></span><i style="width:70%;margin:6px auto 10px"></i>${'<i></i>'.repeat(7)}${d.st==='cert'?'<span class="ms" aria-hidden="true">✓</span>':''}<span class="ck gck" data-ck="${idx}" aria-hidden="true" style="background:${s?'var(--blue)':'var(--surf)'};color:#fff">${s?'✓':''}</span></div>
+ <div><b>${esc(d.t)}</b><small>${d.ano} · ${d.pg} p. · ${esc(d.tipo)}</small></div></div></div>`}
+let GCOLS=1;const GH=236;
+function drawList(){const sc=$('#vl');if(!sc)return;const h=sc.clientHeight,top=sc.scrollTop;sc.setAttribute('aria-activedescendant',F.length?'opt-'+EX.act:'');
+ if(!F.length){$('#vin').style.height='0px';$('#vrows').innerHTML=`<div class="empty">Nenhum documento com esses filtros. <button class="btn sm" data-rm="all" data-fk="rm-all2">Limpar filtros</button></div>`;return}
+ if(EX.view==='lista'){const a=Math.max(0,Math.floor(top/52)-10),b=Math.min(F.length,Math.ceil((top+h)/52)+10);$('#vin').style.height=F.length*52+'px';
+  let html='';for(let i=a;i<b;i++)html+=rowHTML(F[i],i);$('#vrows').innerHTML=html}
+ else{const W=sc.clientWidth-12;GCOLS=Math.max(1,Math.floor(W/196));const cw=W/GCOLS;const rows=Math.ceil(F.length/GCOLS);$('#vin').style.height=rows*GH+12+'px';
+  const r0=Math.max(0,Math.floor(top/GH)-2),r1=Math.min(rows,Math.ceil((top+h)/GH)+2);let html='';
+  for(let r=r0;r<r1;r++)for(let c=0;c<GCOLS;c++){const i=r*GCOLS+c;if(i>=F.length)break;html+=cardHTML(F[i],i,6+c*cw,6+r*GH,cw)}$('#vrows').innerHTML=html}}
+function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione um documento para ver a prévia.</div>`;const t=tipoOf(d);
+ return `<div class="mini" aria-hidden="true"><i style="width:60%;margin:0 auto 12px;height:6px"></i>${'<i></i>'.repeat(9)}${d.st==='cert'?'<span class="ms">CONFERE<br>ICP</span>':''}</div>
+ <h2 style="font-size:16px;margin-bottom:6px">${esc(d.t)}</h2><div class="row" style="gap:6px">${stTag(d.st)}${sigTag(d.sig)}</div>
+ <dl class="dl"><dt>Identificador</dt><dd class="mono">${d.id}</dd><dt>Tipo</dt><dd>${esc(d.tipo)}</dd><dt>Classe</dt><dd>${esc(d.cls)}</dd><dt>Secretaria</dt><dd>${esc(d.sec)}</dd><dt>Ano</dt><dd>${d.ano}</dd><dt>Páginas</dt><dd>${d.pg}</dd><dt>Original</dt><dd>Caixa ${d.cx}, depósito central</dd><dt>Guarda</dt><dd>${esc(t.prazo)} · ${esc(t.dest)}</dd></dl>
+ ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
+ <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
+function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
+const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos por secretaria, classe, ano e situação. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a></div>`)+
+ `<div class="views" role="group" aria-label="Visões salvas">${SAVED.map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
+ <div class="hist" id="hist">${histHTML()}</div>
+ <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
+ <section class="res" aria-label="Resultados"><div class="tb"><button class="btn sm ftoggle" data-fk="ftog" id="ftog" aria-expanded="${EX.side}" aria-controls="side">Filtros</button>
+  <div class="fq"><label for="exq" class="sr">Filtrar por título, identificador ou caixa</label><input id="exq" placeholder="Filtrar por título, identificador ou caixa" value="${esc(EX.q)}" autocomplete="off"></div>
+  <label class="sr" for="exsort">Ordenar</label><select id="exsort" style="width:auto">${[['ano-desc','Mais recentes'],['ano-asc','Mais antigos'],['titulo-asc','Título (A–Z)'],['titulo-desc','Título (Z–A)'],['tipo-asc','Tipo (A–Z)'],['tipo-desc','Tipo (Z–A)'],['pg-desc','Mais páginas'],['pg-asc','Menos páginas']].map(([v,n])=>`<option value="${v}" ${EX.sort===v?'selected':''}>${n}</option>`).join('')}</select>
+  <div class="row" role="group" aria-label="Modo de exibição" style="gap:4px"><button class="btn sm" data-fk="vw-l" data-view="lista" aria-pressed="${EX.view==='lista'}">Lista</button><button class="btn sm" data-fk="vw-g" data-view="grade" aria-pressed="${EX.view==='grade'}">Miniaturas</button></div></div>
+ <div class="crumbs" id="crumbs" aria-live="polite">${crumbsHTML()}</div>
+ ${EX.view==='lista'?`<div class="vh" aria-hidden="true"><span></span><span></span><button tabindex="-1" data-sortk="titulo">Título${sArr('titulo')}</button><button tabindex="-1" data-sortk="tipo">Tipo${sArr('tipo')}</button><button tabindex="-1" data-sortk="ano">Ano${sArr('ano')}</button><button tabindex="-1" data-sortk="pg">Págs.${sArr('pg')}</button><span>Situação</span><span>Acesso</span></div>`:''}
+ <div class="vl" id="vl" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Documentos (${fmt(F.length)})"><div class="vin" id="vin"><div class="vrows" id="vrows"></div></div></div>
+ <div id="bulk">${bulkHTML()}</div></section>
+ <aside class="pv" id="pv" aria-label="Prévia do documento">${pvHTML()}</aside></div>`};
+function exRefresh(resetScroll){keepFocus(()=>{compute();if(resetScroll)EX.act=0;$('#hist').innerHTML=histHTML();$('#side').innerHTML=sideHTML();$('#crumbs').innerHTML=crumbsHTML();$('#bulk').innerHTML=bulkHTML();$('#pv').innerHTML=pvHTML();const vl=$('#vl');vl.setAttribute('aria-label','Documentos ('+fmt(F.length)+')');if(resetScroll)vl.scrollTop=0;drawList();$$('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.saved===EX.vw))})}
+function exMount(){const vl=$('#vl');let raf=0;vl.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(drawList)});
+ new ResizeObserver(()=>drawList()).observe(vl);drawList();
+ let qt;$('#exq').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{EX.q=e.target.value;EX.vw=null;exRefresh(true)},180)});
+ $('#exsort').addEventListener('change',e=>{EX.sort=e.target.value;exRefresh(true)});
+ vl.addEventListener('keydown',e=>{if(!F.length)return;const step=EX.view==='lista'?1:GCOLS;let a=EX.act;
+  const mv={ArrowDown:step,ArrowUp:-step,ArrowRight:EX.view==='grade'?1:0,ArrowLeft:EX.view==='grade'?-1:0,PageDown:step*8,PageUp:-step*8}[e.key];
+  if(mv!==undefined){if(!mv)return;e.preventDefault();a=Math.max(0,Math.min(F.length-1,a+mv))}else if(e.key==='Home'){e.preventDefault();a=0}else if(e.key==='End'){e.preventDefault();a=F.length-1}
+  else if(e.key===' '){e.preventDefault();toggleSel(a);return}else if(e.key==='Enter'){e.preventDefault();openDoc(a);return}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();F.forEach(d=>EX.sel.add(d.i));exRefresh(false);toast(fmt(F.length)+' documentos selecionados');return}else return;
+  setAct(a,true)})}
+function setAct(a,scroll){EX.act=a;const vl=$('#vl');if(scroll){const rh=EX.view==='lista'?52:GH;const y=(EX.view==='lista'?a:Math.floor(a/GCOLS))*rh;if(y<vl.scrollTop)vl.scrollTop=y;else if(y+rh>vl.scrollTop+vl.clientHeight)vl.scrollTop=y+rh-vl.clientHeight}drawList();$('#pv').innerHTML=pvHTML()}
+function toggleSel(idx){const d=F[idx];if(!d)return;EX.sel.has(d.i)?EX.sel.delete(d.i):EX.sel.add(d.i);EX.act=idx;keepFocus(()=>{drawList();$('#crumbs').innerHTML=crumbsHTML();$('#bulk').innerHTML=bulkHTML();$('#pv').innerHTML=pvHTML()})}
+let curDoc=DOCS[0];
+function openDoc(idx){curDoc=F[idx]||curDoc;location.hash='documento'}
+
+/* =================== telas =================== */
+const V={};
+const TITLES={};
+V.painel=()=>{const tot=N,cert=DOCS.filter(d=>d.st==='cert').length;
+ return ph('Painel do arquivo',`Vila Serena tem ${fmt(tot)} documentos registrados; ${Math.round(cert/tot*100)}% já valem como o original em meio digital.`,`<a class="btn p" href="#acervo">Explorar o acervo</a>`)+
+ `<div class="grid g4">
+  <div class="box kpi"><div class="l">Documentos certificados</div><div class="v">${fmt(cert)}</div><div class="d up">+438 nesta semana</div></div>
+  <div class="box kpi"><div class="l">Páginas digitalizadas por dia</div><div class="v">3.120</div><div class="d up">acima da meta de 3.000</div></div>
+  <div class="box kpi"><div class="l">Lotes aguardando conferência</div><div class="v">2</div><div class="d dn">1 com páginas fora do padrão</div></div>
+  <div class="box kpi"><div class="l">Pedidos LAI em aberto</div><div class="v">3</div><div class="d dn">o mais antigo vence em 4 dias</div></div></div>
+ <div class="grid g21" style="margin-top:16px">
+  <div class="box"><table><caption>Certificação por secretaria</caption><thead><tr><th>Secretaria</th><th>Progresso</th><th class="r">Documentos</th></tr></thead><tbody>
+  ${SEC_STATS.map(s=>`<tr><td>${esc(s[0])}</td><td style="width:45%"><div class="row"><div class="bar" style="flex:1" aria-hidden="true"><i style="width:${s[1]}%"></i></div><span style="font-variant-numeric:tabular-nums;width:4ch">${s[1]}%</span></div></td><td class="r">${fmt(s[2])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="box"><h2>Precisa da sua atenção</h2><div class="list">
+   <div class="alert"><span class="lvl u">Urgente</span><div><b>LAI-2026-0091 vence em 4 dias</b>O documento foi localizado e espera a revisão da tarja. <a href="#lai">Abrir pedido</a></div></div>
+   <div class="alert"><span class="lvl a">Atenção</span><div><b>Lote L-0414 tem 14 páginas abaixo de 300 dpi</b>O decreto exige 300 dpi para texto. <a href="#digitalizacao">Revisar lote</a></div></div>
+   <div class="alert"><span class="lvl a">Atenção</span><div><b>Certificado da prefeitura vence em 4 meses</b>Sem ele, novos documentos não são certificados. <a href="#configuracoes">Ver assinatura</a></div></div>
+   <div class="alert"><span class="lvl i">Decisão</span><div><b>38 caixas podem ser eliminadas</b>Lista aprovada pela comissão; falta o termo de eliminação. <a href="#gestao">Ver lista LE-2026/07</a></div></div>
+   <div class="alert"><span class="lvl k">Em dia</span><div><b>Integridade verificada ontem</b>312.480 arquivos conferidos, nenhuma alteração.</div></div></div></div></div>`};
+
+V.acervo=()=>V_ACERVO();
+
+let selBox=null;
+const BOXES=(()=>{const r=[];let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ ['A','B','C','D'].forEach((e,ei)=>{for(let p=1;p<=4;p++)for(let c=1;c<=8;c++){const x=rnd();const s=ei===0?(x<.8?3:2):ei===1?(x<.4?3:x<.7?2:x<.85?1:0):ei===2?(x<.15?2:x<.3?1:x<.9?0:4):(x<.3?4:0);
+ r.push({e,p,c,s,n:(p-1)*8+c,sec:SECS[(ei+p)%6],a:2008+((ei*4+p+c)%12)})}});return r})();
+const ST=['Não digitalizada','Em lote','Digitalizada','Certificada','Pode ser eliminada'];
+V.fisico=()=>ph('Acervo físico','Cada caixa tem etiqueta com QR code e endereço no depósito. Selecione uma caixa para ver o que há dentro.',`<button class="btn" data-soon data-fk="novacx">Cadastrar caixa</button>`)+
+ `<div class="box" style="margin-bottom:16px"><div class="row"><div class="legend">${ST.map((s,i)=>`<span><i class="s${i}"></i>${s}</span>`).join('')}</div><span class="sp"></span><span class="tag">Depósito central · Sala 2</span></div></div>
+ <div class="grid g21"><div class="shelves">${['A','B','C','D'].map(e=>{const bx=BOXES.filter(b=>b.e===e);const done=bx.filter(b=>b.s>=2).length;
+ return `<div class="est"><h2 class="h3">Estante ${e}<span class="hint">${done} de ${bx.length} digitalizadas</span></h2>${[1,2,3,4].map(p=>`<div class="prat" role="group" aria-label="Estante ${e}, prateleira ${p}">${bx.filter(b=>b.p===p).map(b=>`<button class="cx s${b.s}" data-fk="bx-${e}-${b.n}" data-bx="${e}-${b.n}" aria-pressed="${selBox===b}" aria-label="Caixa ${e}${String(b.n).padStart(2,'0')}: ${ST[b.s]}"></button>`).join('')}</div>`).join('')}</div>`}).join('')}</div>
+ <div class="box" id="bxInfo" aria-live="polite">${boxInfo()}</div></div>`;
+function boxInfo(){if(!selBox)return `<div class="empty">Selecione uma caixa no depósito para ver conteúdo, histórico e etiqueta.</div>`;const b=selBox;
+ return `<h2>Caixa ${b.e}${String(b.n).padStart(2,'0')}</h2><span class="tag ${b.s>=3?'ok':b.s===1?'warn':b.s===4?'bad':''}">${ST[b.s]}</span>
+ <table class="meta" style="margin-top:12px"><tbody><tr><th scope="row">Secretaria</th><td>${esc(b.sec)}</td></tr><tr><th scope="row">Período</th><td>${b.a}–${b.a+1}</td></tr><tr><th scope="row">Conteúdo</th><td>${b.s===4?'Notas de empenho com prazo vencido':'Processos administrativos'}</td></tr><tr><th scope="row">Etiqueta</th><td class="mono">CX-${b.e}${String(b.n).padStart(3,'0')}-VSR</td></tr><tr><th scope="row">Situação</th><td>No depósito</td></tr></tbody></table>
+ <div class="row" style="margin-top:14px">${b.s===0?'<button class="btn p" data-fk="bx-lote" data-act="lote">Incluir em um lote</button>':b.s>=2?`<button class="btn p" data-fk="bx-docs" data-boxdocs="${b.e}">Ver documentos da caixa</button>`:''}<button class="btn" data-fk="bx-emp" data-act="emprestar">Registrar empréstimo</button></div>`}
+
+V.implantacao=()=>ph('Implantação','Do diagnóstico do acervo ao primeiro documento certificado. O orçamento abaixo é uma estimativa e se ajusta após a amostragem.')+
+ `<div class="grid g21"><div class="grid"><div class="box"><h2>Diagnóstico do acervo</h2><form class="grid g2" id="diagF" style="align-items:start">
+  <label class="f">Metros lineares de documentos<input class="i" id="dm" inputmode="decimal" value="180"></label>
+  <label class="f">Páginas por metro linear<input class="i" id="dpm" inputmode="numeric" value="6000"><span class="hint">Valor de partida; conferir por amostragem.</span></label>
+  <label class="f">Preço por página digitalizada (R$)<input class="i" id="dpr" inputmode="decimal" value="0,32"></label>
+  <label class="f">Capacidade da equipe (páginas por dia)<input class="i" id="dcap" inputmode="numeric" value="3000"></label></form>
+  <div class="grid g3" style="margin-top:14px" id="diagOut" aria-live="polite"></div></div>
+ <div class="box"><h2>Importar o que já existe</h2><p class="hint" style="margin-top:-6px">Planilhas de caixas (CSV) e PDFs já escaneados. PDFs antigos entram como <b>legado, sem certificação</b>: só passam a valer como o original se forem redigitalizados pelo fluxo certificado. Arquivos repetidos são detectados pelo conteúdo (hash SHA-256).</p>
+  <div class="drop" id="drop"><p style="margin:0 0 10px">Arraste arquivos para cá ou</p><label class="btn p" for="fin" style="cursor:pointer">Escolher arquivos</label><input type="file" id="fin" multiple accept=".pdf,.csv,.png,.jpg,.jpeg" class="sr"><p class="hint" style="margin:10px 0 0">Os arquivos ficam no seu navegador neste protótipo; nada é enviado.</p></div>
+  <div id="impOut" aria-live="polite"></div></div></div>
+ <div class="box"><h2>Etapas</h2><ol class="steps">${[['Diagnóstico do acervo','Concluído em 04/11','done'],['Plano de classificação e temporalidade','Aprovado pela comissão','done'],['Importação do legado','8.214 PDFs importados','done'],['Treinamento da equipe','2 de 3 turmas','now'],['Digitalização das séries prioritárias','Começa em 01/12',''],['Portal público no ar','Previsto para 15/01','']].map(s=>`<li class="${s[2]}"><span><b>${s[0]}</b><br><span class="hint">${s[1]}</span></span></li>`).join('')}</ol></div></div>`;
+function diagCalc(){const n=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;const m=n($('#dm').value),pm=n($('#dpm').value),pr=n($('#dpr').value),cap=n($('#dcap').value);
+ const pg=m*pm,cost=pg*pr,days=cap?Math.ceil(pg/cap):0;$('#diagOut').innerHTML=`<div class="kpi"><div class="l">Páginas estimadas</div><div class="v">${fmt(Math.round(pg))}</div></div><div class="kpi"><div class="l">Custo da digitalização</div><div class="v">${brl(cost)}</div></div><div class="kpi"><div class="l">Prazo com a equipe atual</div><div class="v">${fmt(days)} dias úteis</div><div class="d">cerca de ${Math.max(1,Math.round(days/21))} meses</div></div>`}
+let IMPORTED=[];
+async function handleFiles(files){const out=$('#impOut');for(const f of files){let hash='—';try{const buf=await f.arrayBuffer();if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',buf);hash=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  let extra='';if(/\.csv$/i.test(f.name)){const txt=new TextDecoder().decode(buf);const lines=txt.split(/\r?\n/).filter(l=>l.trim());extra=`${fmt(Math.max(0,lines.length-1))} caixas na planilha · colunas: ${esc((lines[0]||'').slice(0,80))}`}
+  const dup=IMPORTED.find(x=>x.hash===hash&&hash!=='—');IMPORTED.push({n:f.name,s:f.size,hash,dup:!!dup,extra,csv:/\.csv$/i.test(f.name)})}catch(e){IMPORTED.push({n:f.name,s:f.size,hash:'erro',err:1})}}
+ out.innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th>Situação</th></tr></thead><tbody>${IMPORTED.map(x=>`<tr><td>${esc(x.n)}${x.extra?`<br><span class="hint">${x.extra}</span>`:''}</td><td class="r">${fmt(Math.ceil(x.s/1024))} KB</td><td class="mono">${esc(x.hash.slice(0,16))}…</td><td>${x.err?'<span class="tag bad">Não foi possível ler</span>':x.dup?'<span class="tag warn">Repetido: ignorado</span>':x.csv?'<span class="tag blue">Planilha de caixas</span>':'<span class="tag warn">Legado, sem certificação</span>'}</td></tr>`).join('')}</tbody></table>`;toast(files.length+' arquivo(s) lidos')}
+
+V.digitalizacao=()=>ph('Digitalização','Cada lote passa por seis etapas. Resolução e formato ficam travados conforme o Decreto 10.278.',`<button class="btn p" id="novoLote" data-fk="novoLote">Novo lote</button>`)+
+ `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${esc(l.sec)} · ${fmt(l.pg)} pág.<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa.</p>'}</section>`}).join('')}</div>
+ <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Padrão travado por material</h2><p class="hint" style="margin:0">Texto: 300 dpi, PDF/A. Fotos e cartazes: 300 dpi, PNG. Plantas e mapas: 600 dpi, PNG. Compressão sem perda.</p></div>
+ <div class="box"><table><caption>Produtividade hoje</caption><tbody><tr><td>Ana Pereira</td><td class="r">1.340 pág.</td></tr><tr><td>Davi Lima</td><td class="r">1.080 pág.</td></tr><tr><td>Rita Moraes</td><td class="r">700 pág.</td></tr></tbody></table></div>
+ <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
+
+V.captura=()=>ph('Captura digital','Documentos que já nascem digitais entram por upload, e-mail institucional ou pela API de outros sistemas.')+
+ `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; a IA sugere tipo e metadados para você confirmar.'],['E-mail institucional','arquivo@vilaserena.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão da IA</th><th class="r">Situação</th></tr></thead><tbody>
+ <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag ia">IA</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag ia">IA</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag ia">IA</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de 85%</span></td></tr></tbody></table></div>`;
+
+V.gestao=()=>ph('Gestão arquivística','Plano de classificação, tabela de temporalidade e eliminação com aprovação da comissão.')+
+ `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras e urbanismo',[['040.3','Licenciamento de obras']]],['050','Orçamento e finanças',[['050.2','Execução da despesa']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
+ <div class="box"><h2>Eliminação LE-2026/07</h2><p class="hint" style="margin-top:-6px">38 caixas de notas de empenho 2008–2012. Nada de guarda permanente entra em lista de eliminação.</p>
+ <ol class="steps">${[['Lista aprovada pela comissão','22/11 · ata nº 14','done'],['Edital de ciência publicado','Diário Oficial de 23/11; prazo de 45 dias','done'],['Termo de eliminação assinado','Aguardando fim do prazo do edital','now'],['Original em papel descartado','Fragmentação com certificado da empresa',''],['Cópias digitais apagadas','Acervia Nuvem (após o bloqueio de 10 anos), réplica S3 e exportação SFTP','']].map(s=>`<li class="${s[2]}"><span><b>${s[0]}</b><br><span class="hint">${s[1]}</span></span></li>`).join('')}</ol></div></div>
+ <div class="box" style="margin-top:16px"><div class="scroll" tabindex="0" role="region" aria-label="Tabela de temporalidade (role para o lado)"><table><caption>Tabela de temporalidade</caption><thead><tr><th>Classe</th><th>Tipo documental</th><th>Prazo de guarda</th><th>Destinação</th></tr></thead><tbody>
+ ${TIPOS.map(t=>`<tr><td class="mono">${esc(t.cls.split(' ')[0])}</td><td>${esc(t.n)}</td><td>${esc(t.prazo)}</td><td>${t.dest==='Eliminação'?'<span class="tag warn">Eliminação</span>':'<span class="tag blue">Guarda permanente</span>'}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Prazos ilustrativos: vale a tabela aprovada pelo município.</p></div>`;
+
+V.medicao=()=>{const ls=[['L-0410','Folhas de pagamento 2013',2210,0],['L-0411','Cadastros de benefícios 2014',1290,38],['L-0412','Decretos 2010–2011',430,0],['L-0409','Contratos 2016',1740,12],['L-0408','Portarias 2009–2011',980,0]];const pr=.32;
+ const tot=ls.reduce((a,l)=>a+(l[2]-l[3]),0);
+ return ph('Contrato e medição','Contrato nº 052/2026 com a Digitaliza Norte Ltda. Só páginas certificadas entram na medição; páginas refeitas são glosadas.',`<button class="btn p" id="boletim" data-fk="boletim">Gerar boletim de medição</button>`)+
+ `<div class="grid g4"><div class="box kpi"><div class="l">Período</div><div class="v" style="font-size:22px">01 a 23/11</div></div><div class="box kpi"><div class="l">Páginas aceitas</div><div class="v">${fmt(tot)}</div></div><div class="box kpi"><div class="l">Páginas glosadas</div><div class="v">${fmt(ls.reduce((a,l)=>a+l[3],0))}</div><div class="d">refeitas por falha de qualidade</div></div><div class="box kpi"><div class="l">Valor a pagar</div><div class="v">${brl(tot*pr)}</div><div class="d">R$ 0,32 por página</div></div></div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Lotes certificados no período</caption><thead><tr><th>Lote</th><th>Conjunto</th><th class="r">Páginas</th><th class="r">Glosa</th><th class="r">Valor</th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l[0]}</td><td>${l[1]}</td><td class="r">${fmt(l[2])}</td><td class="r">${l[3]?fmt(l[3]):'—'}</td><td class="r">${brl((l[2]-l[3])*pr)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Saldo do contrato</h2><div class="bar" aria-hidden="true"><i style="width:38%"></i></div><p class="hint">R$ 131.200 executados de R$ 345.600 (38%). Vigência até 30/06/2027.</p></div><div class="box"><h2>Fiscal do contrato</h2><p class="hint" style="margin:0">Carlos Mendes atesta o boletim com assinatura gov.br. O boletim vai junto com a nota fiscal para liquidação.</p></div></div>`};
+
+V.busca=()=>{const q=lastQ.trim();const words=q.toLowerCase().split(/\s+/).filter(w=>w.length>3);
+ const res=q?DOCS.filter(d=>words.length&&words.every(w=>(d.t+' '+d.tipo+' '+d.sec+' '+d.ano).toLowerCase().includes(w))).slice(0,30):[];
+ const hl=s=>{let o=esc(s);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return o};
+ return ph('Busca com IA','Pergunte em português. A resposta cita só documentos que você tem permissão para ver.')+
+ `<form class="box row" id="bForm" style="margin-bottom:16px"><label class="f" style="flex:1">O que você procura?<input class="i" id="bq" value="${esc(q)}"></label><button class="btn p" style="align-self:end">Buscar</button></form>
+ ${q&&res.length?`<div class="answer"><b>Resposta</b><br>Encontrei ${fmt(res.length)}${res.length===30?' ou mais':''} documentos. O mais recente é <button class="btn sm" data-fk="bopen" data-docid="${res[0].id}">${esc(res[0].t)}</button> <span class="hint">Dados pessoais são mascarados antes de qualquer envio ao modelo de IA.</span></div>`:''}
+ <div class="box">${q&&!res.length?`<div class="empty">Nada encontrado para "${esc(q)}". Tente o número do documento, outro termo ou <a href="#acervo">explore o acervo por filtros</a>.</div>`:res.map(d=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><button class="tn" style="padding:0;font-weight:700;font-size:16px" data-docid="${d.id}" data-fk="b-${d.id}">${hl(d.t)}</button><div class="row" style="gap:6px"><span class="mono" style="color:var(--mut)">${d.id}</span><span class="tag">${esc(d.tipo)}</span><span class="tag">${esc(d.sec)}</span>${stTag(d.st)}</div></div>`).join('')}</div>`};
+let lastQ='contrato merenda escolar';
+
+V.documento=()=>{const d=curDoc,t=tipoOf(d);
+ return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a><button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button></div>`)+
+ `<div class="doc"><div><div class="paper" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, 21/11/2026 14:32':''}. CPF tarjado na versão pública.">
+  <div class="hd">PREFEITURA MUNICIPAL DE VILA SERENA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
+  ${[92,100,86,97,64,100,91,78,100,55].map((w,i)=>`<div class="ln" style="width:${w}%"></div>${i===3?'<div style="font-size:11px;color:var(--mut)">Responsável: CPF <span class="pii"></span></div>':''}`).join('')}
+  ${d.st==='cert'?`<svg class="seal go" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><defs><path id="arc" d="M100 100 m-66 0 a66 66 0 1 1 132 0"/><path id="arc2" d="M100 100 m-74 0 a74 74 0 0 0 148 0"/></defs><text font-size="12.5" font-weight="800" fill="currentColor" letter-spacing=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">CONFERE COM O ORIGINAL</textPath></text><text font-size="11" font-weight="700" fill="currentColor" letter-spacing=".8"><textPath href="#arc2" startOffset="50%" text-anchor="middle">ACERVIA · VILA SERENA</textPath></text><text x="100" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">ICP-Brasil</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="currentColor">21/11/2026 14:32</text></svg>`:''}
+ </div><p class="hint">Na versão pública o CPF sai apagado do arquivo, inclusive do texto pesquisável. A versão interna mantém o dado, com cada acesso registrado.</p></div>
+ <div class="grid" style="align-content:start">
+  <div class="box"><h2>Cadeia de autenticidade</h2>${d.st==='cert'?`<div class="chain">
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Digitalizado a 300 dpi em PDF/A-2b</b><div class="hint">Por Ana Pereira, a partir da caixa ${d.cx}</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Hash SHA-256 registrado</b><div class="mono hash">9f2b7c41e0a3d58b6c12f9e47a0b3d6e8c51f27a9d04b3e6c8a1f5d2e7b9c403</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Assinado com certificado ICP-Brasil</b><div class="hint">e-CNPJ da Prefeitura de Vila Serena, guardado em cofre (HSM)</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Carimbo do tempo</b><div class="hint">21/11/2026 14:32:07 (Brasília)</div></div></div></div>`:`<p>${stTag(d.st)}</p><p class="hint">${d.st==='leg'?'Este arquivo veio de digitalização antiga e não tem os requisitos do Decreto 10.278. Inclua a caixa '+d.cx+' num lote para certificar.':'Este documento ainda não foi certificado.'}</p>`}</div>
+  <div class="box"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Metadados do Decreto 10.278</h2><span class="sp"></span><span class="tag ia">IA sugeriu 6</span></div>
+  <table class="meta"><tbody>${[['Título',d.t,1],['Tipo documental',d.tipo,1],['Classe',d.cls,1],['Assunto',d.t.split('— ')[1]||d.tipo,1],['Autor','Secretaria de '+d.sec,1],['Data de produção',d.ano,1],['Prazo de guarda',t.prazo,0],['Destinação prevista',t.dest,0],['Gênero documental','Textual',0],['Responsável pela digitalização','Ana Pereira',0],['Local da digitalização','Vila Serena – MA',0],['Identificador',d.id,0]].map(m=>`<tr><th scope="row">${m[0]}</th><td>${esc(m[1])} ${m[2]?'<span class="tag ia">IA</span>':''}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:12px"><button class="btn p" data-fk="confirm" data-confirm>Confirmar metadados</button><button class="btn" data-soon data-fk="editm">Editar</button></div></div></div></div>`};
+
+V.lai=()=>ph('Portal e LAI','Pedidos de informação com prazo legal de 20 dias, prorrogáveis por mais 10 com justificativa. O cidadão acompanha pelo portal.',`<button class="btn" data-soon data-fk="portal">Ver portal do cidadão</button>`)+
+ `<div class="grid g3">${[['Leis e decretos',DOCS.filter(d=>d.tipo==='Decreto').length],['Atos de pessoal públicos',DOCS.filter(d=>d.tipo==='Portaria').length],['Atas de conselhos',DOCS.filter(d=>d.tipo==='Ata de conselho').length]].map(c=>`<div class="box kpi"><div class="l">${c[0]} no portal</div><div class="v">${fmt(c[1])}</div></div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Pedidos de informação</caption><thead><tr><th>Protocolo</th><th>Pedido</th><th>Prazo</th><th>Situação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${LAI.map((l,i)=>{const done=/Respondido|Negado/.test(l.e);const left=l.t-l.d;return `<tr><td class="mono">${l.p}</td><td>${esc(l.q)}</td><td style="min-width:150px">${done?'<span class="hint">encerrado</span>':`<div class="bar ${left<=4?'b':left<=8?'w':''}" aria-hidden="true"><i style="width:${l.d/l.t*100}%"></i></div><span class="hint">${left} dias restantes de ${l.t}</span>`}</td><td>${l.rec?'<span class="tag bad">Recurso em 1ª instância</span><br>':''}${esc(l.e)}</td><td class="r">${done?'':`<button class="btn sm" data-fk="lai-${i}" data-lai="${i}">Responder</button>`}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Antes de publicar</h2><p class="hint" style="margin:0">A IA marca dados pessoais, mas a tarja só sai depois que uma pessoa revisa página por página. Na dúvida, o documento não é publicado.</p></div><div class="box"><h2>Relatório anual da LAI</h2><p class="hint" style="margin:0">Pedidos recebidos, atendidos, negados e recursos, pronto para publicar no portal de transparência.</p><button class="btn sm" data-soon data-fk="relai" style="margin-top:10px">Gerar relatório 2026</button></div></div>`;
+
+V.externo=()=>ph('Controle externo','Requisições do Tribunal de Contas, Ministério Público e Câmara, com prazo e pacote de documentos verificável.',`<a class="btn p" href="#acervo">Montar pacote a partir do acervo</a>`)+
+ `<div class="box"><table class="stack"><caption>Requisições</caption><thead><tr><th>Origem</th><th>Pedido</th><th>Prazo</th><th>Situação</th></tr></thead><tbody>
+ <tr><td>TCE-MA</td><td>Contratos de limpeza urbana 2019–2024 e notas de empenho</td><td>vence em 6 dias</td><td><span class="tag ok">Pacote TCE-2026-14 enviado</span></td></tr>
+ <tr><td>MP-MA</td><td>Processo seletivo da Saúde 2018</td><td>vence em 12 dias</td><td><span class="tag blue">Pacote MP-2026-03 enviado</span></td></tr>
+ <tr><td>Câmara Municipal</td><td>Decretos de situação de emergência 2023</td><td>vence em 15 dias</td><td><span class="tag warn">Montando pacote</span></td></tr></tbody></table></div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Acessos externos ativos</caption><thead><tr><th>Quem</th><th>Identidade</th><th>Escopo</th><th>Expira</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${LINKS.map((l,i)=>`<tr><td>${esc(l.a)}</td><td><span class="tag ok">${esc(l.v)}</span></td><td>${esc(l.esc)}</td><td>${esc(l.exp)}</td><td class="r"><button class="btn sm d" data-fk="rev-${i}" data-revlink="${i}">Revogar</button></td></tr>`).join('')||''}</tbody></table>${LINKS.length?'':'<div class="empty">Nenhum acesso externo ativo.</div>'}
+ <p class="hint">Cada acesso é nominal (login gov.br), limitado ao pacote, com marca d'água e registro de cada página aberta. O pacote inclui manifesto com o hash de cada arquivo.</p></div>`;
+
+V.sigilo=()=>ph('Privacidade e sigilo','Dado pessoal sensível nunca sai do armazenamento principal, e o grau de sigilo vence qualquer regra de cópia.')+
+ `<div class="grid g4">${[['CPF','18.204'],['Endereços','9.611'],['Dados de saúde','2.087'],['Contas bancárias','1.440']].map(c=>`<div class="box kpi"><div class="l">${c[0]} detectados</div><div class="v">${c[1]}</div></div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Níveis de acesso</caption><thead><tr><th>Nível</th><th>Quem vê</th><th>Pode ir para réplicas externas?</th><th class="r">Documentos</th></tr></thead><tbody>
+ <tr><td><span class="tag">Público</span></td><td>Qualquer pessoa no portal, com tarja revisada</td><td>Sim</td><td class="r">${fmt(DOCS.filter(d=>d.sig==='p').length)}</td></tr>
+ <tr><td><span class="tag blue">Restrito</span></td><td>Servidores da secretaria produtora</td><td>Só para destinos no Brasil com bloqueio contra exclusão</td><td class="r">${fmt(DOCS.filter(d=>d.sig==='r').length)}</td></tr>
+ <tr><td><span class="tag bad">Sigiloso</span></td><td>Autoridade nomeada, com justificativa e termo de classificação</td><td>Não</td><td class="r">${fmt(DOCS.filter(d=>d.sig==='s').length)}</td></tr></tbody></table>
+ <p class="hint">Graus da LAI (reservado, secreto, ultrassecreto) e informação pessoal (até 100 anos) têm desclassificação automática na data prevista.</p></div>`;
+
+const PERMS=[['Ver documentos da própria secretaria',1,1,1,1,1,0],['Ver documentos sigilosos',1,0,0,0,0,0],['Digitalizar e indexar lotes',1,1,0,0,0,0],['Aprovar lotes na conferência',1,0,0,0,0,0],['Aprovar eliminação',0,0,0,0,1,0],['Responder pedidos LAI',1,0,0,1,0,0],['Configurar armazenamento e API',1,0,0,0,0,0],['Ver pacote de auditoria',0,0,0,0,0,1]];
+V.usuarios=()=>ph('Usuários e permissões','Cada pessoa vê só o necessário para o seu trabalho. Ações críticas pedem confirmação em duas etapas.',`<button class="btn p" id="invite" data-fk="invite">Convidar usuário</button>`)+
+ `<div class="box"><table class="stack"><caption>Usuários</caption><thead><tr><th>Nome</th><th>Perfil</th><th>Alcance</th><th>Verificação em duas etapas</th><th>Último acesso</th></tr></thead><tbody>${USERS.map(u=>`<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(u[2])}</td><td>${u[3]?'<span class="tag ok">Ativa</span>':'<span class="tag warn">Pendente</span>'}</td><td>${esc(u[4])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="box" style="margin-top:16px"><div class="scroll" tabindex="0" role="region" aria-label="Permissões por perfil (role para o lado)"><table class="mx"><caption>O que cada perfil pode fazer</caption><thead><tr><th>Permissão</th><th>Gestor</th><th>Operador</th><th>Consulta</th><th>Ouvidoria</th><th>Comissão</th><th>Auditor</th></tr></thead><tbody>${PERMS.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td>${v?'<span class="tag ok">Sim</span>':'<span class="hint">Não</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+
+V.preservacao=()=>ph('Preservação digital','Cópias em lugares diferentes, conferidas por hash, e exportação completa em formato aberto quando a prefeitura quiser.',`<div class="row"><button class="btn" id="runFix" data-fk="runFix">Verificar integridade agora</button><button class="btn p" id="exportAll" data-fk="exportAll">Exportar todo o acervo</button></div>`)+
+ `<div class="grid g3"><div class="box kpi"><div class="l">Arquivos protegidos</div><div class="v">312.480</div><div class="d">1,9 TB em PDF/A e PNG</div></div><div class="box kpi"><div class="l">Última verificação</div><div class="v" id="fixV">0 falhas</div><div class="d" id="fixD" aria-live="polite">ontem às 15:20</div></div><div class="box kpi"><div class="l">Restauração testada</div><div class="v" style="font-size:22px">10/11/2026</div><div class="d">48 GB recuperados em 2 h 10 min</div></div></div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Onde estão as cópias</caption><thead><tr><th>Destino</th><th>Papel</th><th>Bloqueio contra exclusão</th><th class="r">Sincronizado</th></tr></thead><tbody>${PROV.filter(p=>p.role!=='off').map(p=>`<tr><td>${esc(p.n)}</td><td>${ROLES[p.role]}</td><td>${p.worm?'<span class="tag ok">Sim</span>':'<span class="tag warn">Não</span>'}</td><td class="r">${p.role==='principal'?'há 2 min':p.role==='replica'?'há 1 hora':'há 1 dia'}</td></tr>`).join('')}</tbody></table></div>`;
+
+V.auditoria=()=>ph('Auditoria','Registro encadeado: cada linha guarda o hash da anterior e uma cópia diária vai para armazenamento à prova de exclusão.',`<button class="btn" data-soon data-fk="audexp">Exportar para o TCE</button>`)+
+ `<div class="box"><table class="stack"><caption>Últimos registros</caption><thead><tr><th>Quando</th><th>Quem</th><th>O que fez</th><th>Em quê</th></tr></thead><tbody>${AUD.map(a=>`<tr><td style="white-space:nowrap">${a[0]}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td><td class="mono">${esc(a[3])}</td></tr>`).join('')}</tbody></table>
+ <p class="hint">Acessos da equipe Acervia só acontecem com autorização da prefeitura e aparecem aqui.</p></div>`;
+
+V.relatorios=()=>ph('Relatórios','Números para a gestão, a comissão de avaliação e o controle externo.')+
+ `<div class="grid g3">${[['Produção da digitalização','Páginas por dia, por operador e custo por página'],['Temporalidade','O que vence, o que foi eliminado e o que foi recolhido'],['LAI','Pedidos, prazos cumpridos e atrasos'],['Conformidade','Checklist e-ARQ Brasil e Decreto 10.278 por documento'],['Transição de mandato','Inventário oficial do acervo para a nova gestão'],['Acesso a dados pessoais','Quem viu dados sensíveis e por quê']].map((r,i)=>`<div class="box"><h2>${r[0]}</h2><p class="hint">${r[1]}</p><button class="btn sm" data-soon data-fk="rel-${i}">Gerar relatório</button></div>`).join('')}</div>`;
+
+/* ----- configurações ----- */
+let cfgTab='armazenamento';
+const TABS=[['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
+V.configuracoes=()=>ph('Configurações','Defina onde os documentos ficam guardados, conecte outros sistemas e gerencie o acesso pela API.')+
+ `<div class="tabs" role="tablist" aria-label="Seções das configurações">${TABS.map(t=>`<button role="tab" id="tab-${t[0]}" aria-controls="cfg" aria-selected="${cfgTab===t[0]}" tabindex="${cfgTab===t[0]?0:-1}" data-fk="tab-${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cfg" role="tabpanel" aria-labelledby="tab-${cfgTab}" tabindex="0">${CFG[cfgTab]()}</div>`;
+const CFG={};
+CFG.geral=()=>`<div class="box" style="max-width:640px"><form class="grid" id="geralF"><label class="f">Nome do órgão<input class="i" value="Prefeitura Municipal de Vila Serena"></label><label class="f">CNPJ<input class="i" value="00.000.000/0001-00" inputmode="numeric"></label><label class="f">E-mail de captura<input class="i" value="arquivo@vilaserena.ma.gov.br" type="email"></label><div><button class="btn p">Salvar alterações</button></div></form></div>`;
+CFG.armazenamento=()=>`<div class="answer"><b>Como as cópias funcionam</b><br>O destino <b>principal</b> guarda a cópia oficial e precisa ter <abbr title="Write Once, Read Many: grava uma vez, não permite alterar nem apagar até o prazo">bloqueio contra exclusão</abbr>, como exige o Decreto 10.278. <b>Réplicas</b> são cópias de segurança no Brasil, também bloqueadas. <b>Exportação</b> leva só documentos públicos para serviços da prefeitura, como Google Drive.</div>
+ <div class="list">${PROV.map(p=>`<div class="prov"><div class="lg" style="background:${p.c}" aria-hidden="true">${p.ab}</div><div><b>${esc(p.n)}</b> ${p.on?'<span class="tag ok">Conectado</span>':'<span class="tag">Não conectado</span>'}<p>${esc(p.d)}</p><div class="chips">${p.br?'<span class="tag ok">Dados no Brasil</span>':'<span class="tag warn">Dados podem sair do Brasil</span>'}${p.worm?'<span class="tag ok">Bloqueio contra exclusão</span>':'<span class="tag warn">Sem bloqueio contra exclusão</span>'}</div></div>
+ <div>${p.on?`<label class="f" style="min-width:170px">Papel de ${esc(p.n)}<select class="i" data-fk="role-${p.k}" data-role="${p.k}">${Object.entries(ROLES).map(([k,v])=>{const ok=k==='off'||k==='export'||(p.worm&&p.br);return `<option value="${k}" ${p.role===k?'selected':''} ${ok?'':'disabled'}>${v}${ok?'':' (exige bloqueio e dados no Brasil)'}</option>`}).join('')}</select></label>`:`<button class="btn p" data-fk="con-${p.k}" data-connect="${p.k}">Conectar</button>`}</div></div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Regras de direcionamento (a primeira que se aplica vence)</caption><thead><tr><th>Ordem</th><th>Quando</th><th>Enviar para</th><th>Frequência</th></tr></thead><tbody>
+ <tr><td>1</td><td>Documento sigiloso ou com dado de saúde</td><td>Somente o destino principal. Bloqueado em réplicas e exportações.</td><td>Imediato</td></tr>
+ <tr><td>2</td><td>Todo documento certificado</td><td>Réplica no S3 compatível no Brasil</td><td>A cada hora</td></tr>
+ <tr><td>3</td><td>Documento público</td><td>Exportação para o Google Drive e para o servidor próprio</td><td>Diária</td></tr></tbody></table></div>`;
+CFG.api=()=>{const curl=`curl -X POST https://api.acervia.com.br/v1/documentos \\\n  -H "Authorization: Bearer acv_live_••••" \\\n  -H "Idempotency-Key: 6f1c2e…" \\\n  -F "arquivo=@contrato-041-2017.pdf" \\\n  -F "tipo_documental=Contrato" \\\n  -F "classe=030.2"`;
+ return `<div class="grid g21"><div class="box"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Chaves de API</h2><span class="sp"></span><button class="btn p sm" id="newKey" data-fk="newKey">Gerar chave</button></div>${KEYS.length?`<table class="stack"><thead><tr><th>Nome</th><th>Início da chave</th><th>Permissões</th><th>Último uso</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${KEYS.map((k,i)=>`<tr><td>${esc(k.n)}</td><td class="mono">${esc(k.p)}••••</td><td>${k.sc.map(s=>`<span class="tag">${esc(s)}</span>`).join(' ')}</td><td>${esc(k.u)}</td><td class="r"><button class="btn sm d" data-fk="revk-${i}" data-revoke="${i}">Revogar</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhuma chave ativa. Gere uma para conectar outro sistema.</div>'}</div>
+ <div class="box"><h2>Endereço da API</h2><p class="mono" style="margin:0 0 8px">https://api.acervia.com.br/v1</p><p class="hint">REST com JSON, chave por município guardada só como hash, limite de 600 requisições por minuto e versão no caminho.</p></div></div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Principais endpoints</caption><thead><tr><th>Método</th><th>Caminho</th><th>O que faz</th></tr></thead><tbody>${[['post','/documentos','Envia um documento digital com metadados'],['get','/documentos/{id}','Consulta documento, metadados e selo'],['get','/busca?q=','Busca por texto e campos, respeitando permissões'],['post','/lotes','Abre um lote de digitalização'],['get','/verificar/{hash}','Confere a autenticidade (com limite de consultas)'],['post','/lai/pedidos','Registra um pedido de informação'],['del','/webhooks/{id}','Remove um aviso automático']].map(e=>`<tr><td><span class="method m-${e[0]}">${e[0]==='del'?'DELETE':e[0].toUpperCase()}</span></td><td class="mono">${e[1]}</td><td>${e[2]}</td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin:16px 0 8px"><b>Exemplo: enviar um documento</b><span class="sp"></span><button class="btn sm" id="cpCurl" data-fk="cpCurl">Copiar exemplo</button></div><pre id="curl">${esc(curl)}</pre></div>
+ <div class="box" style="margin-top:16px"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Avisos automáticos (webhooks)</h2><span class="sp"></span><button class="btn sm" id="newHook" data-fk="newHook">Adicionar aviso</button></div><table class="stack"><thead><tr><th>Endereço</th><th>Evento</th><th>Assinatura</th><th>Situação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${HOOKS.map((h,i)=>`<tr><td class="mono" style="word-break:break-all">${esc(h.u)}</td><td><span class="tag">${esc(h.e)}</span></td><td class="mono">HMAC-SHA256 · ${esc(h.sec)}</td><td>${h.s==='ok'?'<span class="tag ok">Entregando</span>':h.s==='retry'?'<span class="tag blue">Nova tentativa em andamento</span>':'<span class="tag bad">3 falhas seguidas (HTTP 503)</span>'}</td><td class="r">${h.s==='falha'?`<button class="btn sm" data-fk="retry-${i}" data-retry="${i}">Tentar de novo</button>`:''}</td></tr>`).join('')}</tbody></table><p class="hint">Cada aviso leva só identificadores, nunca dados pessoais, e é assinado para o sistema de destino conferir a origem.</p></div>`};
+CFG.integracoes=()=>`<div class="list">${[['SEI','Recebe processos encerrados para arquivamento',1],['1Doc','Recebe documentos de protocolo e ouvidoria',0],['gov.br','Login de servidores e cidadãos e assinatura avançada',1],['SIAMU','Painel de gestão municipal: indicadores do arquivo',1],['SiFPa','Folhas de pagamento arquivadas automaticamente',1],['SISCAF','Notas e documentos da farmácia',0]].map((s,i)=>`<div class="prov"><div class="lg" style="background:${['#1f4e8c','#23674a','#1351b4','#5b3fc4','#8a5300','#a8382f'][i]}" aria-hidden="true">${s[0].slice(0,2)}</div><div><b>${s[0]}</b><p>${s[1]}</p></div><label class="switch"><input type="checkbox" ${s[2]?'checked':''} data-int="${s[0]}" data-fk="int-${s[0]}" aria-label="Integração ${s[0]}"><span></span></label></div>`).join('')}</div>`;
+CFG.assinatura=()=>`<div class="grid g2"><div class="box"><h2>Certificado da prefeitura</h2><table class="meta"><tbody><tr><th scope="row">Tipo</th><td>e-CNPJ ICP-Brasil em cofre (HSM)</td></tr><tr><th scope="row">Titular</th><td>Prefeitura Municipal de Vila Serena</td></tr><tr><th scope="row">Validade</th><td>até 03/2027 <span class="tag warn">vence em 4 meses</span></td></tr><tr><th scope="row">Uso</th><td>Assinatura por lote, aprovada por uma pessoa</td></tr><tr><th scope="row">Carimbo do tempo</th><td>Ativo, com renovação periódica para documentos permanentes</td></tr></tbody></table><button class="btn" style="margin-top:12px" data-soon data-fk="subcert">Renovar certificado</button></div>
+ <div class="box"><h2>Nível mínimo por tipo de ato</h2><p class="hint">Conforme a Lei 14.063/2020, o município define o nível exigido.</p><table><tbody>${[['Certificação de documento digitalizado','q'],['Ato de servidor','a'],['Pedido do cidadão','s']].map((r,i)=>`<tr><td><label for="niv${i}">${r[0]}</label></td><td><select class="i" id="niv${i}"><option ${r[1]==='q'?'selected':''}>Qualificada (ICP-Brasil)</option><option ${r[1]==='a'?'selected':''}>Avançada (gov.br)</option><option ${r[1]==='s'?'selected':''}>Simples</option></select></td></tr>`).join('')}</tbody></table></div></div>`;
+
+/* =================== diálogos =================== */
+function reauth(msg,ok){openModal(`<h2 id="mTitle">Confirme que é você</h2><p>${esc(msg)}</p><form class="grid" id="raF"><label class="f">Código de 6 dígitos do aplicativo autenticador <span class="req" aria-hidden="true">*</span><input class="i" id="rac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-required="true"></label><div id="raMsg"></div><p class="hint" style="margin:0">Neste protótipo, qualquer código de 6 dígitos é aceito.</p><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Confirmar</button></div></form>`);
+ $('#raF').onsubmit=e=>{e.preventDefault();if(!/^\d{6}$/.test($('#rac').value)){fieldErr($('#rac'),$('#raMsg'),'Digite os 6 números que aparecem no aplicativo.');return}closeModal();ok()}}
+function connectModal(k){const p=PROV.find(x=>x.k===k);
+ const f=p.t==='oauth'?`<p class="hint">Você vai entrar na conta ${esc(p.n)} da prefeitura e autorizar o Acervia a gravar <b>somente</b> na pasta escolhida.</p><label class="f">Pasta de destino <span class="req" aria-hidden="true">*</span><input class="i" id="c1" value="Acervia / Documentos públicos" required aria-required="true"></label><p class="answer" style="margin:0">Este serviço não impede exclusão e pode guardar dados fora do Brasil. Por isso ele só recebe <b>exportações de documentos públicos</b>.</p>`
+ :p.t==='s3'?`<label class="f">Endpoint <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="https://s3.sa-east-1.amazonaws.com" required aria-required="true"></label><label class="f">Bucket <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia-vilaserena" required aria-required="true"></label><label class="f">Papel na conta (role) para o Acervia assumir <span class="req" aria-hidden="true">*</span><input class="i" id="c4" placeholder="arn:aws:iam::123456789012:role/acervia" required aria-required="true"><span class="hint">Sem chave secreta: o Acervia assume um papel sem permissão de apagar. ID externo: <span class="mono">vsr-${randKey(8)}</span></span></label><label class="row" style="font-size:15px"><input type="checkbox" checked style="width:20px;height:20px"> Exigir bloqueio de objetos (modo compliance) por 10 anos</label>`
+ :`<label class="f">Servidor <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="arquivo.vilaserena.ma.gov.br" required aria-required="true"></label><label class="f">Usuário <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia" required aria-required="true"></label><p class="hint" style="margin:0">O Acervia gera o par de chaves; cole esta chave pública no servidor:</p><pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${randKey(20)} acervia</pre>`;
+ openModal(`<h2 id="mTitle">Conectar ${esc(p.n)}</h2><form class="grid" id="connF" novalidate>${f}<div id="cMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button type="button" class="btn" id="cTest">Testar conexão</button><button class="btn p" id="cSave">${p.t==='oauth'?'Autorizar com '+esc(p.n.split(' ')[0]):'Salvar conexão'}</button></div></form>`);
+ const test=()=>{const empty=$$('#connF input.i[required]').find(i=>!i.value.trim());$$('#connF input.i').forEach(i=>i.removeAttribute('aria-invalid'));
+  if(empty){fieldErr(empty,$('#cMsg'),`Preencha "${empty.closest('label').firstChild.textContent.trim()}" para continuar.`);return false}$('#cMsg').innerHTML='<p class="hint">Testando gravação e leitura de um arquivo de teste…</p>';return true};
+ $('#cTest').onclick=()=>{if(!test())return;const b=$('#cTest');b.disabled=true;setTimeout(()=>{b.disabled=false;$('#cMsg').innerHTML='<p class="tag ok" style="display:inline-flex;white-space:normal">Conexão funcionando: arquivo de teste gravado e lido (simulação).</p>'},900)};
+ $('#connF').onsubmit=e=>{e.preventDefault();if(!test())return;$('#cSave').disabled=true;setTimeout(()=>{p.on=1;p.role=(p.worm&&p.br)?'replica':'export';closeModal();render();toast(p.n+' conectado como '+ROLES[p.role].toLowerCase())},900)}}
+function keyModal(){openModal(`<h2 id="mTitle">Gerar chave de API</h2><form class="grid" id="keyF" novalidate><label class="f">Nome da integração <span class="req" aria-hidden="true">*</span><input class="i" id="kn" placeholder="Ex.: Sistema da Câmara" required aria-required="true"></label><fieldset style="border:0;padding:0;margin:0" class="grid"><legend style="font-size:14px;font-weight:500;margin-bottom:6px">Permissões</legend>${['documentos:ler','documentos:escrever','busca:ler','lotes:escrever','lai:escrever'].map(s=>`<label class="row" style="font-size:15px"><input type="checkbox" value="${s}" style="width:20px;height:20px" ${s==='busca:ler'?'checked':''}> <span class="mono">${s}</span></label>`).join('')}</fieldset><div id="kMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Gerar chave</button></div></form>`);
+ $('#keyF').onsubmit=e=>{e.preventDefault();const n=$('#kn').value.trim();const sc=$$('#keyF input[type=checkbox]:checked').map(i=>i.value);
+  if(!n){fieldErr($('#kn'),$('#kMsg'),'Dê um nome para saber qual sistema usa esta chave.');return}
+  if(!sc.length){$('#kMsg').innerHTML='<p class="err" role="alert">Escolha pelo menos uma permissão.</p>';return}
+  const full='acv_live_'+randKey(32);KEYS.unshift({n,p:full.slice(0,13),sc,u:'nunca'});opener='newKey';
+  dlg.innerHTML=`<h2 id="mTitle">Chave gerada</h2><p>Copie agora: por segurança ela não será mostrada de novo. O Acervia guarda só uma impressão da chave.</p><pre>${full}</pre><div class="row" style="margin-top:14px"><button class="btn" id="cpKey">Copiar chave</button><span class="sp"></span><button class="btn p" data-close>Concluir</button></div>`;$('#cpKey').focus();
+  $('#cpKey').onclick=()=>copy(full);render()}}
+function hookModal(){openModal(`<h2 id="mTitle">Adicionar aviso automático</h2><form class="grid" id="hF" novalidate><label class="f">Endereço que receberá os avisos <span class="req" aria-hidden="true">*</span><input class="i" id="hu" type="url" placeholder="https://" required aria-required="true"></label><label class="f">Evento<select class="i" id="he"><option>documento.certificado</option><option>lote.concluido</option><option>lai.pedido.criado</option><option>eliminacao.aprovada</option><option>integridade.falha</option></select></label><div id="hMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Adicionar aviso</button></div></form>`);
+ $('#hF').onsubmit=e=>{e.preventDefault();const u=$('#hu').value.trim();let host='';try{host=new URL(u).hostname}catch(_){}
+  if(!/^https:\/\//.test(u)||!host.includes('.')){fieldErr($('#hu'),$('#hMsg'),'Use um endereço completo começando com https://');return}
+  if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)){fieldErr($('#hu'),$('#hMsg'),'Endereços de rede interna não são aceitos.');return}
+  HOOKS.push({u,e:$('#he').value,s:'ok',sec:'whsec_'+randKey(4)+'…'+randKey(3)});closeModal();render();toast('Aviso adicionado. Guarde o segredo de assinatura mostrado na tabela.')}}
+function loteModal(){openModal(`<h2 id="mTitle">Novo lote de digitalização</h2><form class="grid" id="lF" novalidate><label class="f">Secretaria<select class="i" id="ls">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><label class="f">Descrição do conjunto <span class="req" aria-hidden="true">*</span><input class="i" id="lt" placeholder="Ex.: Alvarás de funcionamento 2016" required aria-required="true"></label><label class="f">Tipo de material<select class="i" id="lm"><option>Texto impresso ou manuscrito: 300 dpi, PDF/A</option><option>Fotografias e cartazes: 300 dpi, PNG</option><option>Plantas e mapas: 600 dpi, PNG</option></select><span class="hint">Resolução e formato ficam travados conforme o Decreto 10.278.</span></label><label class="f">Páginas estimadas<input class="i" id="lp" inputmode="numeric" value="500"></label><div id="lMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Criar lote</button></div></form>`);
+ $('#lF').onsubmit=e=>{e.preventDefault();const t=$('#lt').value.trim();if(!t){fieldErr($('#lt'),$('#lMsg'),'Descreva o conjunto para a equipe saber o que digitalizar.');return}
+  const id='L-0'+(419+LOTES.length-9);LOTES.unshift({id,sec:$('#ls').value,tipo:t,pg:parseInt($('#lp').value,10)||0,et:'preparacao',op:'Rita M.'});opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast('Lote '+id+' criado em Preparação')}}
+function laiModal(i){const l=LAI[i];openModal(`<h2 id="mTitle">Responder ${l.p}</h2><p><b>Pedido:</b> ${esc(l.q)}</p><form class="grid" id="laiF"><label class="f">Tipo de resposta<select class="i" id="lr"><option>Acesso concedido, com documentos anexos</option><option>Prorrogar por 10 dias, com justificativa</option><option>Negar com fundamento legal</option></select></label><label class="f">Texto da resposta<textarea class="i" rows="4" id="lx">Prezado(a), segue em anexo a cópia solicitada, com dados pessoais tarjados conforme a LGPD.</textarea></label><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar resposta</button></div></form>`);
+ $('#laiF').onsubmit=e=>{e.preventDefault();const r=$('#lr').value;if(r.startsWith('Prorrogar')){l.t=30;l.e='Prorrogado com justificativa'}else if(r.startsWith('Negar')){l.e='Negado com fundamento';l.d=l.t}else{l.e='Respondido';l.d=l.t}closeModal();render();toast('Resposta enviada para '+l.p)}}
+function inviteModal(){openModal(`<h2 id="mTitle">Convidar usuário</h2><form class="grid" id="invF" novalidate><label class="f">Nome <span class="req" aria-hidden="true">*</span><input class="i" id="un" required aria-required="true"></label><label class="f">E-mail institucional <span class="req" aria-hidden="true">*</span><input class="i" id="ue" type="email" required aria-required="true"></label><label class="f">Perfil<select class="i" id="up"><option>Consulta</option><option>Operador de digitalização</option><option>Ouvidoria (LAI)</option><option>Membro da comissão de avaliação</option><option>Gestor de arquivo</option></select></label><label class="f">Secretaria<select class="i" id="us">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><div id="uMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar convite</button></div></form>`);
+ $('#invF').onsubmit=e=>{e.preventDefault();const n=$('#un').value.trim(),m=$('#ue').value.trim();if(!n){fieldErr($('#un'),$('#uMsg'),'Informe o nome da pessoa.');return}if(!/^\S+@\S+\.\S+$/.test(m)){fieldErr($('#ue'),$('#uMsg'),'Informe um e-mail válido.');return}
+  USERS.push([n,$('#up').value,$('#us').value,0,'convite enviado']);closeModal();render();toast('Convite enviado para '+m+'. O acesso exige verificação em duas etapas.')}}
+
+/* =================== navegação =================== */
+const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
+ ['Acervo',[['acervo','Acervo','files'],['fisico','Acervo físico','box']]],
+ ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['captura','Captura digital','plug']]],
+ ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
+ ['Acesso',[['busca','Busca com IA','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
+ ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]]];
+MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';
+const AFTER={acervo:exMount,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
+let curRoute=null;
+function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
+function render(){const h=location.hash.slice(1);const k=V[h]?h:'painel';const changed=k!==curRoute;curRoute=k;
+ keepFocus(()=>{$('#nav').innerHTML=navHTML(k);$('#view').innerHTML=V[k]()+'<p class="note">Protótipo com dados de exemplo: Vila Serena é um município fictício e as conexões são simuladas.</p>';AFTER[k]&&AFTER[k]()});
+ document.title=(TITLES[k]||'Acervia')+' — Acervia';
+ const cur=$('#nav [aria-current]');if(cur&&window.innerWidth<=900)cur.scrollIntoView({block:'nearest',inline:'center'});
+ return changed}
+window.addEventListener('hashchange',()=>{if(render()){window.scrollTo(0,0);$('#view h1')?.focus({preventScroll:true})}});
+
+/* =================== eventos =================== */
+document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDefault();$('#main').focus();return}const t=e.target.closest('button,a,[role=option]');if(!t)return;const D=t.dataset;
+ if(t.getAttribute('role')==='option'){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
+ if(D.ck!==undefined){toggleSel(+D.ck);return}
+ if(D.open!==undefined){openDoc(+D.open);return}
+ if(D.sec!==undefined){EX.sec=D.sec||null;EX.cls=null;EX.vw=null;exRefresh(true);return}
+ if(D.cls!==undefined){EX.cls=D.cls;EX.vw=null;exRefresh(true);return}
+ if(D.year!==undefined){const y=+D.year;EX.year=(!y||EX.year===y)?null:y;exRefresh(true);return}
+ if(D.view){EX.view=D.view;keepFocus(()=>{$('#view').innerHTML=V.acervo()+'<p class="note">Protótipo com dados de exemplo: Vila Serena é um município fictício e as conexões são simuladas.</p>';exMount()});return}
+ if(D.sortk){const k=D.sortk;EX.sort=EX.sort===k+'-desc'?k+'-asc':k+'-desc';$('#exsort')&&($('#exsort').value=EX.sort);exRefresh(true);return}
+ if(D.saved){const s=SAVED.find(x=>x[0]===D.saved)[2];Object.assign(EX,{sec:null,cls:null,year:null,y0:s.y0||null,q:'',tipos:new Set(s.tipos||[]),sts:new Set(s.sts||[]),sigs:new Set(s.sigs||[]),vw:D.saved});$('#exq').value='';exRefresh(true);return}
+ if(D.rm){const k=D.rm,v=D.v;if(k==='all')Object.assign(EX,{sec:null,cls:null,year:null,y0:null,q:'',tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});else if(k==='sec'){EX.sec=null;EX.cls=null}else if(k==='cls')EX.cls=null;else if(k==='year')EX.year=null;else if(k==='y0')EX.y0=null;else if(k==='q')EX.q='';else if(k==='tipo')EX.tipos.delete(v);else if(k==='st')EX.sts.delete(STS.find(x=>x[1]===v)[0]);else if(k==='sig')EX.sigs.delete(SIGS.find(x=>x[1]===v)[0]);
+  if($('#exq'))$('#exq').value=EX.q;EX.vw=k==='all'?'all':null;exRefresh(true);return}
+ if(D.bulk){const n=EX.sel.size;if(D.bulk==='limpar'){EX.sel.clear();exRefresh(false);toast('Seleção limpa');$('#vl').focus();return}
+  if(D.bulk==='pacote'){toast(fmt(n)+' documentos incluídos no pacote TCE-2026-15. Defina o auditor em Controle externo.');return}
+  if(D.bulk==='exportar'){toast('Exportação de '+fmt(n)+' documentos preparada com manifesto de hashes. Você recebe o link por e-mail (simulação).');return}
+  if(D.bulk==='sigilo'){reauth('Alterar o nível de acesso de '+fmt(n)+' documentos exige confirmação.',()=>toast('Pedido de alteração de acesso enviado para aprovação da autoridade de sigilo'));return}}
+ if(D.docid){curDoc=DOCS.find(d=>d.id===D.docid)||DOCS[0];location.hash='documento';return}
+ if(D.boxdocs){EX.q='';Object.assign(EX,{sec:null,cls:null,year:null,y0:null,tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});EX.q=(selBox.e+String(selBox.n).padStart(2,'0')).slice(0,3);location.hash='acervo';return}
+ if(D.bx){const[e2,n]=D.bx.split('-');selBox=BOXES.find(b=>b.e===e2&&b.n==n);keepFocus(()=>{$$('.cx').forEach(c=>c.setAttribute('aria-pressed',c.dataset.bx===D.bx));$('#bxInfo').innerHTML=boxInfo()});return}
+ if(D.adv){const l=LOTES.find(x=>x.id===D.adv);const i=ETAPAS.findIndex(x=>x[0]===l.et);const go=()=>{l.et=ETAPAS[i+1][0];render();toast(l.id+' movido para '+ETAPAS[i+1][1])};if(l.et==='certificacao'){reauth('Certificar o lote '+l.id+' assina '+fmt(l.pg)+' páginas com o certificado da prefeitura.',go)}else go();return}
+ if(D.ret){const l=LOTES.find(x=>x.id===D.ret);l.et='captura';delete l.flag;render();toast(l.bad+' páginas do '+l.id+' devolvidas para nova captura');return}
+ if(D.connect){connectModal(D.connect);return}
+ if(D.tab){cfgTab=D.tab;render();return}
+ if(D.revoke!==undefined){const k=KEYS[+D.revoke];KEYS.splice(+D.revoke,1);render();toast('Chave "'+k.n+'" revogada. Sistemas que a usam deixam de acessar agora.');$('#newKey')?.focus();return}
+ if(D.retry!==undefined){const h=HOOKS[+D.retry];h.s='retry';render();setTimeout(()=>{h.s='falha';if(curRoute==='configuracoes'&&cfgTab==='api')render();toast('A ouvidoria ainda não respondeu (HTTP 503). Nova tentativa automática em 15 minutos.')},1500);return}
+ if(D.revlink!==undefined){const l=LINKS[+D.revlink];LINKS.splice(+D.revlink,1);render();toast('Acesso de '+l.a+' revogado');return}
+ if(D.lai!==undefined){laiModal(+D.lai);return}
+ if('confirm' in D){t.textContent='Metadados confirmados';t.disabled=true;toast('Metadados confirmados por Rita Moraes');return}
+ if('soon' in D){toast('Esta função entra na próxima versão do protótipo');return}
+ if(D.act==='lote'){loteModal();return}
+ if(D.act==='emprestar'){toast('Empréstimo registrado para Rita Moraes; devolução em 15 dias com aviso por e-mail');return}
+ switch(t.id){
+  case 'novoLote':loteModal();break;
+  case 'newKey':keyModal();break;
+  case 'newHook':hookModal();break;
+  case 'invite':inviteModal();break;
+  case 'ftog':EX.side=!EX.side;$('#side').classList.toggle('open',EX.side);t.setAttribute('aria-expanded',EX.side);break;
+  case 'cpCurl':copy($('#curl').textContent);break;
+  case 'boletim':{const txt=`BOLETIM DE MEDIÇÃO Nº 11/2026\nContrato 052/2026 — Digitaliza Norte Ltda.\nPeríodo: 01 a 23/11/2026\nPáginas aceitas: 6.580 · Glosadas: 50\nValor: R$ 2.105,60 (R$ 0,32/página)\nLotes: L-0408, L-0409, L-0410, L-0411, L-0412\nFiscal: Carlos Mendes`;openModal(`<h2 id="mTitle">Boletim de medição</h2><pre>${esc(txt)}</pre><div class="row" style="margin-top:14px"><button class="btn" id="cpB">Copiar texto</button><span class="sp"></span><button class="btn p" data-close>Fechar</button></div>`);$('#cpB').onclick=()=>copy(txt);break}
+  case 'verify':{const s=document.querySelector('.seal');if(s){s.classList.remove('go');void s.offsetWidth;s.classList.add('go');toast('Autêntico: hash e assinatura conferem com o registro')}else toast('Documento sem certificação: não há selo para conferir');break}
+  case 'runFix':{t.disabled=true;$('#fixD').textContent='verificando 312.480 arquivos…';setTimeout(()=>{t.disabled=false;$('#fixV').textContent='0 falhas';$('#fixD').textContent='agora mesmo';toast('Integridade verificada: nenhum arquivo alterado')},1400);break}
+  case 'exportAll':reauth('Exportar o acervo inteiro gera uma cópia completa fora do sistema.',()=>toast('Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). O link chega por e-mail.'));break;
+  case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
+document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(D.ft!==undefined){t.checked?EX.tipos.add(D.ft):EX.tipos.delete(D.ft);EX.vw=null;exRefresh(true);return}
+ if(D.fs!==undefined){t.checked?EX.sts.add(D.fs):EX.sts.delete(D.fs);EX.vw=null;exRefresh(true);return}
+ if(D.fg!==undefined){t.checked?EX.sigs.add(D.fg):EX.sigs.delete(D.fg);EX.vw=null;exRefresh(true);return}
+ if(D.role){const p=PROV.find(x=>x.k===D.role);const v=t.value;const apply=()=>{if(v==='principal')PROV.forEach(x=>{if(x.role==='principal')x.role='replica'});p.role=v;render();toast(p.n+': '+ROLES[v])};
+  if(v==='principal'){t.value=p.role;reauth('Trocar o destino principal muda onde fica a cópia oficial de todo o acervo.',apply)}else apply();return}
+ if(D.int){toast('Integração '+D.int+(t.checked?' ativada':' desativada'))}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('hb')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const bs=[...t.parentNode.children];let i=bs.indexOf(t);i=e.key==='Home'?0:e.key==='End'?bs.length-1:Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)));bs.forEach((b,j)=>b.tabIndex=j===i?0:-1);bs[i].focus();bs[i].scrollIntoView({block:'nearest',inline:'nearest'});return}if(t.getAttribute&&t.getAttribute('role')==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const i=TABS.findIndex(x=>x[0]===cfgTab);const n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];cfgTab=n;render();$('#tab-'+n).focus()}});
+document.addEventListener('submit',e=>{const id=e.target.id;
+ if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;render();$('#bq').focus()}
+ if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;if(location.hash==='#busca')render();else location.hash='busca'}
+ if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}});
+render();
+}
+</script>
+</body>
+</html>
