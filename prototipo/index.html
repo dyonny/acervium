@@ -377,6 +377,11 @@ const porId=id=>DOCS.find(x=>x.id===id);
 const bloqueioExportacao=d=>d.sig==='s'?'sigiloso':TIPOS[d.ti].pii?'dado pessoal':d.sig==='r'?'restrito':d.st==='tarj'?'aguardando tarja':d.st==='conf'?'publicação não aprovada':null;
 /* Bucket acv-publico: o job de publicação grava aqui só a versão tarjada e aprovada.
  A credencial do exportador (Drive, OneDrive, SFTP) e do portal só lê este bucket: a garantia é estrutural. */
+/* Regras de direcionamento para a réplica (CLAUDE.md: principal e réplica no Brasil, ambos com WORM).
+ Regra 1: sigiloso ou com dado pessoal vai para principal E réplica, cifrado com a chave do órgão;
+ a proibição recai só sobre a exportação. Regra 2: todo certificado vai para a réplica. */
+const protegido=d=>d.sig==='s'||!!TIPOS[d.ti].pii;
+const naReplica=d=>protegido(d)||d.st==='cert';
 const ACV_PUBLICO=new Map();
 DOCS.forEach(d=>{if(!bloqueioExportacao(d))ACV_PUBLICO.set(d.id,{id:d.id,t:d.t,ti:d.ti,versao:'pública tarjada'})});
 /* Exportador: só enxerga ACV_PUBLICO e ainda confere cada documento na hora de gravar (fail closed). */
@@ -387,7 +392,9 @@ function exportar(ids){const ok=[],rec={};
 /* Autoteste (na v3, teste automatizado na CI): tenta exportar o acervo inteiro como gestora
  e falha se qualquer sigiloso, restrito ou documento com dado pessoal chegar ao exportador. */
 {const p0=perfil;perfil='gestor';const vaz=exportar(DOCS.map(d=>d.id)).ok.map(x=>porId(x.id)).filter(d=>d.sig!=='p'||TIPOS[d.ti].pii||d.st==='tarj');perfil=p0;
- if(vaz.length)console.error('AUTOTESTE FALHOU: '+vaz.length+' documentos protegidos chegariam à exportação');else console.info('Autoteste de exportação: nenhum sigiloso, restrito ou dado pessoal chega aos destinos de exportação.')}
+ if(vaz.length)console.error('AUTOTESTE FALHOU: '+vaz.length+' documentos protegidos chegariam à exportação');else console.info('Autoteste de exportação: nenhum sigiloso, restrito ou dado pessoal chega aos destinos de exportação.');
+ const semRep=DOCS.filter(d=>protegido(d)&&!naReplica(d)).length;
+ if(semRep)console.error('AUTOTESTE FALHOU: '+semRep+' sigilosos ou com dado pessoal sem réplica');else console.info('Autoteste de réplica: todo sigiloso ou com dado pessoal tem principal e réplica.')}
 return {
  perfis:()=>Object.entries(PERFIS).map(([k,p])=>({k,...p})),
  sessao:()=>({k:perfil,...PERFIS[perfil]}),
@@ -409,9 +416,9 @@ return {
  portal:tipo=>[...ACV_PUBLICO.values()].filter(x=>TIPOS[x.ti].n===tipo).length,
  /* Para onde vão as cópias de um documento, pelas regras de direcionamento. */
  copias:id=>{const d=porId(id);if(!d||!pode(d))return null;const bl=bloqueioExportacao(d);
-  return {principal:true,replica:d.sig!=='s'&&d.st==='cert',exportacao:!bl,motivo:bl}},
+  return {principal:true,replica:naReplica(d),cifrado:protegido(d),exportacao:!bl,motivo:bl}},
  /* Quantos documentos (dos que o perfil vê) estão em cada papel de destino. */
- distribuicao:()=>{const v=DOCS.filter(pode);return {principal:v.length,replica:v.filter(d=>d.sig!=='s'&&d.st==='cert').length,export:v.filter(d=>ACV_PUBLICO.has(d.id)).length}}};
+ distribuicao:()=>{const v=DOCS.filter(pode);return {principal:v.length,replica:v.filter(naReplica).length,export:v.filter(d=>ACV_PUBLICO.has(d.id)).length}}};
 })();
 
 /* =================== estado da interface (o que o servidor devolveu) =================== */
@@ -642,7 +649,7 @@ let lastQ='contrato merenda escolar';
 
 function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes=r=>PROV.filter(p=>p.role===r).map(p=>esc(p.n)).join(', ')||'nenhum destino';
  const linha=(papel,r,ok,txt)=>`<tr><th scope="row">${papel}<br><span class="hint">${nomes(r)}</span></th><td>${ok?'<span class="tag ok">Copiado</span>':'<span class="tag">Não enviado</span>'}${txt?`<br><span class="hint">${txt}</span>`:''}</td></tr>`;
- return `<div class="box"><h2>Cópias deste documento</h2><table class="meta"><tbody>${linha('Principal','principal',c.principal,'')}${linha('Réplica','replica',c.replica,c.replica?'':'Pela regra de direcionamento atual.')}${linha('Exportação','export',c.exportacao,c.exportacao?'Só a versão pública tarjada.':'Bloqueada: '+esc(c.motivo)+'.')}</tbody></table></div>`}
+ return `<div class="box"><h2>Cópias deste documento</h2><table class="meta"><tbody>${linha('Principal','principal',c.principal,c.cifrado?'Cifrado com a chave do órgão.':'')}${linha('Réplica','replica',c.replica,c.replica?(c.cifrado?'Cifrado com a chave do órgão (regra 1).':''):'Ainda não certificado (regra 2).')}${linha('Exportação','export',c.exportacao,c.exportacao?'Só a versão pública tarjada.':'Bloqueada: '+esc(c.motivo)+'.')}</tbody></table></div>`}
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);
@@ -677,12 +684,12 @@ V.externo=()=>ph('Controle externo','Requisições do Tribunal de Contas, Minist
  <p class="hint">Cada acesso é nominal (login gov.br), limitado ao pacote, com marca d'água e registro de cada página aberta. O pacote inclui manifesto com o hash de cada arquivo.</p></div>`;
 
 const nivelCont=k=>podeNivel(k)?fmt(VIS.filter(d=>d.sig===k).length):'<span aria-hidden="true">—</span><span class="sr">sem acesso a este nível</span>';
-V.sigilo=()=>ph('Privacidade e sigilo','Dado pessoal sensível nunca sai do armazenamento principal, e o grau de sigilo vence qualquer regra de cópia.')+
+V.sigilo=()=>ph('Privacidade e sigilo','Sigilosos e dados pessoais ficam no principal e na réplica, ambos no Brasil, com bloqueio e cifrados com a chave do órgão. Nunca vão para destinos de exportação.')+
  `<div class="grid g4">${[['CPF','18.204'],['Endereços','9.611'],['Dados de saúde','2.087'],['Contas bancárias','1.440']].map(c=>`<div class="box kpi"><div class="l">${c[0]} detectados</div><div class="v">${c[1]}</div></div>`).join('')}</div>
- <div class="box" style="margin-top:16px"><table class="stack"><caption>Níveis de acesso</caption><thead><tr><th>Nível</th><th>Quem vê</th><th>Pode ir para réplicas externas?</th><th class="r">Documentos</th></tr></thead><tbody>
- <tr><td><span class="tag">Público</span></td><td>Qualquer pessoa no portal, com tarja revisada</td><td>Sim</td><td class="r">${nivelCont('p')}</td></tr>
- <tr><td><span class="tag blue">Restrito</span></td><td>Servidores da secretaria produtora</td><td>Só para destinos no Brasil com bloqueio contra exclusão</td><td class="r">${nivelCont('r')}</td></tr>
- <tr><td><span class="tag bad">Sigiloso</span></td><td>Autoridade nomeada, com justificativa e termo de classificação</td><td>Não</td><td class="r">${nivelCont('s')}</td></tr></tbody></table>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Níveis de acesso</caption><thead><tr><th>Nível</th><th>Quem vê</th><th>Principal e réplica (Brasil, com bloqueio)</th><th>Destinos de exportação</th><th class="r">Documentos</th></tr></thead><tbody>
+ <tr><td><span class="tag">Público</span></td><td>Qualquer pessoa no portal, com tarja revisada</td><td>Sim</td><td>Só a versão tarjada, com publicação aprovada</td><td class="r">${nivelCont('p')}</td></tr>
+ <tr><td><span class="tag blue">Restrito</span></td><td>Servidores da secretaria produtora</td><td>Sim; com dado pessoal, cifrado com a chave do órgão</td><td>Nunca</td><td class="r">${nivelCont('r')}</td></tr>
+ <tr><td><span class="tag bad">Sigiloso</span></td><td>Autoridade nomeada, com justificativa e termo de classificação</td><td>Sim, sempre cifrado com a chave do órgão</td><td>Nunca</td><td class="r">${nivelCont('s')}</td></tr></tbody></table>
  <p class="hint">Graus da LAI (reservado, secreto, ultrassecreto) e informação pessoal (até 100 anos) têm desclassificação automática na data prevista.</p></div>`;
 
 const PERMS=[['Ver documentos da própria secretaria',1,1,1,1,1,0],['Ver documentos sigilosos',1,0,0,0,0,0],['Digitalizar e indexar lotes',1,1,0,0,0,0],['Aprovar lotes na conferência',1,0,0,0,0,0],['Aprovar eliminação',0,0,0,0,1,0],['Responder pedidos LAI',1,0,0,1,0,0],['Configurar armazenamento e API',1,0,0,0,0,0],['Ver pacote de auditoria',0,0,0,0,0,1]];
@@ -712,7 +719,7 @@ CFG.armazenamento=()=>`<div class="answer"><b>Como as cópias funcionam</b><br>O
  <div class="list">${PROV.map(p=>`<div class="prov"><div class="lg" style="background:${p.c}" aria-hidden="true">${p.ab}</div><div><b>${esc(p.n)}</b> ${p.on?'<span class="tag ok">Conectado</span>':'<span class="tag">Não conectado</span>'}<p>${esc(p.d)}</p><div class="chips">${p.br?'<span class="tag ok">Dados no Brasil</span>':'<span class="tag warn">Dados podem sair do Brasil</span>'}${p.worm?'<span class="tag ok">Bloqueio contra exclusão</span>':'<span class="tag warn">Sem bloqueio contra exclusão</span>'}</div></div>
  <div>${p.on?`<label class="f" style="min-width:170px">Papel de ${esc(p.n)}<select class="i" data-fk="role-${p.k}" data-role="${p.k}">${Object.entries(ROLES).map(([k,v])=>{const ok=k==='off'||k==='export'||(p.worm&&p.br);return `<option value="${k}" ${p.role===k?'selected':''} ${ok?'':'disabled'}>${v}${ok?'':' (exige bloqueio e dados no Brasil)'}</option>`}).join('')}</select></label>`:`<button class="btn p" data-fk="con-${p.k}" data-connect="${p.k}">Conectar</button>`}</div></div>`).join('')}</div>
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Regras de direcionamento (a primeira que se aplica vence)</caption><thead><tr><th>Ordem</th><th>Quando</th><th>Enviar para</th><th>Frequência</th></tr></thead><tbody>
- <tr><td>1</td><td>Documento sigiloso ou com dado de saúde</td><td>Somente o destino principal. Bloqueado em réplicas e exportações.</td><td>Imediato</td></tr>
+ <tr><td>1</td><td>Documento sigiloso ou com dado pessoal</td><td>Principal e réplica no Brasil, ambos com bloqueio, cifrados com a chave do órgão. Nunca para exportação.</td><td>Imediato</td></tr>
  <tr><td>2</td><td>Todo documento certificado</td><td>Réplica no S3 compatível no Brasil</td><td>A cada hora</td></tr>
  <tr><td>3</td><td>Documento público, sem dado pessoal e com tarja aprovada</td><td>Exportação para o Google Drive e para o servidor próprio, lida só do acervo público (versão tarjada). Cada documento é conferido de novo na gravação; na dúvida, não sai.</td><td>Diária</td></tr></tbody></table></div>`;
 CFG.api=()=>{const curl=`curl -X POST https://api.acervia.com.br/v1/documentos \\\n  -H "Authorization: Bearer acv_live_••••" \\\n  -H "Idempotency-Key: 6f1c2e…" \\\n  -F "arquivo=@contrato-041-2017.pdf" \\\n  -F "tipo_documental=Contrato" \\\n  -F "classe=030.2"`;
