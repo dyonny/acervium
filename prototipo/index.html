@@ -37,10 +37,12 @@ LAYOUT: barra lateral marinha; explorador em três colunas (árvore | resultados
 --warn:light-dark(#8A4B00,#F2B45C);--warn-soft:light-dark(#FCEFD9,#33260C);
 --bad:light-dark(#B0261E,#FF8A80);--bad-soft:light-dark(#FBE7E5,#3A1420);
 --focus:light-dark(#005EC7,#5CC4FA);
---r:4px;--grid:light-dark(rgb(0 11 72/.045),rgb(5 168 248/.06));--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace}
+--r:4px;--demo-h:28px;--grid:light-dark(rgb(0 11 72/.045),rgb(5 168 248/.06));--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{scroll-padding-top:calc(var(--demo-h) + 76px);scroll-padding-bottom:80px}
+.demo{position:sticky;top:0;z-index:20;height:var(--demo-h);display:flex;align-items:center;justify-content:center;gap:8px;background:var(--warn-soft);color:var(--warn);border-bottom:1px solid var(--warn);font-size:13px;font-weight:700}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc-txt)}
@@ -54,7 +56,7 @@ abbr{text-decoration:underline dotted;cursor:help}
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
 
 .app>aside{background:var(--nav);color:#FEFEFE}
-.aside-in{padding:18px 12px;position:sticky;top:0;max-height:100vh;overflow-y:auto}
+.aside-in{padding:18px 12px;position:sticky;top:var(--demo-h);max-height:calc(100vh - var(--demo-h));overflow-y:auto}
 .brand{display:block;background:#fefefe;border-radius:4px;padding:10px 12px;margin:0 2px 14px;text-decoration:none}
 .brand img{display:block;height:auto}
 .brand-full{width:100%}
@@ -69,7 +71,7 @@ nav a[aria-current=page]{background:var(--nav-act);color:#FEFEFE;font-weight:700
 nav a .n{margin-left:auto;font-family:var(--mono);font-size:12px;background:var(--sky2);color:var(--navy);border-radius:3px;padding:0 6px;font-weight:500}
 nav svg{width:18px;height:18px;flex:none}
 main{padding:0 0 60px;outline:none}
-.top{display:flex;gap:12px;align-items:center;padding:10px clamp(16px,3vw,28px);background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;gap:12px;align-items:center;padding:10px clamp(16px,3vw,28px);background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:var(--demo-h);z-index:5}
 .top .q{flex:1;display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--field);border-radius:4px;padding:0 4px 0 12px;max-width:600px}
 .top .q input{border:0;background:none;padding:10px 0;width:100%;font-size:16px;outline:none}
 .top .q:focus-within{outline:3px solid var(--focus);outline-offset:1px}
@@ -155,14 +157,18 @@ td.r{font-family:var(--mono);font-size:14px}
 .hsc{overflow-x:auto;padding-bottom:2px}.hsc>.hbars,.hsc>.hx{min-width:calc(22*27px)}.hb{min-width:24px}
 .hx span{flex:1;text-align:center;font-family:var(--mono);font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 .ex{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;gap:14px;align-items:start}
-.side{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.side{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px;position:sticky;top:calc(76px + var(--demo-h));max-height:calc(100vh - 92px - var(--demo-h));overflow:auto}
 .side .h3{margin:14px 6px 6px;font-size:13px;color:var(--mut);font-weight:500}
 .side .h3:first-child{margin-top:2px}
 .tn{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14.5px;min-height:36px}
 .tn:hover{background:var(--surf2)}
 .tn[aria-current=true]{background:var(--acc-soft);color:var(--acc-txt);font-weight:700}
 .tn .c{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
-.tn.sub{padding-left:22px;font-size:14px}
+.tn .nm{flex:1;line-height:1.3}
+.tn .sg{font-family:var(--mono);font-size:11.5px;color:var(--mut);width:5.4em;flex:none}
+.tn[aria-current=true] .sg{color:inherit}
+.tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
+.tn.sub2{padding-left:16px;font-size:13.5px;border-inline-start:1px solid var(--line);margin-inline-start:28px;width:calc(100% - 28px);min-height:32px}
 .fc{display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:14.5px;cursor:pointer;border-radius:6px;min-height:34px}
 .fc:hover{background:var(--surf2)}
 .fc input{width:18px;height:18px;accent-color:var(--acc);flex:none}
@@ -204,7 +210,7 @@ td.r{font-family:var(--mono);font-size:14px}
 .gc b{font-weight:500;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gc small{font-size:12.5px;color:var(--mut)}
 .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:var(--surf2)}
-.pv{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.pv{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:calc(76px + var(--demo-h));max-height:calc(100vh - 92px - var(--demo-h));overflow:auto}
 .mini{aspect-ratio:210/297;max-height:270px;margin:0 auto 12px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12% 12%;position:relative;overflow:hidden}
 .mini i{display:block;height:5px;border-radius:3px;background:var(--paper-ln);margin:7px 0}
 .mini .ms{position:absolute;right:9%;bottom:8%;width:34%;aspect-ratio:1;border:2px solid var(--acc);border-radius:50%;color:var(--acc);display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;font-weight:500;text-align:center;line-height:1.2}
@@ -292,7 +298,7 @@ nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}
 .brand{display:inline-block;background:none;padding:0;margin:0 8px 8px 0;vertical-align:middle}.brand .brand-full{display:none}.brand .brand-sym{display:block}.muni{margin-bottom:8px}
 .ex{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;display:none}.side.open{display:block}.ftoggle{display:inline-flex}}
 @media(max-width:600px){.g4,.g2{grid-template-columns:minmax(0,1fr)}.who span{display:none}
-.top{flex-wrap:wrap}.top .q{flex:1 1 100%;max-width:none}.who{width:100%;margin-left:0}.who select{flex:1}
+.top{flex-wrap:wrap;position:static}.top .q{flex:1 1 100%;max-width:none}.who{width:100%;margin-left:0}.who select{flex:1}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}
 .prov{grid-template-columns:44px minmax(0,1fr)}.prov>:last-child{grid-column:1/-1}}
 </style>
@@ -300,13 +306,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <a class="skip" href="#main">Ir para o conteúdo</a>
+<div class="demo" role="note">Demonstração – dados fictícios</div>
 <div class="app">
 <aside><div class="aside-in">
   <a class="brand" href="#painel" aria-label="Acervia: ir para o painel">
     <img class="brand-full" src="assets/acervia-logomarca.png" alt="" width="1601" height="480">
     <img class="brand-sym" src="assets/acervia-simbolo.png" alt="" width="256" height="256">
   </a>
-  <button class="muni" id="muniBtn" type="button"><span>Órgão</span>Prefeitura de Vila Serena – MA</button>
+  <button class="muni" id="muniBtn" type="button"><span>Órgão</span>Prefeitura Municipal de Rosário – MA</button>
   <nav id="nav" aria-label="Módulos"></nav>
 </div></aside>
 <main id="main" tabindex="-1">
@@ -352,18 +359,37 @@ const ic={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
 
 /* =================== dados de exemplo =================== */
-const SECS=['Administração','Finanças','Educação','Saúde','Assistência Social','Obras e Urbanismo'];
+/* Fundos: cada secretaria é um fundo com suas séries e caixas. Sigla e nome curto servem à árvore e às etiquetas. */
+const FUNDOS=[
+ ['Gabinete do Prefeito','GAB','Gabinete do Prefeito'],
+ ['Procuradoria-Geral do Município','PGM','Procuradoria-Geral'],
+ ['Controladoria-Geral do Município','CGM','Controladoria-Geral'],
+ ['Secretaria Municipal de Administração','SEMAD','Administração'],
+ ['Secretaria Municipal de Finanças e Tributação','SEFIN','Finanças e Tributação'],
+ ['Secretaria Municipal de Educação, Ciência e Tecnologia','SEMECT','Educação, Ciência e Tecnologia'],
+ ['Secretaria Municipal de Saúde','SEMUS','Saúde'],
+ ['Secretaria Municipal de Assistência Social','SEMAS','Assistência Social'],
+ ['Secretaria Municipal de Infraestrutura e Obras','SEINFRA','Infraestrutura e Obras'],
+ ['Secretaria Municipal de Agricultura','SEMAGRI','Agricultura'],
+ ['Secretaria Municipal de Meio Ambiente','SEMMA','Meio Ambiente'],
+ ['Secretaria Municipal de Cultura, Turismo e Esporte','SECTUR','Cultura, Turismo e Esporte']];
+const SECS=FUNDOS.map(f=>f[0]);
+const SIGLA=Object.fromEntries(FUNDOS.map(f=>[f[0],f[1]])),CURTO=Object.fromEntries(FUNDOS.map(f=>[f[0],f[2]]));
 const TIPOS=[
- {k:'CT',n:'Contrato',c:'#005EC7',cls:'030.2 Contratos e convênios',sec:[1,5,3,2],w:9,sig:'r',prazo:'Vigência + 10 anos',ret:{anos:10,evento:'fim da vigência do contrato'},dest:'Eliminação',tpl:(n,a,o)=>`Contrato nº ${n}/${a} — ${o}`,o:['coleta e limpeza urbana','merenda escolar','transporte escolar','iluminação pública','manutenção de vias','medicamentos da atenção básica','reforma de escola municipal']},
- {k:'NE',n:'Nota de empenho',c:'#0A6672',cls:'050.2 Execução da despesa',sec:[1],w:22,sig:'r',prazo:'10 anos após aprovação das contas',ret:{anos:10,evento:'aprovação das contas pelo TCE'},dest:'Eliminação',tpl:(n,a,o)=>`Nota de empenho nº ${a}/${String(n).padStart(4,'0')} — ${o}`,o:['combustível da frota','material de expediente','merenda escolar','diárias de viagem','medicamentos','serviços de limpeza']},
- {k:'PO',n:'Portaria',c:'#3B4BA8',cls:'020.1 Atos de pessoal',sec:[0],w:10,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
- {k:'DE',n:'Decreto',c:'#2C3F86',cls:'010.2 Atos normativos',sec:[0,2],w:5,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
- {k:'FP',n:'Folha de pagamento',c:'#16683F',pii:1,cls:'020.4 Folha de pagamento',sec:[1,0],w:8,sig:'r',prazo:'5 anos + 47 anos',ret:{anos:52},dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
- {k:'AL',n:'Alvará de construção',c:'#8A4B00',gen:'Textual e cartográfico (plantas)',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
- {k:'MA',n:'Ficha de matrícula',c:'#9C3F1E',pii:1,cls:'070.2 Vida escolar',sec:[2],w:14,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
- {k:'PR',n:'Prontuário funcional',c:'#B0261E',pii:1,cls:'020.6 Saúde do servidor',sec:[3,0],w:6,sig:'s',prazo:'100 anos',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
- {k:'AT',n:'Ata de conselho',c:'#4B5A78',cls:'010.4 Colegiados',sec:[4,3,2],w:6,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança']},
- {k:'CB',n:'Cadastro de benefício',c:'#4F6B1F',pii:1,cls:'060.3 Benefícios eventuais',sec:[4],w:12,sig:'r',prazo:'5 anos',ret:{anos:5},dest:'Eliminação',tpl:(n,a)=>`Cadastro de benefício eventual nº ${n}/${a}`,o:['']}];
+ {k:'CT',n:'Contrato',c:'#005EC7',cls:'030.2 Contratos e convênios',sec:[4,8,5,6,11],w:9,sig:'r',prazo:'Vigência + 10 anos',ret:{anos:10,evento:'fim da vigência do contrato'},dest:'Eliminação',tpl:(n,a,o)=>`Contrato nº ${n}/${a} — ${o}`,o:['coleta e limpeza urbana','merenda escolar','transporte escolar','iluminação pública','manutenção de vias','medicamentos da atenção básica','reforma de escola municipal']},
+ {k:'NE',n:'Nota de empenho',c:'#0A6672',cls:'050.2 Execução da despesa',sec:[4],w:22,sig:'r',prazo:'10 anos após aprovação das contas',ret:{anos:10,evento:'aprovação das contas pelo TCE'},dest:'Eliminação',tpl:(n,a,o)=>`Nota de empenho nº ${a}/${String(n).padStart(4,'0')} — ${o}`,o:['combustível da frota','material de expediente','merenda escolar','diárias de viagem','medicamentos','serviços de limpeza']},
+ {k:'PO',n:'Portaria',c:'#3B4BA8',cls:'020.1 Atos de pessoal',sec:[3,0],w:10,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
+ {k:'DE',n:'Decreto',c:'#2C3F86',cls:'010.2 Atos normativos',sec:[0],w:5,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
+ {k:'FP',n:'Folha de pagamento',c:'#16683F',pii:1,cls:'020.4 Folha de pagamento',sec:[3,4],w:8,sig:'r',prazo:'5 anos + 47 anos',ret:{anos:52},dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
+ {k:'AL',n:'Alvará de construção',c:'#8A4B00',gen:'Textual e cartográfico (plantas)',cls:'040.3 Licenciamento de obras',sec:[8],w:8,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
+ {k:'MA',n:'Ficha de matrícula',c:'#9C3F1E',pii:1,cls:'070.2 Vida escolar',sec:[5],w:14,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
+ {k:'PR',n:'Prontuário funcional',c:'#B0261E',pii:1,cls:'020.6 Saúde do servidor',sec:[6,3],w:6,sig:'s',prazo:'100 anos',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
+ {k:'AT',n:'Ata de conselho',c:'#4B5A78',cls:'010.4 Colegiados',sec:[7,6,5,9,10,11],w:6,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança','Desenvolvimento Rural','Meio Ambiente','Cultura']},
+ {k:'CB',n:'Cadastro de benefício',c:'#4F6B1F',pii:1,cls:'060.3 Benefícios eventuais',sec:[7],w:12,sig:'r',prazo:'5 anos',ret:{anos:5},dest:'Eliminação',tpl:(n,a)=>`Cadastro de benefício eventual nº ${n}/${a}`,o:['']},
+ {k:'PJ',n:'Parecer jurídico',c:'#7A3B5C',cls:'010.6 Assessoria jurídica',sec:[1],w:5,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Parecer jurídico nº ${n}/${a} — ${o}`,o:['contrato de coleta de lixo','dispensa de licitação','processo administrativo disciplinar','desapropriação de imóvel','convênio com o estado']},
+ {k:'RA',n:'Relatório de auditoria interna',c:'#2F5D50',cls:'050.6 Controle interno',sec:[2],w:3,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Relatório de auditoria interna nº ${n%40+1}/${a} — ${o}`,o:['folha de pagamento','almoxarifado central','frota municipal','transporte escolar','obras em andamento']},
+ {k:'LA',n:'Licença ambiental',c:'#3E6B1F',cls:'040.5 Licenciamento ambiental',sec:[10],w:4,sig:'p',prazo:'Vigência + 5 anos',ret:{anos:5,evento:'fim da vigência da licença'},dest:'Eliminação',tpl:(n,a,o)=>`Licença ambiental nº ${n}/${a} — ${o}`,o:['olaria artesanal','posto de combustível','granja avícola','extração de areia','loteamento residencial']},
+ {k:'CP',n:'Cadastro de produtor rural',c:'#6B5A1E',pii:1,cls:'080.2 Fomento agropecuário',sec:[9],w:4,sig:'r',prazo:'5 anos',ret:{anos:5},dest:'Eliminação',tpl:(n,a)=>`Cadastro de produtor rural nº ${n}/${a}`,o:['']}];
 const STS=[['cert','Certificado'],['conf','Em conferência'],['leg','Legado importado'],['tarj','Aguardando tarja']];
 const SIGS=[['p','Público'],['r','Restrito'],['s','Sigiloso']];
 /* =================== servidor simulado ===================
@@ -377,10 +403,17 @@ const DOCS=(()=>{let s=20261124;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.im
  for(let i=0;i<N_TOTAL;i++){let x=R()*tw,ti=0;while(x>TIPOS[ti].w){x-=TIPOS[ti].w;ti++}const t=TIPOS[ti];
   const ano=2005+Math.min(21,Math.floor(Math.pow(R(),.75)*22));const n=1+Math.floor(R()*480);const o=t.o[Math.floor(R()*t.o.length)];
   const r=R();const st=ano<2010&&r<.45?'leg':r<.05?'conf':r<.08?'tarj':r<.14?'leg':'cert';
-  let id='VSR-';for(let k=0;k<8;k++){id+=al[Math.floor(R()*al.length)];if(k===3)id+='-'}
+  let id='ROS-';for(let k=0;k<8;k++){id+=al[Math.floor(R()*al.length)];if(k===3)id+='-'}
   const sec=SECS[t.sec[Math.floor(R()*t.sec.length)]];
   out.push({i,id,t:t.tpl(n,ano,o),ti,tipo:t.n,cls:t.cls,sec,ano,pg:1+Math.floor(R()*(t.k==='NE'?6:t.k==='MA'?80:40)),st,sig:t.sig,cx:String.fromCharCode(65+Math.floor(R()*6))+String(1+Math.floor(R()*48)).padStart(2,'0')})}
  return out})();
+/* ---- Caixas ----
+ Cada fundo guarda suas séries em caixas numeradas (SIGLA-NNN). A caixa enche até cerca de 1.000 folhas,
+ em ordem de ano, e a numeração continua de uma série para a outra dentro do mesmo fundo. */
+{const grupos=new Map();DOCS.forEach(d=>{const k=d.sec+'|'+d.cls;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(d)});
+ const prox=new Map();
+ [...grupos.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(k=>{const sec=k.split('|')[0],ds=grupos.get(k);ds.sort((a,b)=>a.ano-b.ano||a.i-b.i);
+  let n=prox.get(sec)||0,folhas=Infinity;ds.forEach(d=>{if(folhas+d.pg>1000){n++;folhas=0}folhas+=d.pg;d.cx=SIGLA[sec]+'-'+String(n).padStart(3,'0')});prox.set(sec,n)})}
 /* ---- Metadados próprios de cada documento (Decreto 10.278, anexos I e II) ----
  Gerador separado por documento, para não alterar ids e títulos já existentes. */
 const pad=n=>String(n).padStart(2,'0');
@@ -392,7 +425,7 @@ DOCS.forEach(d=>{const R2=rng(d.i*7919+17),f=Math.floor;
  const t0=new Date(d.ano,0,1).getTime(),t1=d.ano===2026?FIM_DIG-DIA:new Date(d.ano,11,31).getTime();
  const dp=new Date(t0+f(R2()*((t1-t0)/DIA+1))*DIA);d.dp=isoL(dp);
  d.resp=OPERADORES[f(R2()*3)];
- d.local=(d.sec==='Saúde'&&R2()<.5?'Estação offline da Saúde':'Depósito central')+', Vila Serena – MA';
+ d.local=(d.sec==='Secretaria Municipal de Saúde'&&R2()<.5?'Estação offline da Saúde':'Depósito central')+', Rosário – MA';
  if(d.st==='leg'){d.dig=null;d.gravado='2026-10-'+pad(5+f(R2()*20));d.conf=null;return}
  const a=Math.max(dp.getTime()+DIA,INI_DIG),dg=new Date(a+f(R2()*Math.max(0,(FIM_DIG-a)/DIA))*DIA);d.dig=isoL(dg);
  /* Metadados sugeridos pela IA: confirmados na conferência (null = ainda falta confirmar). */
@@ -403,7 +436,7 @@ DOCS.forEach(d=>{const R2=rng(d.i*7919+17),f=Math.floor;
 const PERFIS={
  gestor:{nome:'Rita Moraes',ini:'RM',papel:'Gestora de arquivo',secs:null,niveis:['p','r','s']},
  comissao:{nome:'Carlos Mendes',ini:'CM',papel:'Comissão de avaliação',secs:null,niveis:['p','r']},
- consulta:{nome:'João Sousa',ini:'JS',papel:'Consulta · Finanças',secs:['Finanças'],niveis:['p','r']},
+ consulta:{nome:'João Sousa',ini:'JS',papel:'Consulta · Finanças',secs:['Secretaria Municipal de Finanças e Tributação'],niveis:['p','r']},
  ouvidoria:{nome:'Márcia Lopes',ini:'ML',papel:'Ouvidoria (LAI)',secs:null,niveis:['p']}};
 let perfil='gestor';
 /* Policy por documento. Laravel: DocumentoPolicy@view e o mesmo critério como escopo da consulta (sem pós-filtro).
@@ -472,13 +505,13 @@ const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).j
 const sha256=async bytes=>{if(!crypto.subtle)throw new Error('Este navegador não oferece SHA-256 (crypto.subtle) nesta página.');return hex(await crypto.subtle.digest('SHA-256',bytes))};
 /* Os 13 metadados do anexo II: [rótulo, valor, origem, confirmado]. Valor null = campo faltando. */
 function metadados(d){const t=TIPOS[d.ti],ia=d.st==='leg'?'Importação':'IA',ok=!!d.conf;
- return [['Título',d.t,ia,ok],['Tipo documental',d.tipo,ia,ok],['Classe',d.cls,ia,ok],['Assunto',d.t.split('— ')[1]||d.tipo,ia,ok],['Autor','Secretaria de '+d.sec,ia,ok],['Data de produção',BR(d.dp),ia,ok],
+ return [['Título',d.t,ia,ok],['Tipo documental',d.tipo,ia,ok],['Classe',d.cls,ia,ok],['Assunto',d.t.split('— ')[1]||d.tipo,ia,ok],['Autor',d.sec,ia,ok],['Data de produção',BR(d.dp),ia,ok],
   ['Prazo de guarda',t.prazo,'Tabela de temporalidade',true],['Destinação prevista',t.dest,'Tabela de temporalidade',true],['Gênero',t.gen||'Textual','Perfil de captura do lote',true],
   ['Responsável pela digitalização',d.dig?d.resp:null,'Sistema (login do operador)',true],['Data e local da digitalização',d.dig?BR(d.dig)+', '+d.local:null,'Sistema',true],
   ['Identificador do documento digital',d.id,'Sistema',true],['Hash (SHA-256)',REG.get(d.id)||'calculado na gravação','Sistema',true]]}
 /* Bytes do arquivo final: metadados (sem o próprio hash), assinatura e páginas. */
 function gerarArquivo(d){let s='%PDF-1.7\n%Acervia: arquivo simulado (PDF/A-2b)\n'+metadados(d).slice(0,12).map(m=>m[0]+': '+(m[1]??'')).join('\n')+'\n';
- if(d.cert)s+='Assinatura ICP-Brasil (e-CNPJ Prefeitura de Vila Serena) · carimbo do tempo '+d.cert+'\n';
+ if(d.cert)s+='Assinatura ICP-Brasil (e-CNPJ Prefeitura Municipal de Rosário) · carimbo do tempo '+d.cert+'\n';
  for(let p=1;p<=d.pg;p++)s+=`Página ${p} de ${d.pg} · ${d.id} · imagem digitalizada a 300 dpi\n`;return enc.encode(s+'%%EOF\n')}
 /* Grava o arquivo no principal (e na réplica, se a regra mandar) e registra o hash no banco. */
 async function gravar(d){const b=gerarArquivo(d);PRINCIPAL.set(d.id,b);if(naReplica(d))REPLICA.set(d.id,b.slice());REG.set(d.id,await sha256(b));return REG.get(d.id)}
@@ -548,15 +581,15 @@ const podeNivel=k=>SESS().niveis.includes(k);
 
 const ETAPAS=[['preparacao','Preparação'],['captura','Captura'],['ia','Leitura e IA'],['conferencia','Conferência'],['certificacao','Certificação'],['concluido','Concluído']];
 let LOTES=[
- {id:'L-0418',sec:'Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.'},
- {id:'L-0417',sec:'Obras e Urbanismo',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.'},
- {id:'L-0416',sec:'Educação',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.'},
- {id:'L-0415',sec:'Finanças',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.'},
- {id:'L-0414',sec:'Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14},
- {id:'L-0413',sec:'Finanças',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.'},
- {id:'L-0412',sec:'Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.'},
- {id:'L-0411',sec:'Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.'},
- {id:'L-0410',sec:'Finanças',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.'}];
+ {id:'L-0418',sec:'Secretaria Municipal de Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.'},
+ {id:'L-0417',sec:'Secretaria Municipal de Infraestrutura e Obras',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.'},
+ {id:'L-0416',sec:'Secretaria Municipal de Educação, Ciência e Tecnologia',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.'},
+ {id:'L-0415',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.'},
+ {id:'L-0414',sec:'Secretaria Municipal de Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14},
+ {id:'L-0413',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.'},
+ {id:'L-0412',sec:'Secretaria Municipal de Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.'},
+ {id:'L-0411',sec:'Secretaria Municipal de Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.'},
+ {id:'L-0410',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.'}];
 const PROV=[
  {k:'acervia',ab:'AN',n:'Acervia Nuvem',c:'#005EC7',t:'s3',d:'Armazenamento padrão, em datacenter no Brasil.',br:1,worm:1,on:1,role:'principal'},
  {k:'s3c',ab:'S3',n:'S3 compatível no Brasil',c:'#4B5A78',t:'s3',d:'Magalu Cloud, MinIO ou outro provedor com API S3 e bloqueio de objetos.',br:1,worm:1,on:1,role:'replica'},
@@ -568,11 +601,11 @@ const PROV=[
  {k:'azure',ab:'AZ',n:'Azure Blob Storage',c:'#0078d4',t:'s3',d:'Contêiner na região Brazil South.',br:1,worm:1,on:0,role:'off'}];
 const ROLES={principal:'Principal',replica:'Réplica',export:'Exportação',off:'Desativado'};
 let KEYS=[{n:'Integração SEI',p:'acv_live_8f2c',sc:['documentos:escrever','busca:ler'],u:'há 2 horas'},{n:'SiFPa — folha',p:'acv_live_31ab',sc:['documentos:escrever'],u:'ontem'}];
-let HOOKS=[{u:'https://sei.vilaserena.ma.gov.br/webhooks/acervia',e:'documento.certificado',s:'ok',sec:'whsec_7Qx2…f81'},{u:'https://siamu.app/hooks/acervo',e:'lote.concluido',s:'ok',sec:'whsec_m4Kd…09a'},{u:'https://ouvidoria.vilaserena.ma.gov.br/lai',e:'lai.pedido.criado',s:'falha',sec:'whsec_Z0pe…c3e'}];
-let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira','Operadora de digitalização','Lotes atribuídos',1,'há 1 hora'],['Davi Lima','Operador de digitalização','Lotes atribuídos',0,'ontem'],['João Sousa','Consulta','Finanças',1,'há 3 dias'],['Márcia Lopes','Ouvidoria (LAI)','Todas, só públicos e LAI',1,'hoje'],['Carlos Mendes','Membro da comissão de avaliação','Todas',1,'há 1 semana'],['Paula Reis (TCE-MA)','Auditor externo','Pacote TCE-2026-14',1,'há 2 dias']];
+let HOOKS=[{u:'https://sei.rosario.exemplo.gov.br/webhooks/acervia',e:'documento.certificado',s:'ok',sec:'whsec_7Qx2…f81'},{u:'https://siamu.app/hooks/acervo',e:'lote.concluido',s:'ok',sec:'whsec_m4Kd…09a'},{u:'https://ouvidoria.rosario.exemplo.gov.br/lai',e:'lai.pedido.criado',s:'falha',sec:'whsec_Z0pe…c3e'}];
+let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira','Operadora de digitalização','Lotes atribuídos',1,'há 1 hora'],['Davi Lima','Operador de digitalização','Lotes atribuídos',0,'ontem'],['João Sousa','Consulta','Finanças e Tributação',1,'há 3 dias'],['Márcia Lopes','Ouvidoria (LAI)','Todas, só públicos e LAI',1,'hoje'],['Carlos Mendes','Membro da comissão de avaliação','Todas',1,'há 1 semana'],['Paula Reis (TCE-MA)','Auditor externo','Pacote TCE-2026-14',1,'há 2 dias']];
 let LAI=[{p:'LAI-2026-0091',q:'Cópia do contrato de iluminação pública de 2019',d:16,t:20,e:'Localizado, aguardando tarja'},{p:'LAI-2026-0093',q:'Lista de servidores nomeados em 2013',d:8,t:20,e:'Em busca'},{p:'LAI-2026-0089',q:'Planta do loteamento Jardim Esperança',d:27,t:30,e:'Prorrogado com justificativa'},{p:'LAI-2026-0085',q:'Despesas com combustível em 2025',d:20,t:20,e:'Respondido'},{p:'LAI-2026-0081',q:'Prontuário médico de servidor',d:20,t:20,e:'Negado: informação pessoal (art. 31)',rec:1}];
-let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Vila Serena — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
-const AUD=[['24/11 00:41','Rita Moraes','Certificou o lote','L-0412 · 430 páginas'],['23/11 17:08','Ana Pereira','Devolveu para captura','L-0414 · 14 páginas'],['23/11 16:55','Paula Reis (TCE-MA)','Abriu documento pelo pacote TCE-2026-14','VSR-7K2Q-9F3A'],['23/11 15:20','Sistema','Verificou integridade','312.480 arquivos · 0 falhas'],['23/11 11:02','Davi Lima','Retirou caixa do depósito','Estante B · caixa 14'],['22/11 09:47','Carlos Mendes','Aprovou lista de eliminação','LE-2026/07 · 38 caixas'],['21/11 08:13','Suporte Acervia','Acesso técnico autorizado pela prefeitura','Chamado 2211 · 20 min']];
+let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Justiça — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
+const AUD=[['24/11 00:41','Rita Moraes','Certificou o lote','L-0412 · 430 páginas'],['23/11 17:08','Ana Pereira','Devolveu para captura','L-0414 · 14 páginas'],['23/11 16:55','Paula Reis (TCE-MA)','Abriu documento pelo pacote TCE-2026-14','ROS-7K2Q-9F3A'],['23/11 15:20','Sistema','Verificou integridade','312.480 arquivos · 0 falhas'],['23/11 11:02','Davi Lima','Retirou caixa do depósito','Estante B · caixa 14'],['22/11 09:47','Carlos Mendes','Aprovou lista de eliminação','LE-2026/07 · 38 caixas'],['21/11 08:13','Suporte Acervia','Acesso técnico autorizado pela prefeitura','Chamado 2211 · 20 min']];
 
 /* =================== utilidades =================== */
 let toastT;
@@ -590,11 +623,11 @@ const stTag=s=>({cert:'<span class="tag ok">✓ Certificado</span>',conf:'<span 
 const sigTag=s=>({p:'<span class="tag">Público</span>',r:'<span class="tag blue">Restrito</span>',s:'<span class="tag bad">Sigiloso</span>'})[s];
 
 /* =================== explorador do acervo =================== */
-const EX={q:'',sec:null,cls:null,year:null,tipos:new Set(),sts:new Set(),sigs:new Set(),sort:'ano-desc',view:'lista',sel:new Set(),act:0,vw:null,side:false};
+const EX={q:'',sec:null,cls:null,cx:null,year:null,tipos:new Set(),sts:new Set(),sigs:new Set(),sort:'ano-desc',view:'lista',sel:new Set(),act:0,vw:null,side:false};
 const SAVED=[['all','Todo o acervo',{}],['ct','Contratos dos últimos 5 anos',{tipos:['Contrato'],y0:2022}],['leg','Legado sem certificação',{sts:['leg']}],['sig','Sigilosos',{sigs:['s']}],['tarj','Aguardando tarja para o portal',{sts:['tarj']}]];
 let F=[],BASE=[];
 function passBase(d,skip){const q=EX.q.trim().toLowerCase();
- if(EX.sec&&d.sec!==EX.sec)return false;if(EX.cls&&d.cls!==EX.cls)return false;
+ if(EX.sec&&d.sec!==EX.sec)return false;if(EX.cls&&d.cls!==EX.cls)return false;if(EX.cx&&d.cx!==EX.cx)return false;
  if(q&&!(d.t.toLowerCase().includes(q)||d.id.toLowerCase().includes(q)||d.cx.toLowerCase()===q))return false;
  if(EX.y0&&d.ano<EX.y0)return false;
  if(skip!=='tipo'&&EX.tipos.size&&!EX.tipos.has(d.tipo))return false;
@@ -605,11 +638,15 @@ function compute(){BASE=VIS.filter(d=>passBase(d));F=EX.year?BASE.filter(d=>d.an
  F.sort((a,b)=>k==='titulo'?a.t.localeCompare(b.t,'pt-BR')*m:k==='pg'?(a.pg-b.pg)*m:k==='tipo'?a.tipo.localeCompare(b.tipo)*m:((a.ano-b.ano)||(a.i-b.i))*m);
  if(EX.act>=F.length)EX.act=0}
 const count=(arr,f)=>{const m={};arr.forEach(d=>{const k=f(d);m[k]=(m[k]||0)+1});return m};
-function sideHTML(){const bySec=count(VIS.filter(d=>{const s=EX.sec;EX.sec=null;const ok=passBase(d);EX.sec=s;return ok}),d=>d.sec);
+/* Conta ignorando níveis da árvore abaixo do informado, para os irmãos continuarem visíveis. */
+function semNivel(campos,fn){const g=campos.map(c=>EX[c]);campos.forEach(c=>EX[c]=null);try{return fn()}finally{campos.forEach((c,i)=>EX[c]=g[i])}}
+function sideHTML(){const anoOk=d=>!EX.year||d.ano===EX.year;
+ const bySec=semNivel(['sec','cls','cx'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.sec));
+ const clsOf=EX.sec?semNivel(['cls','cx'],()=>count(VIS.filter(d=>d.sec===EX.sec&&passBase(d)&&anoOk(d)),d=>d.cls)):{};
+ const cxOf=EX.cls?semNivel(['cx'],()=>{const m={};VIS.forEach(d=>{if(d.sec!==EX.sec||d.cls!==EX.cls||!passBase(d)||!anoOk(d))return;const b=m[d.cx]||(m[d.cx]={n:0,a0:9999,a1:0});b.n++;b.a0=Math.min(b.a0,d.ano);b.a1=Math.max(b.a1,d.ano)});return m}):{};
  const tC=count(VIS.filter(d=>passBase(d,'tipo')&&(!EX.year||d.ano===EX.year)),d=>d.tipo),sC=count(VIS.filter(d=>passBase(d,'st')&&(!EX.year||d.ano===EX.year)),d=>d.st),gC=count(VIS.filter(d=>passBase(d,'sig')&&(!EX.year||d.ano===EX.year)),d=>d.sig);
- const clsOf=EX.sec?count(BASE.filter(d=>d.sec===EX.sec),d=>d.cls):{};
- return `<h2 class="h3" id="hOrg">Onde está</h2><div role="group" aria-labelledby="hOrg"><button class="tn" data-fk="sec-all" data-sec="" aria-current="${!EX.sec}">Todas as secretarias<span class="c">${fmt(Object.values(bySec).reduce((a,b)=>a+b,0))}</span></button>
- ${SECS.map(s=>`<button class="tn" data-fk="sec-${esc(s)}" data-sec="${esc(s)}" aria-current="${EX.sec===s&&!EX.cls}">${esc(s)}<span class="c">${fmt(bySec[s]||0)}</span></button>${EX.sec===s?Object.entries(clsOf).sort().map(([c,n])=>`<button class="tn sub" data-fk="cls-${esc(c)}" data-cls="${esc(c)}" aria-current="${EX.cls===c}">${esc(c)}<span class="c">${fmt(n)}</span></button>`).join(''):''}`).join('')}</div>
+ return `<h2 class="h3" id="hOrg">Fundo, série e caixa</h2><div role="group" aria-labelledby="hOrg" class="arvore"><button class="tn" data-fk="sec-all" data-sec="" aria-current="${!EX.sec}">Todo o acervo<span class="c">${fmt(Object.values(bySec).reduce((a,b)=>a+b,0))}</span></button>
+ ${SECS.map(s=>`<button class="tn fundo" data-fk="sec-${esc(s)}" data-sec="${esc(s)}" aria-current="${EX.sec===s&&!EX.cls}" aria-expanded="${EX.sec===s}" title="${esc(s)}"><span class="sg">${SIGLA[s]}</span><span class="nm">${esc(CURTO[s])}</span><span class="c">${fmt(bySec[s]||0)}</span></button>${EX.sec===s?Object.entries(clsOf).sort().map(([c,n])=>`<button class="tn sub" data-fk="cls-${esc(c)}" data-cls="${esc(c)}" aria-current="${EX.cls===c&&!EX.cx}" aria-expanded="${EX.cls===c}"><span class="nm">${esc(c)}</span><span class="c">${fmt(n)}</span></button>${EX.cls===c?Object.entries(cxOf).sort().map(([x,b])=>`<button class="tn sub2" data-fk="cx-${esc(x)}" data-cx="${esc(x)}" aria-current="${EX.cx===x}"><span class="nm"><span class="mono">${esc(x)}</span> <span class="hint">${b.a0===b.a1?b.a0:b.a0+'–'+b.a1}</span></span><span class="c">${fmt(b.n)}</span></button>`).join(''):''}`).join(''):''}`).join('')}</div>
  <h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSt">Situação</h2><div role="group" aria-labelledby="hSt">${STS.map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fs-${k}" data-fs="${k}" ${EX.sts.has(k)?'checked':''}>${n}<span class="c">${fmt(sC[k]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSig">Acesso</h2><div role="group" aria-labelledby="hSig">${SIGS.filter(([k])=>podeNivel(k)).map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fg-${k}" data-fg="${k}" ${EX.sigs.has(k)?'checked':''}>${n}<span class="c">${fmt(gC[k]||0)}</span></label>`).join('')}</div>`}
@@ -618,12 +655,12 @@ function histHTML(){const c=count(BASE,d=>d.ano);const ys=[];for(let y=2005;y<=2
  return `<div class="row"><b>Documentos por ano</b><span class="hint">${EX.year?`mostrando só ${EX.year}. `:''}Clique numa barra para filtrar o ano.</span><span class="sp"></span>${EX.year?`<button class="btn sm" data-fk="yclr" data-year="">Ver todos os anos</button>`:''}</div>
  <div class="hsc"><div class="hbars" role="group" aria-label="Filtrar por ano (use as setas para trocar de ano)">${ys.map(y=>`<button tabindex="${y===(EX.year||ys[ys.length-1])?0:-1}" class="hb ${EX.year&&EX.year!==y?'dim':''}" data-fk="y${y}" data-year="${y}" aria-pressed="${EX.year===y}" aria-label="${y}: ${fmt(c[y]||0)} documentos" title="${y}: ${fmt(c[y]||0)}"><i style="height:${(c[y]||0)/mx*100}%"></i></button>`).join('')}</div>
  <div class="hx" aria-hidden="true">${ys.map(y=>`<span>${y%5===0?y:''}</span>`).join('')}</div></div>`}
-function crumbsHTML(){const p=[];if(EX.sec)p.push(['sec',EX.sec]);if(EX.cls)p.push(['cls',EX.cls]);if(EX.year)p.push(['year',EX.year]);if(EX.y0)p.push(['y0','desde '+EX.y0]);EX.tipos.forEach(t=>p.push(['tipo',t]));EX.sts.forEach(s=>p.push(['st',STS.find(x=>x[0]===s)[1]]));EX.sigs.forEach(s=>p.push(['sig',SIGS.find(x=>x[0]===s)[1]]));if(EX.q)p.push(['q','"'+EX.q+'"']);
+function crumbsHTML(){const p=[];if(EX.sec)p.push(['sec',CURTO[EX.sec]]);if(EX.cls)p.push(['cls',EX.cls]);if(EX.cx)p.push(['cx','caixa '+EX.cx]);if(EX.year)p.push(['year',EX.year]);if(EX.y0)p.push(['y0','desde '+EX.y0]);EX.tipos.forEach(t=>p.push(['tipo',t]));EX.sts.forEach(s=>p.push(['st',STS.find(x=>x[0]===s)[1]]));EX.sigs.forEach(s=>p.push(['sig',SIGS.find(x=>x[0]===s)[1]]));if(EX.q)p.push(['q','"'+EX.q+'"']);
  return `<span><b style="color:var(--ink)">${fmt(F.length)}</b> de ${fmt(N)} documentos${EX.sel.size?` · ${fmt(EX.sel.size)} selecionados`:''}</span>${p.map(([k,v])=>`<button data-fk="rm-${k}-${esc(v)}" data-rm="${k}" data-v="${esc(v)}" aria-label="Remover filtro ${esc(v)}">${esc(v)} ✕</button>`).join('')}${p.length?'<button data-fk="rm-all" data-rm="all">Limpar filtros</button>':''}`}
 const tipoOf=d=>TIPOS[d.ti];
 function rowHTML(d,idx){const s=EX.sel.has(d.i);return `<div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="vr ${idx===EX.act?'act':''}" data-idx="${idx}" style="position:absolute;left:0;right:0;top:${idx*52}px">
  <span class="ck" data-ck="${idx}" aria-hidden="true">${s?'✓':''}</span><span class="tipo" style="--tc:${tipoOf(d).c}" aria-hidden="true">${tipoOf(d).k}</span>
- <span class="ti"><b>${esc(d.t)}</b><small>${d.id} · ${esc(d.sec)} · caixa ${d.cx}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
+ <span class="ti"><b>${esc(d.t)}</b><small><span class="mono">${d.id}</span> · ${esc(CURTO[d.sec])} · caixa <span class="mono">${d.cx}</span></small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
 function cardHTML(d,idx,x,y,w){const s=EX.sel.has(d.i);const t=tipoOf(d);return `<div class="gcard" style="left:${x}px;top:${y}px;width:${w}px;height:236px"><div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="gc ${idx===EX.act?'act':''}" data-idx="${idx}">
  <div class="thumb"><span class="band" style="background:${t.c}"></span><i style="width:70%;margin:6px auto 10px"></i>${'<i></i>'.repeat(7)}${d.st==='cert'?'<span class="ms" aria-hidden="true">✓</span>':''}<span class="ck gck" data-ck="${idx}" aria-hidden="true" style="background:${s?'var(--acc)':'var(--surf)'};color:#fff">${s?'✓':''}</span></div>
  <div><b>${esc(d.t)}</b><small>${d.ano} · ${d.pg} p. · ${esc(d.tipo)}</small></div></div></div>`}
@@ -638,11 +675,11 @@ function drawList(){const sc=$('#vl');if(!sc)return;const h=sc.clientHeight,top=
 function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione um documento para ver a prévia.</div>`;const t=tipoOf(d);
  return `<div class="mini" aria-hidden="true"><i style="width:60%;margin:0 auto 12px;height:6px"></i>${'<i></i>'.repeat(9)}${d.st==='cert'?'<span class="ms">CONFERE<br>ICP</span>':''}</div>
  <h2 style="font-size:16px;margin-bottom:6px">${esc(d.t)}</h2><div class="row" style="gap:6px">${stTag(d.st)}${sigTag(d.sig)}</div>
- <dl class="dl"><dt>Identificador</dt><dd class="mono">${d.id}</dd><dt>Tipo</dt><dd>${esc(d.tipo)}</dd><dt>Classe</dt><dd>${esc(d.cls)}</dd><dt>Secretaria</dt><dd>${esc(d.sec)}</dd><dt>Ano</dt><dd>${d.ano}</dd><dt>Páginas</dt><dd>${d.pg}</dd><dt>Original</dt><dd>Caixa ${d.cx}, depósito central</dd><dt>Guarda</dt><dd>${esc(t.prazo)} · ${esc(t.dest)}</dd></dl>
+ <dl class="dl"><dt>Identificador</dt><dd class="mono">${d.id}</dd><dt>Tipo</dt><dd>${esc(d.tipo)}</dd><dt>Classe</dt><dd>${esc(d.cls)}</dd><dt>Fundo</dt><dd>${esc(d.sec)}</dd><dt>Ano</dt><dd>${d.ano}</dd><dt>Páginas</dt><dd>${d.pg}</dd><dt>Original</dt><dd><span class="mono">${d.cx}</span>, depósito central</dd><dt>Guarda</dt><dd>${esc(t.prazo)} · ${esc(t.dest)}</dd></dl>
  ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
  <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
 function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
-const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos por secretaria, classe, ano e situação. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a></div>`)+
+const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos por fundo, série, caixa, ano e situação. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a></div>`)+
  `<div class="views" role="group" aria-label="Visões salvas">${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
  <div class="hist" id="hist">${histHTML()}</div>
  <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
@@ -676,7 +713,7 @@ function openDoc(idx){if(F[idx])curId=F[idx].id;location.hash='documento'}
 const V={};
 const TITLES={};
 V.painel=()=>{const tot=N,cert=VIS.filter(d=>d.st==='cert').length;
- return ph('Painel do arquivo',`Você tem acesso a ${fmt(tot)} documentos do acervo de Vila Serena; ${tot?Math.round(cert/tot*100):0}% deles já valem como o original em meio digital.`,`<a class="btn p" href="#acervo">Explorar o acervo</a>`)+
+ return ph('Painel do arquivo',`Você tem acesso a ${fmt(tot)} documentos do acervo da Prefeitura de Rosário; ${tot?Math.round(cert/tot*100):0}% deles já valem como o original em meio digital.`,`<a class="btn p" href="#acervo">Explorar o acervo</a>`)+
  `<div class="grid g4">
   <div class="box kpi"><div class="l">Documentos certificados</div><div class="v">${fmt(cert)}</div><div class="d up">+438 nesta semana</div></div>
   <div class="box kpi"><div class="l">Páginas digitalizadas por dia</div><div class="v">3.120</div><div class="d up">acima da meta de 3.000</div></div>
@@ -697,7 +734,7 @@ V.acervo=()=>V_ACERVO();
 let selBox=null;
 const BOXES=(()=>{const r=[];let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
  ['A','B','C','D'].forEach((e,ei)=>{for(let p=1;p<=4;p++)for(let c=1;c<=8;c++){const x=rnd();const s=ei===0?(x<.8?3:2):ei===1?(x<.4?3:x<.7?2:x<.85?1:0):ei===2?(x<.15?2:x<.3?1:x<.9?0:4):(x<.3?4:0);
- r.push({e,p,c,s,n:(p-1)*8+c,sec:SECS[(ei+p)%6],a:2008+((ei*4+p+c)%12)})}});return r})();
+ r.push({e,p,c,s,n:(p-1)*8+c,sec:SECS[(ei*4+p)%12],a:2008+((ei*4+p+c)%12)})}});return r})();
 const ST=['Não digitalizada','Em lote','Digitalizada','Certificada','Pode ser eliminada'];
 V.fisico=()=>ph('Acervo físico','Cada caixa tem etiqueta com QR code e endereço no depósito. Selecione uma caixa para ver o que há dentro.',`<button class="btn" data-soon data-fk="novacx">Cadastrar caixa</button>`)+
  `<div class="box" style="margin-bottom:16px"><div class="row"><div class="legend">${ST.map((s,i)=>`<span><i class="s${i}"></i>${s}</span>`).join('')}</div><span class="sp"></span><span class="tag">Depósito central · Sala 2</span></div></div>
@@ -706,7 +743,7 @@ V.fisico=()=>ph('Acervo físico','Cada caixa tem etiqueta com QR code e endereç
  <div class="box" id="bxInfo" aria-live="polite">${boxInfo()}</div></div>`;
 function boxInfo(){if(!selBox)return `<div class="empty">Selecione uma caixa no depósito para ver conteúdo, histórico e etiqueta.</div>`;const b=selBox;
  return `<h2>Caixa ${b.e}${String(b.n).padStart(2,'0')}</h2><span class="tag ${b.s>=3?'ok':b.s===1?'warn':b.s===4?'bad':''}">${ST[b.s]}</span>
- <table class="meta" style="margin-top:12px"><tbody><tr><th scope="row">Secretaria</th><td>${esc(b.sec)}</td></tr><tr><th scope="row">Período</th><td>${b.a}–${b.a+1}</td></tr><tr><th scope="row">Conteúdo</th><td>${b.s===4?'Notas de empenho com prazo vencido':'Processos administrativos'}</td></tr><tr><th scope="row">Etiqueta</th><td class="mono">CX-${b.e}${String(b.n).padStart(3,'0')}-VSR</td></tr><tr><th scope="row">Situação</th><td>No depósito</td></tr></tbody></table>
+ <table class="meta" style="margin-top:12px"><tbody><tr><th scope="row">Secretaria</th><td>${esc(b.sec)}</td></tr><tr><th scope="row">Período</th><td>${b.a}–${b.a+1}</td></tr><tr><th scope="row">Conteúdo</th><td>${b.s===4?'Notas de empenho com prazo vencido':'Processos administrativos'}</td></tr><tr><th scope="row">Etiqueta</th><td class="mono">CX-${b.e}${String(b.n).padStart(3,'0')}-ROS</td></tr><tr><th scope="row">Situação</th><td>No depósito</td></tr></tbody></table>
  <div class="row" style="margin-top:14px">${b.s===0?'<button class="btn p" data-fk="bx-lote" data-act="lote">Incluir em um lote</button>':b.s>=2?`<button class="btn p" data-fk="bx-docs" data-boxdocs="${b.e}">Ver documentos da caixa</button>`:''}<button class="btn" data-fk="bx-emp" data-act="emprestar">Registrar empréstimo</button></div>`}
 
 V.implantacao=()=>ph('Implantação','Do diagnóstico do acervo ao primeiro documento certificado. O orçamento abaixo é uma estimativa e se ajusta após a amostragem.')+
@@ -729,20 +766,20 @@ async function handleFiles(files){const out=$('#impOut');for(const f of files){l
  out.innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th>Situação</th></tr></thead><tbody>${IMPORTED.map(x=>`<tr><td>${esc(x.n)}${x.extra?`<br><span class="hint">${x.extra}</span>`:''}</td><td class="r">${fmt(Math.ceil(x.s/1024))} KB</td><td class="mono">${esc(x.hash.slice(0,16))}…</td><td>${x.err?'<span class="tag bad">Não foi possível ler</span>':x.dup?'<span class="tag warn">Repetido: ignorado</span>':x.csv?'<span class="tag blue">Planilha de caixas</span>':'<span class="tag warn">Legado, sem certificação</span>'}</td></tr>`).join('')}</tbody></table>`;toast(files.length+' arquivo(s) lidos')}
 
 V.digitalizacao=()=>ph('Digitalização','Cada lote passa por seis etapas. Resolução e formato ficam travados conforme o Decreto 10.278.',`<button class="btn p" id="novoLote" data-fk="novoLote">Novo lote</button>`)+
- `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${esc(l.sec)} · ${fmt(l.pg)} pág.<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa.</p>'}</section>`}).join('')}</div>
+ `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${esc(CURTO[l.sec]||l.sec)} · ${fmt(l.pg)} pág.<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa.</p>'}</section>`}).join('')}</div>
  <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Padrão travado por material</h2><p class="hint" style="margin:0">Texto: 300 dpi, PDF/A. Fotos e cartazes: 300 dpi, PNG. Plantas e mapas: 600 dpi, PNG. Compressão sem perda.</p></div>
  <div class="box"><table><caption>Produtividade hoje</caption><tbody><tr><td>Ana Pereira</td><td class="r">1.340 pág.</td></tr><tr><td>Davi Lima</td><td class="r">1.080 pág.</td></tr><tr><td>Rita Moraes</td><td class="r">700 pág.</td></tr></tbody></table></div>
  <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
 
 V.captura=()=>ph('Captura digital','Documentos que já nascem digitais entram por upload, e-mail institucional ou pela API de outros sistemas.')+
- `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; a IA sugere tipo e metadados para você confirmar.'],['E-mail institucional','arquivo@vilaserena.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
+ `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; a IA sugere tipo e metadados para você confirmar.'],['E-mail institucional','arquivo@rosario.exemplo.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão da IA</th><th class="r">Situação</th></tr></thead><tbody>
  <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag ia">IA</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
  <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag ia">IA</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
  <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag ia">IA</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de 85%</span></td></tr></tbody></table></div>`;
 
 V.gestao=()=>ph('Gestão arquivística','Plano de classificação, tabela de temporalidade e eliminação com aprovação da comissão.')+
- `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras e urbanismo',[['040.3','Licenciamento de obras']]],['050','Orçamento e finanças',[['050.2','Execução da despesa']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
+ `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados'],['010.6','Assessoria jurídica']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras, urbanismo e meio ambiente',[['040.3','Licenciamento de obras'],['040.5','Licenciamento ambiental']]],['050','Orçamento, finanças e controle',[['050.2','Execução da despesa'],['050.6','Controle interno']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]],['080','Agricultura',[['080.2','Fomento agropecuário']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
  <div class="box"><h2>Eliminação LE-2026/07</h2><p class="hint" style="margin-top:-6px">38 caixas de notas de empenho 2008–2012. Nada de guarda permanente entra em lista de eliminação.</p>
  <ol class="steps">${[['Lista aprovada pela comissão','22/11 · ata nº 14','done'],['Edital de ciência publicado','Diário Oficial de 23/11; prazo de 45 dias','done'],['Termo de eliminação assinado','Aguardando fim do prazo do edital','now'],['Original em papel descartado','Fragmentação com certificado da empresa',''],['Cópias digitais apagadas','Acervia Nuvem e réplica S3, depois que o bloqueio de cada documento vence (classe 050.2: 10 anos após a aprovação das contas, já registrada e cumprida para 2008–2012). Notas de empenho são restritas e nunca foram para destinos de exportação.','']].map(s=>`<li class="${s[2]}"><span><b>${s[0]}</b><br><span class="hint">${s[1]}</span></span></li>`).join('')}</ol></div></div>
  <div class="box" style="margin-top:16px"><div class="scroll" tabindex="0" role="region" aria-label="Tabela de temporalidade (role para o lado)"><table><caption>Tabela de temporalidade</caption><thead><tr><th>Classe</th><th>Tipo documental</th><th>Prazo de guarda</th><th>Destinação</th><th>Bloqueio contra exclusão (WORM)</th></tr></thead><tbody>
@@ -774,15 +811,15 @@ V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
  return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a><button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button></div>`)+
  `<div class="doc"><div><div class="paper scan" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, '+selo:''}. CPF tarjado na versão pública.">
-  <div class="hd">PREFEITURA MUNICIPAL DE VILA SERENA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
+  <div class="hd">PREFEITURA MUNICIPAL DE ROSÁRIO – MA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
   ${[92,100,86,97,64,100,91,78,100,55].map((w,i)=>`<div class="ln" style="width:${w}%"></div>${i===3?'<div style="font-size:11px;color:var(--mut)">Responsável: CPF <span class="pii"></span></div>':''}`).join('')}
-  ${d.st==='cert'?`<svg class="seal" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><defs><path id="arc" d="M100 100 m-66 0 a66 66 0 1 1 132 0"/><path id="arc2" d="M100 100 m-74 0 a74 74 0 0 0 148 0"/></defs><text font-size="12.5" font-weight="800" fill="currentColor" letter-spacing=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">CONFERE COM O ORIGINAL</textPath></text><text font-size="11" font-weight="700" fill="currentColor" letter-spacing=".8"><textPath href="#arc2" startOffset="50%" text-anchor="middle">ACERVIA · VILA SERENA</textPath></text><text x="100" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">ICP-Brasil</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="currentColor">${selo}</text></svg>`:''}
+  ${d.st==='cert'?`<svg class="seal" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><defs><path id="arc" d="M100 100 m-66 0 a66 66 0 1 1 132 0"/><path id="arc2" d="M100 100 m-74 0 a74 74 0 0 0 148 0"/></defs><text font-size="12.5" font-weight="800" fill="currentColor" letter-spacing=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">CONFERE COM O ORIGINAL</textPath></text><text font-size="11" font-weight="700" fill="currentColor" letter-spacing=".8"><textPath href="#arc2" startOffset="50%" text-anchor="middle">ACERVIA · ROSÁRIO – MA</textPath></text><text x="100" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">ICP-Brasil</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="currentColor">${selo}</text></svg>`:''}
  </div><p class="folha-info"><span>pág. 1 de ${d.pg}</span><span>${t.gen?'300/600 dpi':'300 dpi'}</span><span>PDF/A-2b</span><span>A4</span></p><p class="hint">Na versão pública o CPF sai apagado do arquivo, inclusive do texto pesquisável. A versão interna mantém o dado, com cada acesso registrado.</p></div>
  <div class="grid" style="align-content:start">
   <div class="box"><h2>Cadeia de autenticidade</h2>${d.st==='cert'?`<div class="chain">
    <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Digitalizado a 300 dpi${t.gen?' (plantas a 600 dpi)':''} em PDF/A-2b</b><div class="hint">Por ${esc(d.resp)} em ${dataBR(d.dig)}, ${esc(d.local)}, a partir da caixa ${d.cx}</div></div></div>
    <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Hash SHA-256 registrado</b><div class="mono hash" data-hash>calculando…</div></div></div>
-   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Assinado com certificado ICP-Brasil</b><div class="hint">e-CNPJ da Prefeitura de Vila Serena, guardado em cofre (HSM)</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Assinado com certificado ICP-Brasil</b><div class="hint">e-CNPJ da Prefeitura Municipal de Rosário, guardado em cofre (HSM)</div></div></div>
    <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Carimbo do tempo</b><div class="hint">${dataBR(d.cert.slice(0,10))} ${d.cert.slice(11)} (Brasília)</div></div></div></div>`:`<p>${stTag(d.st)}</p><p class="hint">${d.st==='leg'?'Este arquivo veio de digitalização antiga e não tem os requisitos do Decreto 10.278. Inclua a caixa '+d.cx+' num lote para certificar.':'Este documento ainda não foi certificado.'}</p>`}</div>
   ${copiasHTML(d)}
   ${metaHTML(d)}</div></div>`};
@@ -844,7 +881,7 @@ const TABS=[['geral','Geral'],['armazenamento','Armazenamento'],['api','API e av
 V.configuracoes=()=>ph('Configurações','Defina onde os documentos ficam guardados, conecte outros sistemas e gerencie o acesso pela API.')+
  `<div class="tabs" role="tablist" aria-label="Seções das configurações">${TABS.map(t=>`<button role="tab" id="tab-${t[0]}" aria-controls="cfg" aria-selected="${cfgTab===t[0]}" tabindex="${cfgTab===t[0]?0:-1}" data-fk="tab-${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cfg" role="tabpanel" aria-labelledby="tab-${cfgTab}" tabindex="0">${CFG[cfgTab]()}</div>`;
 const CFG={};
-CFG.geral=()=>`<div class="box" style="max-width:640px"><form class="grid" id="geralF"><label class="f">Nome do órgão<input class="i" value="Prefeitura Municipal de Vila Serena"></label><label class="f">CNPJ<input class="i" value="00.000.000/0001-00" inputmode="numeric"></label><label class="f">E-mail de captura<input class="i" value="arquivo@vilaserena.ma.gov.br" type="email"></label><div><button class="btn p">Salvar alterações</button></div></form></div>`;
+CFG.geral=()=>`<div class="box" style="max-width:640px"><form class="grid" id="geralF"><label class="f">Nome do órgão<input class="i" value="Prefeitura Municipal de Rosário – MA"></label><label class="f">CNPJ<input class="i" value="00.000.000/0001-00" inputmode="numeric"></label><label class="f">E-mail de captura<input class="i" value="arquivo@rosario.exemplo.gov.br" type="email"></label><div><button class="btn p">Salvar alterações</button></div></form></div>`;
 CFG.armazenamento=()=>`<div class="answer"><b>Como as cópias funcionam</b><br>O destino <b>principal</b> guarda a cópia oficial e precisa ter <abbr title="Write Once, Read Many: grava uma vez, não permite alterar nem apagar até o prazo">bloqueio contra exclusão</abbr>, como exige o Decreto 10.278. <b>Réplicas</b> são cópias de segurança no Brasil, também bloqueadas. <b>Exportação</b> leva só documentos públicos para serviços da prefeitura, como Google Drive.</div>
  <div class="list">${PROV.map(p=>`<div class="prov"><div class="lg" style="background:${p.c}" aria-hidden="true">${p.ab}</div><div><b>${esc(p.n)}</b> ${p.on?'<span class="tag ok">Conectado</span>':'<span class="tag">Não conectado</span>'}<p>${esc(p.d)}</p><div class="chips">${p.br?'<span class="tag ok">Dados no Brasil</span>':'<span class="tag warn">Dados podem sair do Brasil</span>'}${p.worm?'<span class="tag ok">Bloqueio contra exclusão</span>':'<span class="tag warn">Sem bloqueio contra exclusão</span>'}</div></div>
  <div>${p.on?`<label class="f" style="min-width:170px">Papel de ${esc(p.n)}<select class="i" data-fk="role-${p.k}" data-role="${p.k}">${Object.entries(ROLES).map(([k,v])=>{const ok=k==='off'||k==='export'||(p.worm&&p.br);return `<option value="${k}" ${p.role===k?'selected':''} ${ok?'':'disabled'}>${v}${ok?'':' (exige bloqueio e dados no Brasil)'}</option>`}).join('')}</select></label>`:`<button class="btn p" data-fk="con-${p.k}" data-connect="${p.k}">Conectar</button>`}</div></div>`).join('')}</div>
@@ -859,7 +896,7 @@ CFG.api=()=>{const curl=`curl -X POST https://api.acervia.com.br/v1/documentos \
  <div class="row" style="margin:16px 0 8px"><b>Exemplo: enviar um documento</b><span class="sp"></span><button class="btn sm" id="cpCurl" data-fk="cpCurl">Copiar exemplo</button></div><pre id="curl">${esc(curl)}</pre></div>
  <div class="box" style="margin-top:16px"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Avisos automáticos (webhooks)</h2><span class="sp"></span><button class="btn sm" id="newHook" data-fk="newHook">Adicionar aviso</button></div><table class="stack"><thead><tr><th>Endereço</th><th>Evento</th><th>Assinatura</th><th>Situação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${HOOKS.map((h,i)=>`<tr><td class="mono" style="word-break:break-all">${esc(h.u)}</td><td><span class="tag">${esc(h.e)}</span></td><td class="mono">HMAC-SHA256 · ${esc(h.sec)}</td><td>${h.s==='ok'?'<span class="tag ok">Entregando</span>':h.s==='retry'?'<span class="tag blue">Nova tentativa em andamento</span>':'<span class="tag bad">3 falhas seguidas (HTTP 503)</span>'}</td><td class="r">${h.s==='falha'?`<button class="btn sm" data-fk="retry-${i}" data-retry="${i}">Tentar de novo</button>`:''}</td></tr>`).join('')}</tbody></table><p class="hint">Cada aviso leva só identificadores, nunca dados pessoais, e é assinado para o sistema de destino conferir a origem.</p></div>`};
 CFG.integracoes=()=>`<div class="list">${[['SEI','Recebe processos encerrados para arquivamento',1],['1Doc','Recebe documentos de protocolo e ouvidoria',0],['gov.br','Login de servidores e cidadãos e assinatura avançada',1],['SIAMU','Painel de gestão municipal: indicadores do arquivo',1],['SiFPa','Folhas de pagamento arquivadas automaticamente',1],['SISCAF','Notas e documentos da farmácia',0]].map((s,i)=>`<div class="prov"><div class="lg" style="background:${['#005EC7','#16683F','#1351b4','#3B4BA8','#8A4B00','#B0261E'][i]}" aria-hidden="true">${s[0].slice(0,2)}</div><div><b>${s[0]}</b><p>${s[1]}</p></div><label class="switch"><input type="checkbox" ${s[2]?'checked':''} data-int="${s[0]}" data-fk="int-${s[0]}" aria-label="Integração ${s[0]}"><span></span></label></div>`).join('')}</div>`;
-CFG.assinatura=()=>`<div class="grid g2"><div class="box"><h2>Certificado da prefeitura</h2><table class="meta"><tbody><tr><th scope="row">Tipo</th><td>e-CNPJ ICP-Brasil em cofre (HSM)</td></tr><tr><th scope="row">Titular</th><td>Prefeitura Municipal de Vila Serena</td></tr><tr><th scope="row">Validade</th><td>até 03/2027 <span class="tag warn">vence em 4 meses</span></td></tr><tr><th scope="row">Uso</th><td>Assinatura por lote, aprovada por uma pessoa</td></tr><tr><th scope="row">Carimbo do tempo</th><td>Ativo, com renovação periódica para documentos permanentes</td></tr></tbody></table><button class="btn" style="margin-top:12px" data-soon data-fk="subcert">Renovar certificado</button></div>
+CFG.assinatura=()=>`<div class="grid g2"><div class="box"><h2>Certificado da prefeitura</h2><table class="meta"><tbody><tr><th scope="row">Tipo</th><td>e-CNPJ ICP-Brasil em cofre (HSM)</td></tr><tr><th scope="row">Titular</th><td>Prefeitura Municipal de Rosário – MA</td></tr><tr><th scope="row">Validade</th><td>até 03/2027 <span class="tag warn">vence em 4 meses</span></td></tr><tr><th scope="row">Uso</th><td>Assinatura por lote, aprovada por uma pessoa</td></tr><tr><th scope="row">Carimbo do tempo</th><td>Ativo, com renovação periódica para documentos permanentes</td></tr></tbody></table><button class="btn" style="margin-top:12px" data-soon data-fk="subcert">Renovar certificado</button></div>
  <div class="box"><h2>Nível mínimo por tipo de ato</h2><p class="hint">Conforme a Lei 14.063/2020, o município define o nível exigido.</p><table><tbody>${[['Certificação de documento digitalizado','q'],['Ato de servidor','a'],['Pedido do cidadão','s']].map((r,i)=>`<tr><td><label for="niv${i}">${r[0]}</label></td><td><select class="i" id="niv${i}"><option ${r[1]==='q'?'selected':''}>Qualificada (ICP-Brasil)</option><option ${r[1]==='a'?'selected':''}>Avançada (gov.br)</option><option ${r[1]==='s'?'selected':''}>Simples</option></select></td></tr>`).join('')}</tbody></table></div></div>`;
 
 /* =================== diálogos =================== */
@@ -885,8 +922,8 @@ function exportModal(r,n){const dest=PROV.filter(p=>p.role==='export').map(p=>p.
  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn p" data-close>Fechar</button></div>`)}
 function connectModal(k){const p=PROV.find(x=>x.k===k);
  const f=p.t==='oauth'?`<p class="hint">Você vai entrar na conta ${esc(p.n)} da prefeitura e autorizar o Acervia a gravar <b>somente</b> na pasta escolhida.</p><label class="f">Pasta de destino <span class="req" aria-hidden="true">*</span><input class="i" id="c1" value="Acervia / Documentos públicos" required aria-required="true"></label><p class="answer" style="margin:0">Este serviço não impede exclusão e pode guardar dados fora do Brasil. Por isso ele só recebe <b>exportações de documentos públicos</b>.</p>`
- :p.t==='s3'?`<label class="f">Endpoint <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="https://s3.sa-east-1.amazonaws.com" required aria-required="true"></label><label class="f">Bucket <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia-vilaserena" required aria-required="true"></label><label class="f">Papel na conta (role) para o Acervia assumir <span class="req" aria-hidden="true">*</span><input class="i" id="c4" placeholder="arn:aws:iam::123456789012:role/acervia" required aria-required="true"><span class="hint">Sem chave secreta: o Acervia assume um papel sem permissão de apagar. ID externo: <span class="mono">vsr-${randKey(8)}</span></span></label><label class="row" style="font-size:15px"><input type="checkbox" checked style="width:20px;height:20px"> Exigir bloqueio de objetos com prazo por documento, vindo da tabela de temporalidade (${SERVIDOR.carencia} dias em governance, depois compliance)</label>`
- :`<label class="f">Servidor <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="arquivo.vilaserena.ma.gov.br" required aria-required="true"></label><label class="f">Usuário <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia" required aria-required="true"></label><p class="hint" style="margin:0">O Acervia gera o par de chaves; cole esta chave pública no servidor:</p><pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${randKey(20)} acervia</pre>`;
+ :p.t==='s3'?`<label class="f">Endpoint <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="https://s3.sa-east-1.amazonaws.com" required aria-required="true"></label><label class="f">Bucket <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia-rosario" required aria-required="true"></label><label class="f">Papel na conta (role) para o Acervia assumir <span class="req" aria-hidden="true">*</span><input class="i" id="c4" placeholder="arn:aws:iam::123456789012:role/acervia" required aria-required="true"><span class="hint">Sem chave secreta: o Acervia assume um papel sem permissão de apagar. ID externo: <span class="mono">ros-${randKey(8)}</span></span></label><label class="row" style="font-size:15px"><input type="checkbox" checked style="width:20px;height:20px"> Exigir bloqueio de objetos com prazo por documento, vindo da tabela de temporalidade (${SERVIDOR.carencia} dias em governance, depois compliance)</label>`
+ :`<label class="f">Servidor <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="arquivo.rosario.exemplo.gov.br" required aria-required="true"></label><label class="f">Usuário <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia" required aria-required="true"></label><p class="hint" style="margin:0">O Acervia gera o par de chaves; cole esta chave pública no servidor:</p><pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${randKey(20)} acervia</pre>`;
  openModal(`<h2 id="mTitle">Conectar ${esc(p.n)}</h2><form class="grid" id="connF" novalidate>${f}<div id="cMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button type="button" class="btn" id="cTest">Testar conexão</button><button class="btn p" id="cSave">${p.t==='oauth'?'Autorizar com '+esc(p.n.split(' ')[0]):'Salvar conexão'}</button></div></form>`);
  const test=()=>{const empty=$$('#connF input.i[required]').find(i=>!i.value.trim());$$('#connF input.i').forEach(i=>i.removeAttribute('aria-invalid'));
   if(empty){fieldErr(empty,$('#cMsg'),`Preencha "${empty.closest('label').firstChild.textContent.trim()}" para continuar.`);return false}$('#cMsg').innerHTML='<p class="hint">Testando gravação e leitura de um arquivo de teste…</p>';return true};
@@ -926,7 +963,7 @@ function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.map(([k
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
 function render(){const h=location.hash.slice(1);const k=V[h]?h:'painel';const changed=k!==curRoute;curRoute=k;
- keepFocus(()=>{$('#nav').innerHTML=navHTML(k);$('#view').innerHTML=V[k]()+'<p class="note">Protótipo com dados de exemplo: Vila Serena é um município fictício e as conexões são simuladas.</p>';AFTER[k]&&AFTER[k]()});
+ keepFocus(()=>{$('#nav').innerHTML=navHTML(k);$('#view').innerHTML=V[k]()+'<p class="note">Demonstração: documentos, pessoas, CPFs e números de contrato são fictícios, e as conexões são simuladas.</p>';AFTER[k]&&AFTER[k]()});
  document.title=(TITLES[k]||'Acervia')+' — Acervia';
  const cur=$('#nav [aria-current]');if(cur&&window.innerWidth<=900)cur.scrollIntoView({block:'nearest',inline:'center'});
  return changed}
@@ -937,13 +974,14 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(t.getAttribute('role')==='option'){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
- if(D.sec!==undefined){EX.sec=D.sec||null;EX.cls=null;EX.vw=null;exRefresh(true);return}
- if(D.cls!==undefined){EX.cls=D.cls;EX.vw=null;exRefresh(true);return}
+ if(D.sec!==undefined){EX.sec=D.sec||null;EX.cls=null;EX.cx=null;EX.vw=null;exRefresh(true);return}
+ if(D.cls!==undefined){EX.cls=D.cls;EX.cx=null;EX.vw=null;exRefresh(true);return}
+ if(D.cx!==undefined){EX.cx=D.cx;EX.vw=null;exRefresh(true);return}
  if(D.year!==undefined){const y=+D.year;EX.year=(!y||EX.year===y)?null:y;exRefresh(true);return}
- if(D.view){EX.view=D.view;keepFocus(()=>{$('#view').innerHTML=V.acervo()+'<p class="note">Protótipo com dados de exemplo: Vila Serena é um município fictício e as conexões são simuladas.</p>';exMount()});return}
+ if(D.view){EX.view=D.view;keepFocus(()=>{$('#view').innerHTML=V.acervo()+'<p class="note">Demonstração: documentos, pessoas, CPFs e números de contrato são fictícios, e as conexões são simuladas.</p>';exMount()});return}
  if(D.sortk){const k=D.sortk;EX.sort=EX.sort===k+'-desc'?k+'-asc':k+'-desc';$('#exsort')&&($('#exsort').value=EX.sort);exRefresh(true);return}
- if(D.saved){const s=SAVED.find(x=>x[0]===D.saved)[2];Object.assign(EX,{sec:null,cls:null,year:null,y0:s.y0||null,q:'',tipos:new Set(s.tipos||[]),sts:new Set(s.sts||[]),sigs:new Set(s.sigs||[]),vw:D.saved});$('#exq').value='';exRefresh(true);return}
- if(D.rm){const k=D.rm,v=D.v;if(k==='all')Object.assign(EX,{sec:null,cls:null,year:null,y0:null,q:'',tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});else if(k==='sec'){EX.sec=null;EX.cls=null}else if(k==='cls')EX.cls=null;else if(k==='year')EX.year=null;else if(k==='y0')EX.y0=null;else if(k==='q')EX.q='';else if(k==='tipo')EX.tipos.delete(v);else if(k==='st')EX.sts.delete(STS.find(x=>x[1]===v)[0]);else if(k==='sig')EX.sigs.delete(SIGS.find(x=>x[1]===v)[0]);
+ if(D.saved){const s=SAVED.find(x=>x[0]===D.saved)[2];Object.assign(EX,{sec:null,cls:null,cx:null,year:null,y0:s.y0||null,q:'',tipos:new Set(s.tipos||[]),sts:new Set(s.sts||[]),sigs:new Set(s.sigs||[]),vw:D.saved});$('#exq').value='';exRefresh(true);return}
+ if(D.rm){const k=D.rm,v=D.v;if(k==='all')Object.assign(EX,{sec:null,cls:null,cx:null,year:null,y0:null,q:'',tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});else if(k==='sec'){EX.sec=null;EX.cls=null;EX.cx=null}else if(k==='cls'){EX.cls=null;EX.cx=null}else if(k==='cx')EX.cx=null;else if(k==='year')EX.year=null;else if(k==='y0')EX.y0=null;else if(k==='q')EX.q='';else if(k==='tipo')EX.tipos.delete(v);else if(k==='st')EX.sts.delete(STS.find(x=>x[1]===v)[0]);else if(k==='sig')EX.sigs.delete(SIGS.find(x=>x[1]===v)[0]);
   if($('#exq'))$('#exq').value=EX.q;EX.vw=k==='all'?'all':null;exRefresh(true);return}
  if(D.bulk){const n=EX.sel.size;if(D.bulk==='limpar'){EX.sel.clear();exRefresh(false);toast('Seleção limpa');$('#vl').focus();return}
   const ids=VIS.filter(d=>EX.sel.has(d.i)).map(d=>d.id);
@@ -951,7 +989,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   if(D.bulk==='exportar'){exportModal(SERVIDOR.exportar(ids),n);return}
   if(D.bulk==='sigilo'){reauth('Alterar o nível de acesso de '+fmt(n)+' documentos exige confirmação.',()=>toast('Pedido de alteração de acesso enviado para aprovação da autoridade de sigilo'));return}}
  if(D.docid){curId=D.docid;if(location.hash==='#documento')render();else location.hash='documento';return}
- if(D.boxdocs){EX.q='';Object.assign(EX,{sec:null,cls:null,year:null,y0:null,tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});EX.q=(selBox.e+String(selBox.n).padStart(2,'0')).slice(0,3);location.hash='acervo';return}
+ if(D.boxdocs){Object.assign(EX,{q:'',sec:selBox.sec,cls:null,cx:null,year:null,y0:null,tipos:new Set(),sts:new Set(),sigs:new Set(),vw:null});location.hash='acervo';return}
  if(D.bx){const[e2,n]=D.bx.split('-');selBox=BOXES.find(b=>b.e===e2&&b.n==n);keepFocus(()=>{$$('.cx').forEach(c=>c.setAttribute('aria-pressed',c.dataset.bx===D.bx));$('#bxInfo').innerHTML=boxInfo()});return}
  if(D.adv){const l=LOTES.find(x=>x.id===D.adv);const i=ETAPAS.findIndex(x=>x[0]===l.et);const go=()=>{l.et=ETAPAS[i+1][0];render();toast(l.id+' movido para '+ETAPAS[i+1][1])};if(l.et==='certificacao'){reauth('Certificar o lote '+l.id+' assina '+fmt(l.pg)+' páginas com o certificado da prefeitura.',go)}else go();return}
  if(D.ret){const l=LOTES.find(x=>x.id===D.ret);l.et='captura';delete l.flag;render();toast(l.bad+' páginas do '+l.id+' devolvidas para nova captura');return}

@@ -5,7 +5,9 @@ Sistema de Digitalização e Arquivo Público Municipal. SaaS da WeZ Agência Di
 ## Estado atual
 
 - Protótipo navegável em `prototipo/index.html`: um único arquivo com HTML, CSS e JS.
-- Dados fictícios do município "Vila Serena", com 12.480 documentos gerados.
+- Demonstração com a "Prefeitura Municipal de Rosário – MA" e faixa fixa "Demonstração – dados fictícios": os 12.480 documentos, pessoas, CPFs e números são inventados.
+- Estrutura do acervo: Fundo (secretaria) > Série documental > Caixa > Documento. Domínios de exemplo em `rosario.exemplo.gov.br`.
+- Logomarca e favicon em `prototipo/assets/`.
 
 ## Base legal
 
