@@ -335,7 +335,7 @@ const TIPOS=[
  {k:'PO',n:'Portaria',c:'#6b4fb8',cls:'020.1 Atos de pessoal',sec:[0],w:10,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
  {k:'DE',n:'Decreto',c:'#8a4f9c',cls:'010.2 Atos normativos',sec:[0,2],w:5,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
  {k:'FP',n:'Folha de pagamento',c:'#2e7d5b',pii:1,cls:'020.4 Folha de pagamento',sec:[1,0],w:8,sig:'r',prazo:'5 anos + 47 anos',ret:{anos:52},dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
- {k:'AL',n:'Alvará de construção',c:'#94600f',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
+ {k:'AL',n:'Alvará de construção',c:'#94600f',gen:'Textual e cartográfico (plantas)',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
  {k:'MA',n:'Ficha de matrícula',c:'#b4562f',pii:1,cls:'070.2 Vida escolar',sec:[2],w:14,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
  {k:'PR',n:'Prontuário funcional',c:'#a8382f',pii:1,cls:'020.6 Saúde do servidor',sec:[3,0],w:6,sig:'s',prazo:'100 anos',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
  {k:'AT',n:'Ata de conselho',c:'#4a5d8f',cls:'010.4 Colegiados',sec:[4,3,2],w:6,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança']},
@@ -357,6 +357,24 @@ const DOCS=(()=>{let s=20261124;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.im
   const sec=SECS[t.sec[Math.floor(R()*t.sec.length)]];
   out.push({i,id,t:t.tpl(n,ano,o),ti,tipo:t.n,cls:t.cls,sec,ano,pg:1+Math.floor(R()*(t.k==='NE'?6:t.k==='MA'?80:40)),st,sig:t.sig,cx:String.fromCharCode(65+Math.floor(R()*6))+String(1+Math.floor(R()*48)).padStart(2,'0')})}
  return out})();
+/* ---- Metadados próprios de cada documento (Decreto 10.278, anexos I e II) ----
+ Gerador separado por documento, para não alterar ids e títulos já existentes. */
+const pad=n=>String(n).padStart(2,'0');
+const isoL=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const rng=seed=>{let s=seed;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const DIA=864e5,INI_DIG=new Date(2026,0,12).getTime(),FIM_DIG=new Date(2026,10,20).getTime(),ULT_CERT=new Date(2026,10,23).getTime();
+const OPERADORES=['Ana Pereira','Davi Lima','Rita Moraes'];
+DOCS.forEach(d=>{const R2=rng(d.i*7919+17),f=Math.floor;
+ const t0=new Date(d.ano,0,1).getTime(),t1=d.ano===2026?FIM_DIG-DIA:new Date(d.ano,11,31).getTime();
+ const dp=new Date(t0+f(R2()*((t1-t0)/DIA+1))*DIA);d.dp=isoL(dp);
+ d.resp=OPERADORES[f(R2()*3)];
+ d.local=(d.sec==='Saúde'&&R2()<.5?'Estação offline da Saúde':'Depósito central')+', Vila Serena – MA';
+ if(d.st==='leg'){d.dig=null;d.gravado='2026-10-'+pad(5+f(R2()*20));d.conf=null;return}
+ const a=Math.max(dp.getTime()+DIA,INI_DIG),dg=new Date(a+f(R2()*Math.max(0,(FIM_DIG-a)/DIA))*DIA);d.dig=isoL(dg);
+ /* Metadados sugeridos pela IA: confirmados na conferência (null = ainda falta confirmar). */
+ d.conf=d.st==='conf'?null:{por:'Rita Moraes',em:d.dig};
+ if(d.st==='cert'){const c=new Date(Math.min(dg.getTime()+(1+f(R2()*6))*DIA,ULT_CERT));
+  d.cert=`${isoL(c)}T${pad(8+f(R2()*10))}:${pad(f(R2()*60))}:${pad(f(R2()*60))}`;d.gravado=isoL(c)}});
 /* Perfis da matriz de permissões. Laravel: spatie/laravel-permission + atributos do usuário (secretaria). */
 const PERFIS={
  gestor:{nome:'Rita Moraes',ini:'RM',papel:'Gestora de arquivo',secs:null,niveis:['p','r','s']},
@@ -397,18 +415,18 @@ function retencao(d){const r=TIPOS[d.ti].ret;
  const janela=fimDoAno(HOJE.getFullYear()+JANELA_PERM-1),piso=fimDoAno(d.ano+r.anos);
  const ev=eventoRegistrado(d);
  if(ev){const ate=fimDoAno(ev+r.anos),vencido=ate<HOJE;
-  return {ate:ate.toISOString().slice(0,10),vencido,modo:vencido?'expirado':'compliance',
+  return {ate:isoL(ate),vencido,modo:vencido?'expirado':'compliance',
    base:`Evento registrado em ${ev} (${r.evento}): bloqueio até ${ev} + ${r.anos} anos.`+(vencido?' Prazo vencido: pode entrar em lista de eliminação, com aprovação da comissão.':'')}}
  /* Prazo que depende de evento: enquanto o evento não for registrado, o piso vencido não libera nada;
     o bloqueio segue renovado como a guarda permanente. */
- if(r.evento&&piso<HOJE)return {ate:janela.toISOString().slice(0,10),vencido:false,modo:'compliance',
+ if(r.evento&&piso<HOJE)return {ate:isoL(janela),vencido:false,modo:'compliance',
   base:`Piso de ${r.anos} anos já passou, mas o evento (${r.evento}) não foi registrado: o bloqueio segue renovado todo ano até o evento + ${r.anos} anos.`};
  const ate=r.perm?janela:piso;
  const vencido=!r.perm&&ate<HOJE;
  /* Carência: nos primeiros dias após a gravação o modo é governance (permite corrigir erro de gravação
     com credencial separada); depois vira compliance, que ninguém desfaz. */
  const carencia=d.gravado&&(HOJE-new Date(d.gravado))/864e5<CARENCIA_DIAS;
- return {ate:ate.toISOString().slice(0,10),vencido,modo:vencido?'expirado':carencia?'governance (carência)':'compliance',
+ return {ate:isoL(ate),vencido,modo:vencido?'expirado':carencia?'governance (carência)':'compliance',
   base:vencido?`Prazo da classe vencido. Pode entrar em lista de eliminação, com aprovação da comissão.`:regraRetencao(d.ti)}}
 const protegido=d=>d.sig==='s'||!!TIPOS[d.ti].pii;
 const naReplica=d=>protegido(d)||d.st==='cert';
@@ -419,6 +437,30 @@ function exportar(ids){const ok=[],rec={};
  ids.forEach(id=>{const d=porId(id);const m=!d||!pode(d)?'não encontrado':bloqueioExportacao(d)||(ACV_PUBLICO.has(id)?null:'fora do acervo público');
   if(m)rec[m]=(rec[m]||0)+1;else ok.push(ACV_PUBLICO.get(id))});
  return {ok,rec,manifesto:ok.map(x=>`${x.id};${x.versao};${x.t}`)}}
+/* ---- Integridade: objeto, hash registrado e verificação ----
+ PRINCIPAL e REPLICA guardam os bytes de cada arquivo (no protótipo, um PDF simulado gerado a partir do
+ documento). REG é a coluna documentos.sha256 do banco, gravada na importação ou na certificação.
+ Verificar lê de novo os bytes de cada cópia e recalcula o SHA-256 com crypto.subtle: nada é comparado por texto fixo. */
+const BR=iso=>iso.slice(0,10).split('-').reverse().join('/');
+const enc=new TextEncoder();
+const PRINCIPAL=new Map(),REPLICA=new Map(),REG=new Map();
+const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const sha256=async bytes=>{if(!crypto.subtle)throw new Error('Este navegador não oferece SHA-256 (crypto.subtle) nesta página.');return hex(await crypto.subtle.digest('SHA-256',bytes))};
+/* Os 13 metadados do anexo II: [rótulo, valor, origem, confirmado]. Valor null = campo faltando. */
+function metadados(d){const t=TIPOS[d.ti],ia=d.st==='leg'?'Importação':'IA',ok=!!d.conf;
+ return [['Título',d.t,ia,ok],['Tipo documental',d.tipo,ia,ok],['Classe',d.cls,ia,ok],['Assunto',d.t.split('— ')[1]||d.tipo,ia,ok],['Autor','Secretaria de '+d.sec,ia,ok],['Data de produção',BR(d.dp),ia,ok],
+  ['Prazo de guarda',t.prazo,'Tabela de temporalidade',true],['Destinação prevista',t.dest,'Tabela de temporalidade',true],['Gênero',t.gen||'Textual','Perfil de captura do lote',true],
+  ['Responsável pela digitalização',d.dig?d.resp:null,'Sistema (login do operador)',true],['Data e local da digitalização',d.dig?BR(d.dig)+', '+d.local:null,'Sistema',true],
+  ['Identificador do documento digital',d.id,'Sistema',true],['Hash (SHA-256)',REG.get(d.id)||'calculado na gravação','Sistema',true]]}
+/* Bytes do arquivo final: metadados (sem o próprio hash), assinatura e páginas. */
+function gerarArquivo(d){let s='%PDF-1.7\n%Acervia: arquivo simulado (PDF/A-2b)\n'+metadados(d).slice(0,12).map(m=>m[0]+': '+(m[1]??'')).join('\n')+'\n';
+ if(d.cert)s+='Assinatura ICP-Brasil (e-CNPJ Prefeitura de Vila Serena) · carimbo do tempo '+d.cert+'\n';
+ for(let p=1;p<=d.pg;p++)s+=`Página ${p} de ${d.pg} · ${d.id} · imagem digitalizada a 300 dpi\n`;return enc.encode(s+'%%EOF\n')}
+/* Grava o arquivo no principal (e na réplica, se a regra mandar) e registra o hash no banco. */
+async function gravar(d){const b=gerarArquivo(d);PRINCIPAL.set(d.id,b);if(naReplica(d))REPLICA.set(d.id,b.slice());REG.set(d.id,await sha256(b));return REG.get(d.id)}
+const garantirGravado=async d=>REG.get(d.id)||gravar(d);
+const camposPendentes=d=>metadados(d).filter(m=>m[1]==null||!m[3]).map(m=>m[0]+(m[1]==null?' (faltando)':' (sem confirmação)'));
+const agora=()=>'2026-11-24T'+new Date().toTimeString().slice(0,8);
 /* Autoteste (na v3, teste automatizado na CI): tenta exportar o acervo inteiro como gestora
  e falha se qualquer sigiloso, restrito ou documento com dado pessoal chegar ao exportador. */
 {const p0=perfil;perfil='gestor';const vaz=exportar(DOCS.map(d=>d.id)).ok.map(x=>porId(x.id)).filter(d=>d.sig!=='p'||TIPOS[d.ti].pii||d.st==='tarj');perfil=p0;
@@ -450,6 +492,24 @@ return {
  /* Regra de bloqueio por classe, para a tabela de temporalidade. */
  regraRetencao,
  carencia:CARENCIA_DIAS,
+ /* GET /documentos/{id}/metadados: os 13 campos, com origem e confirmação. */
+ metadados:id=>{const d=porId(id);return d&&pode(d)?metadados(d):null},
+ /* Hash registrado no banco (gravado na importação ou na certificação). */
+ hash:async id=>{const d=porId(id);if(!d||!pode(d))return null;return garantirGravado(d)},
+ /* POST /documentos/{id}/metadados/confirmar: só quem aprova na conferência (gestão). */
+ confirmar:id=>{const d=porId(id);if(!d||!pode(d))return {status:404};if(perfil!=='gestor')return {status:403};if(d.st!=='conf')return {status:409};
+  d.conf={por:PERFIS[perfil].nome,em:agora().slice(0,10)};return {status:200}},
+ /* POST /documentos/{id}/certificar: bloqueado se faltar campo ou confirmação. Os metadados ficam
+    congelados na versão certificada; o hash registrado passa a ser o do arquivo assinado. */
+ certificar:async id=>{const d=porId(id);if(!d||!pode(d))return {status:404};if(perfil!=='gestor')return {status:403};
+  if(d.st!=='conf')return {status:409};const falta=camposPendentes(d);if(falta.length)return {status:422,falta};
+  d.cert=agora();d.gravado=d.cert.slice(0,10);d.st='cert';const h=await gravar(d);
+  if(!bloqueioExportacao(d))ACV_PUBLICO.set(d.id,{id:d.id,t:d.t,ti:d.ti,versao:'pública tarjada'});return {status:200,hash:h,cert:d.cert}},
+ /* GET /documentos/{id}/verificar: relê os bytes de cada cópia e recalcula o SHA-256.
+    "adulterar" é só para demonstração: troca 1 byte da cópia lida antes de calcular. */
+ verificar:async(id,adulterar)=>{const d=porId(id);if(!d||!pode(d))return {status:404};await garantirGravado(d);const reg=REG.get(d.id);
+  const conferir=async(store,nome)=>{let b=store.get(d.id);if(!b)return null;if(adulterar){b=b.slice();b[b.length>>1]^=1}const t0=performance.now();const h=await sha256(b);return {nome,hash:h,ok:h===reg,bytes:b.length,ms:performance.now()-t0}};
+  return {status:200,registrado:reg,copias:[await conferir(PRINCIPAL,'Principal'),await conferir(REPLICA,'Réplica')].filter(Boolean),assinado:d.st==='cert',carimbo:d.cert||null}},
  /* Quantos documentos (dos que o perfil vê) estão em cada papel de destino. */
  distribuicao:()=>{const v=DOCS.filter(pode);return {principal:v.length,replica:v.filter(naReplica).length,export:v.filter(d=>ACV_PUBLICO.has(d.id)).length}}};
 })();
@@ -687,23 +747,34 @@ function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes
 const dataBR=iso=>iso.split('-').reverse().join('/');
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
- const d=r.doc,t=tipoOf(d);
+ const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
  return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a><button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button></div>`)+
- `<div class="doc"><div><div class="paper" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, 21/11/2026 14:32':''}. CPF tarjado na versão pública.">
+ `<div class="doc"><div><div class="paper" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, '+selo:''}. CPF tarjado na versão pública.">
   <div class="hd">PREFEITURA MUNICIPAL DE VILA SERENA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
   ${[92,100,86,97,64,100,91,78,100,55].map((w,i)=>`<div class="ln" style="width:${w}%"></div>${i===3?'<div style="font-size:11px;color:var(--mut)">Responsável: CPF <span class="pii"></span></div>':''}`).join('')}
-  ${d.st==='cert'?`<svg class="seal go" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><defs><path id="arc" d="M100 100 m-66 0 a66 66 0 1 1 132 0"/><path id="arc2" d="M100 100 m-74 0 a74 74 0 0 0 148 0"/></defs><text font-size="12.5" font-weight="800" fill="currentColor" letter-spacing=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">CONFERE COM O ORIGINAL</textPath></text><text font-size="11" font-weight="700" fill="currentColor" letter-spacing=".8"><textPath href="#arc2" startOffset="50%" text-anchor="middle">ACERVIA · VILA SERENA</textPath></text><text x="100" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">ICP-Brasil</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="currentColor">21/11/2026 14:32</text></svg>`:''}
+  ${d.st==='cert'?`<svg class="seal go" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><defs><path id="arc" d="M100 100 m-66 0 a66 66 0 1 1 132 0"/><path id="arc2" d="M100 100 m-74 0 a74 74 0 0 0 148 0"/></defs><text font-size="12.5" font-weight="800" fill="currentColor" letter-spacing=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">CONFERE COM O ORIGINAL</textPath></text><text font-size="11" font-weight="700" fill="currentColor" letter-spacing=".8"><textPath href="#arc2" startOffset="50%" text-anchor="middle">ACERVIA · VILA SERENA</textPath></text><text x="100" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">ICP-Brasil</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="currentColor">${selo}</text></svg>`:''}
  </div><p class="hint">Na versão pública o CPF sai apagado do arquivo, inclusive do texto pesquisável. A versão interna mantém o dado, com cada acesso registrado.</p></div>
  <div class="grid" style="align-content:start">
   <div class="box"><h2>Cadeia de autenticidade</h2>${d.st==='cert'?`<div class="chain">
-   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Digitalizado a 300 dpi em PDF/A-2b</b><div class="hint">Por Ana Pereira, a partir da caixa ${d.cx}</div></div></div>
-   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Hash SHA-256 registrado</b><div class="mono hash">9f2b7c41e0a3d58b6c12f9e47a0b3d6e8c51f27a9d04b3e6c8a1f5d2e7b9c403</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Digitalizado a 300 dpi${t.gen?' (plantas a 600 dpi)':''} em PDF/A-2b</b><div class="hint">Por ${esc(d.resp)} em ${dataBR(d.dig)}, ${esc(d.local)}, a partir da caixa ${d.cx}</div></div></div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Hash SHA-256 registrado</b><div class="mono hash" data-hash>calculando…</div></div></div>
    <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Assinado com certificado ICP-Brasil</b><div class="hint">e-CNPJ da Prefeitura de Vila Serena, guardado em cofre (HSM)</div></div></div>
-   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Carimbo do tempo</b><div class="hint">21/11/2026 14:32:07 (Brasília)</div></div></div></div>`:`<p>${stTag(d.st)}</p><p class="hint">${d.st==='leg'?'Este arquivo veio de digitalização antiga e não tem os requisitos do Decreto 10.278. Inclua a caixa '+d.cx+' num lote para certificar.':'Este documento ainda não foi certificado.'}</p>`}</div>
+   <div class="st"><span class="ok2" aria-hidden="true">✓</span><div><b>Carimbo do tempo</b><div class="hint">${dataBR(d.cert.slice(0,10))} ${d.cert.slice(11)} (Brasília)</div></div></div></div>`:`<p>${stTag(d.st)}</p><p class="hint">${d.st==='leg'?'Este arquivo veio de digitalização antiga e não tem os requisitos do Decreto 10.278. Inclua a caixa '+d.cx+' num lote para certificar.':'Este documento ainda não foi certificado.'}</p>`}</div>
   ${copiasHTML(d)}
-  <div class="box"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Metadados do Decreto 10.278</h2><span class="sp"></span><span class="tag ia">IA sugeriu 6</span></div>
-  <table class="meta"><tbody>${[['Título',d.t,1],['Tipo documental',d.tipo,1],['Classe',d.cls,1],['Assunto',d.t.split('— ')[1]||d.tipo,1],['Autor','Secretaria de '+d.sec,1],['Data de produção',d.ano,1],['Prazo de guarda',t.prazo,0],['Destinação prevista',t.dest,0],['Gênero documental','Textual',0],['Responsável pela digitalização','Ana Pereira',0],['Local da digitalização','Vila Serena – MA',0],['Identificador',d.id,0]].map(m=>`<tr><th scope="row">${m[0]}</th><td>${esc(m[1])} ${m[2]?'<span class="tag ia">IA</span>':''}</td></tr>`).join('')}</tbody></table>
-  <div class="row" style="margin-top:12px"><button class="btn p" data-fk="confirm" data-confirm>Confirmar metadados</button><button class="btn" data-soon data-fk="editm">Editar</button></div></div></div></div>`};
+  ${metaHTML(d)}</div></div>`};
+function metaHTML(d){const ms=SERVIDOR.metadados(d.id)||[];const pend=ms.filter(m=>m[1]==null||!m[3]);const gestor=SESS().k==='gestor';
+ const cel=m=>m[1]==null?'<span class="tag bad">Faltando</span>':m[0].startsWith('Hash')?`<span class="mono hash" data-hash>calculando…</span>`:esc(m[1]);
+ const orig=m=>m[2]==='IA'?(m[3]?'<span class="tag ok">IA · confirmado</span>':'<span class="tag ia">IA · a confirmar</span>'):m[2]==='Importação'?'<span class="tag warn">Importação · não conferido</span>':`<span class="hint">${esc(m[2])}</span>`;
+ const situ=d.st==='cert'?`<span class="tag ok">Congelados na versão certificada</span>`:pend.length?`<span class="tag warn">${pend.length} de 13 pendentes</span>`:'<span class="tag ok">13 de 13 completos</span>';
+ return `<div class="box"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Metadados do Decreto 10.278</h2><span class="sp"></span>${situ}</div>
+ <table class="meta"><tbody>${ms.map((m,i)=>`<tr><th scope="row">${i+1}. ${esc(m[0])}</th><td>${cel(m)}<br>${orig(m)}</td></tr>`).join('')}</tbody></table>
+ ${d.st==='cert'?`<p class="hint" style="margin-bottom:0">Confirmados por ${esc(d.conf.por)} em ${dataBR(d.conf.em)}; certificados em ${dataBR(d.cert.slice(0,10))}. Qualquer correção gera nova versão, sem apagar esta.</p>`
+ :d.st==='leg'?`<p class="hint" style="margin-bottom:0">Faltam responsável e data e local da digitalização: este arquivo não pode ser certificado. Inclua a caixa ${esc(d.cx)} num lote para redigitalizar.</p>`
+ :d.st==='conf'?(gestor?`<div class="row" style="margin-top:12px">${d.conf?'':'<button class="btn" data-fk="confirm" data-confirm>Confirmar metadados</button>'}<button class="btn p" data-fk="certdoc" data-certdoc>Certificar documento</button></div><p class="hint" style="margin-bottom:0">A certificação é recusada pelo servidor enquanto faltar campo ou confirmação.</p>`:'<p class="hint" style="margin-bottom:0">A conferência e a certificação são feitas pela gestão do arquivo.</p>')
+ :'<p class="hint" style="margin-bottom:0">Aguardando a revisão da tarja da versão pública antes da certificação.</p>'}</div>`}
+/* Preenche o hash registrado depois de desenhar a tela (o cálculo é assíncrono). */
+function preencherHash(){if(!curId||!$('[data-hash]'))return;const id=curId;
+ SERVIDOR.hash(id).then(h=>{if(curId!==id)return;$$('[data-hash]').forEach(el=>el.textContent=h||'—')},e=>$$('[data-hash]').forEach(el=>el.textContent=e.message))}
 
 V.lai=()=>ph('Portal e LAI','Pedidos de informação com prazo legal de 20 dias, prorrogáveis por mais 10 com justificativa. O cidadão acompanha pelo portal.',`<button class="btn" data-soon data-fk="portal">Ver portal do cidadão</button>`)+
  `<div class="grid g3">${[['Leis e decretos',SERVIDOR.portal('Decreto')],['Atos de pessoal públicos',SERVIDOR.portal('Portaria')],['Atas de conselhos',SERVIDOR.portal('Ata de conselho')]].map(c=>`<div class="box kpi"><div class="l">${c[0]} no portal</div><div class="v">${fmt(c[1])}</div></div>`).join('')}</div>
@@ -770,6 +841,18 @@ CFG.assinatura=()=>`<div class="grid g2"><div class="box"><h2>Certificado da pre
 /* =================== diálogos =================== */
 function reauth(msg,ok){openModal(`<h2 id="mTitle">Confirme que é você</h2><p>${esc(msg)}</p><form class="grid" id="raF"><label class="f">Código de 6 dígitos do aplicativo autenticador <span class="req" aria-hidden="true">*</span><input class="i" id="rac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-required="true"></label><div id="raMsg"></div><p class="hint" style="margin:0">Neste protótipo, qualquer código de 6 dígitos é aceito.</p><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Confirmar</button></div></form>`);
  $('#raF').onsubmit=e=>{e.preventDefault();if(!/^\d{6}$/.test($('#rac').value)){fieldErr($('#rac'),$('#raMsg'),'Digite os 6 números que aparecem no aplicativo.');return}closeModal();ok()}}
+/* Verificar autenticidade: o servidor relê cada cópia e recalcula o SHA-256; a tela só mostra o resultado. */
+async function verificarDoc(adulterar){const b=$('#verify');b&&(b.disabled=true);let r;
+ try{r=await SERVIDOR.verificar(curId,adulterar)}catch(e){b&&(b.disabled=false);toast(e.message);return}finally{b&&(b.disabled=false)}
+ if(r.status!==200){toast('Documento não encontrado.');return}
+ const ok=r.copias.every(c=>c.ok);
+ if(ok&&!adulterar){const s=$('.seal');if(s){s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}}
+ const veredito=!ok?'<span class="tag bad">Não confere: o arquivo foi alterado</span>':r.assinado?'<span class="tag ok">Íntegro e certificado</span>':'<span class="tag warn">Íntegro, mas sem certificação: não vale como o original</span>';
+ openModal(`<h2 id="mTitle">Verificação de autenticidade${adulterar?' (cópia alterada em 1 byte)':''}</h2><p>${veredito}</p>
+ <table class="meta"><tbody><tr><th scope="row">Hash registrado no banco</th><td class="mono hash">${esc(r.registrado)}</td></tr>
+ ${r.copias.map(c=>`<tr><th scope="row">${esc(c.nome)}: recalculado agora</th><td><span class="mono hash">${esc(c.hash)}</span><br>${c.ok?'<span class="tag ok">Confere</span>':'<span class="tag bad">Diferente</span>'} <span class="hint">${fmt(c.bytes)} bytes lidos, SHA-256 em ${c.ms.toFixed(1).replace('.',',')} ms</span></td></tr>`).join('')}
+ <tr><th scope="row">Assinatura e carimbo do tempo</th><td>${r.assinado?`ICP-Brasil, carimbo ${dataBR(r.carimbo.slice(0,10))} ${esc(r.carimbo.slice(11))}<br><span class="hint">Neste protótipo a validação da cadeia ICP-Brasil e do carimbo é simulada; o hash é calculado de verdade.</span>`:'<span class="hint">Sem assinatura.</span>'}</td></tr></tbody></table>
+ <div class="row" style="margin-top:14px">${adulterar?'':'<button class="btn" data-fk="adulterar" data-adulterar>Testar com cópia alterada em 1 byte</button>'}<span class="sp"></span><button class="btn p" data-close>Fechar</button></div>`)}
 function exportModal(r,n){const dest=PROV.filter(p=>p.role==='export').map(p=>p.n);const rec=Object.entries(r.rec);
  openModal(`<h2 id="mTitle">Resultado da exportação</h2><p>Destinos de exportação: <b>${esc(dest.join(' e ')||'nenhum configurado')}</b>. Eles só recebem a versão pública tarjada, lida do acervo público.</p>
  <table class="meta"><tbody><tr><th scope="row">Selecionados</th><td>${fmt(n)}</td></tr><tr><th scope="row">Exportados</th><td>${fmt(r.ok.length)}</td></tr>${rec.map(([m,c])=>`<tr><th scope="row">Recusados: ${esc(m)}</th><td>${fmt(c)}</td></tr>`).join('')}</tbody></table>
@@ -814,7 +897,7 @@ const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatóri
  ['Acesso',[['busca','Busca com IA','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]]];
 MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';
-const AFTER={acervo:exMount,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+const AFTER={acervo:exMount,documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
 function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
@@ -854,7 +937,12 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(D.retry!==undefined){const h=HOOKS[+D.retry];h.s='retry';render();setTimeout(()=>{h.s='falha';if(curRoute==='configuracoes'&&cfgTab==='api')render();toast('A ouvidoria ainda não respondeu (HTTP 503). Nova tentativa automática em 15 minutos.')},1500);return}
  if(D.revlink!==undefined){const l=LINKS[+D.revlink];LINKS.splice(+D.revlink,1);render();toast('Acesso de '+l.a+' revogado');return}
  if(D.lai!==undefined){laiModal(+D.lai);return}
- if('confirm' in D){t.textContent='Metadados confirmados';t.disabled=true;toast('Metadados confirmados por Rita Moraes');return}
+ if('confirm' in D){const r=SERVIDOR.confirmar(curId);if(r.status===200){carregar();render();$('[data-fk="certdoc"]')?.focus();toast('Metadados sugeridos pela IA confirmados por '+SESS().nome)}else toast('O servidor recusou a confirmação (HTTP '+r.status+').');return}
+ if('certdoc' in D){const id=curId;reauth('Certificar assina este documento com o certificado da prefeitura e congela os 13 metadados.',async()=>{try{const r=await SERVIDOR.certificar(id);
+   if(r.status===422){toast('Certificação recusada pelo servidor. Pendentes: '+r.falta.join('; ')+'.');return}
+   if(r.status!==200){toast('O servidor recusou a certificação (HTTP '+r.status+').');return}
+   carregar();render();toast('Documento certificado. Hash do arquivo assinado registrado: '+r.hash.slice(0,16)+'…')}catch(e){toast(e.message)}});return}
+ if('adulterar' in D){verificarDoc(true);return}
  if('soon' in D){toast('Esta função entra na próxima versão do protótipo');return}
  if(D.act==='lote'){loteModal();return}
  if(D.act==='emprestar'){toast('Empréstimo registrado para Rita Moraes; devolução em 15 dias com aviso por e-mail');return}
@@ -866,7 +954,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   case 'ftog':EX.side=!EX.side;$('#side').classList.toggle('open',EX.side);t.setAttribute('aria-expanded',EX.side);break;
   case 'cpCurl':copy($('#curl').textContent);break;
   case 'boletim':{const txt=`BOLETIM DE MEDIÇÃO Nº 11/2026\nContrato 052/2026 — Digitaliza Norte Ltda.\nPeríodo: 01 a 23/11/2026\nPáginas aceitas: 6.580 · Glosadas: 50\nValor: R$ 2.105,60 (R$ 0,32/página)\nLotes: L-0408, L-0409, L-0410, L-0411, L-0412\nFiscal: Carlos Mendes`;openModal(`<h2 id="mTitle">Boletim de medição</h2><pre>${esc(txt)}</pre><div class="row" style="margin-top:14px"><button class="btn" id="cpB">Copiar texto</button><span class="sp"></span><button class="btn p" data-close>Fechar</button></div>`);$('#cpB').onclick=()=>copy(txt);break}
-  case 'verify':{const s=document.querySelector('.seal');if(s){s.classList.remove('go');void s.offsetWidth;s.classList.add('go');toast('Autêntico: hash e assinatura conferem com o registro')}else toast('Documento sem certificação: não há selo para conferir');break}
+  case 'verify':verificarDoc(false);break;
   case 'runFix':{t.disabled=true;$('#fixD').textContent='verificando 312.480 arquivos…';setTimeout(()=>{t.disabled=false;$('#fixV').textContent='0 falhas';$('#fixD').textContent='agora mesmo';toast('Integridade verificada: nenhum arquivo alterado')},1400);break}
   case 'exportAll':reauth('Exportar o acervo inteiro gera uma cópia completa fora do sistema.',()=>{const r=SERVIDOR.exportarAcervo();if(r.status!==200){toast('Seu perfil não pode exportar o acervo inteiro.');return}
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
