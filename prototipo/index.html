@@ -330,16 +330,16 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* =================== dados de exemplo =================== */
 const SECS=['Administração','Finanças','Educação','Saúde','Assistência Social','Obras e Urbanismo'];
 const TIPOS=[
- {k:'CT',n:'Contrato',c:'#1f4e8c',cls:'030.2 Contratos e convênios',sec:[1,5,3,2],w:9,sig:'r',prazo:'Vigência + 10 anos',dest:'Eliminação',tpl:(n,a,o)=>`Contrato nº ${n}/${a} — ${o}`,o:['coleta e limpeza urbana','merenda escolar','transporte escolar','iluminação pública','manutenção de vias','medicamentos da atenção básica','reforma de escola municipal']},
- {k:'NE',n:'Nota de empenho',c:'#3d6a7d',cls:'050.2 Execução da despesa',sec:[1],w:22,sig:'r',prazo:'10 anos após aprovação das contas',dest:'Eliminação',tpl:(n,a,o)=>`Nota de empenho nº ${a}/${String(n).padStart(4,'0')} — ${o}`,o:['combustível da frota','material de expediente','merenda escolar','diárias de viagem','medicamentos','serviços de limpeza']},
- {k:'PO',n:'Portaria',c:'#6b4fb8',cls:'020.1 Atos de pessoal',sec:[0],w:10,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
- {k:'DE',n:'Decreto',c:'#8a4f9c',cls:'010.2 Atos normativos',sec:[0,2],w:5,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
- {k:'FP',n:'Folha de pagamento',c:'#2e7d5b',pii:1,cls:'020.4 Folha de pagamento',sec:[1,0],w:8,sig:'r',prazo:'5 anos + 47 anos',dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
- {k:'AL',n:'Alvará de construção',c:'#94600f',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
- {k:'MA',n:'Ficha de matrícula',c:'#b4562f',pii:1,cls:'070.2 Vida escolar',sec:[2],w:14,sig:'r',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
- {k:'PR',n:'Prontuário funcional',c:'#a8382f',pii:1,cls:'020.6 Saúde do servidor',sec:[3,0],w:6,sig:'s',prazo:'100 anos',dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
- {k:'AT',n:'Ata de conselho',c:'#4a5d8f',cls:'010.4 Colegiados',sec:[4,3,2],w:6,sig:'p',prazo:'Permanente',dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança']},
- {k:'CB',n:'Cadastro de benefício',c:'#5b7a2e',pii:1,cls:'060.3 Benefícios eventuais',sec:[4],w:12,sig:'r',prazo:'5 anos',dest:'Eliminação',tpl:(n,a)=>`Cadastro de benefício eventual nº ${n}/${a}`,o:['']}];
+ {k:'CT',n:'Contrato',c:'#1f4e8c',cls:'030.2 Contratos e convênios',sec:[1,5,3,2],w:9,sig:'r',prazo:'Vigência + 10 anos',ret:{anos:10,evento:'fim da vigência do contrato'},dest:'Eliminação',tpl:(n,a,o)=>`Contrato nº ${n}/${a} — ${o}`,o:['coleta e limpeza urbana','merenda escolar','transporte escolar','iluminação pública','manutenção de vias','medicamentos da atenção básica','reforma de escola municipal']},
+ {k:'NE',n:'Nota de empenho',c:'#3d6a7d',cls:'050.2 Execução da despesa',sec:[1],w:22,sig:'r',prazo:'10 anos após aprovação das contas',ret:{anos:10,evento:'aprovação das contas pelo TCE'},dest:'Eliminação',tpl:(n,a,o)=>`Nota de empenho nº ${a}/${String(n).padStart(4,'0')} — ${o}`,o:['combustível da frota','material de expediente','merenda escolar','diárias de viagem','medicamentos','serviços de limpeza']},
+ {k:'PO',n:'Portaria',c:'#6b4fb8',cls:'020.1 Atos de pessoal',sec:[0],w:10,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Portaria nº ${n}/${a} — ${o}`,o:['nomeação de servidores efetivos','concessão de férias','designação de comissão','exoneração a pedido','progressão funcional']},
+ {k:'DE',n:'Decreto',c:'#8a4f9c',cls:'010.2 Atos normativos',sec:[0,2],w:5,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Decreto nº ${String(n).padStart(3,'0')}/${a} — ${o}`,o:['calendário escolar municipal','ponto facultativo','regulamento do IPTU','situação de emergência por estiagem','horário de funcionamento']},
+ {k:'FP',n:'Folha de pagamento',c:'#2e7d5b',pii:1,cls:'020.4 Folha de pagamento',sec:[1,0],w:8,sig:'r',prazo:'5 anos + 47 anos',ret:{anos:52},dest:'Eliminação',tpl:(n,a,o)=>`Folha de pagamento — ${o}/${a}`,o:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']},
+ {k:'AL',n:'Alvará de construção',c:'#94600f',cls:'040.3 Licenciamento de obras',sec:[5],w:8,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Alvará de construção nº ${n}/${a} — ${o}`,o:['Rua das Palmeiras','Av. Getúlio Vargas','Loteamento Jardim Esperança','Povoado São José','Travessa do Comércio']},
+ {k:'MA',n:'Ficha de matrícula',c:'#b4562f',pii:1,cls:'070.2 Vida escolar',sec:[2],w:14,sig:'r',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Fichas de matrícula ${a} — Escola Municipal ${o}, turma ${n%9+1}`,o:['Pequeno Príncipe','Dom Pedro II','São Raimundo','Vila Nova','Monteiro Lobato']},
+ {k:'PR',n:'Prontuário funcional',c:'#a8382f',pii:1,cls:'020.6 Saúde do servidor',sec:[3,0],w:6,sig:'s',prazo:'100 anos',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a)=>`Prontuário funcional de servidor nº ${n} (${a})`,o:['']},
+ {k:'AT',n:'Ata de conselho',c:'#4a5d8f',cls:'010.4 Colegiados',sec:[4,3,2],w:6,sig:'p',prazo:'Permanente',ret:{perm:1},dest:'Guarda permanente',tpl:(n,a,o)=>`Ata da ${n%12+1}ª reunião do Conselho Municipal de ${o} — ${a}`,o:['Saúde','Assistência Social','Educação','Direitos da Criança']},
+ {k:'CB',n:'Cadastro de benefício',c:'#5b7a2e',pii:1,cls:'060.3 Benefícios eventuais',sec:[4],w:12,sig:'r',prazo:'5 anos',ret:{anos:5},dest:'Eliminação',tpl:(n,a)=>`Cadastro de benefício eventual nº ${n}/${a}`,o:['']}];
 const STS=[['cert','Certificado'],['conf','Em conferência'],['leg','Legado importado'],['tarj','Aguardando tarja']];
 const SIGS=[['p','Público'],['r','Restrito'],['s','Sigiloso']];
 /* =================== servidor simulado ===================
@@ -380,6 +380,36 @@ const bloqueioExportacao=d=>d.sig==='s'?'sigiloso':TIPOS[d.ti].pii?'dado pessoal
 /* Regras de direcionamento para a réplica (CLAUDE.md: principal e réplica no Brasil, ambos com WORM).
  Regra 1: sigiloso ou com dado pessoal vai para principal E réplica, cifrado com a chave do órgão;
  a proibição recai só sobre a exportação. Regra 2: todo certificado vai para a réplica. */
+/* ---- Retenção WORM (object lock) ----
+ O retain_until de cada objeto vem da classe na tabela de temporalidade, não de um prazo fixo.
+ Laravel: calculado ao gravar no principal e na réplica (PutObjectRetention); um job anual renova a
+ janela da guarda permanente e estende o piso quando o evento de início é registrado. */
+const HOJE=new Date(2026,10,24);
+const JANELA_PERM=2,CARENCIA_DIAS=60;
+const fimDoAno=a=>new Date(a,11,31);
+function regraRetencao(ti){const r=TIPOS[ti].ret;
+ return r.perm?`Guarda permanente: janela de ${JANELA_PERM} anos renovada todo ano`:r.evento?`Piso: produção + ${r.anos} anos; ao registrar o evento (${r.evento}), passa a evento + ${r.anos} anos`:`Fixo: produção + ${r.anos} anos`}
+/* Eventos de início já registrados (na v3, tabela de eventos por série). Exemplo: o TCE aprovou as contas
+ dos exercícios até 2012, cada uma no ano seguinte ao exercício. Contratos ainda sem fim de vigência registrado. */
+const eventoRegistrado=d=>TIPOS[d.ti].k==='NE'&&d.ano<=2012?d.ano+1:null;
+function retencao(d){const r=TIPOS[d.ti].ret;
+ if(d.st==='conf')return {ate:null,modo:'sem bloqueio',base:'Em conferência: o bloqueio começa quando o documento é gravado no principal.'};
+ const janela=fimDoAno(HOJE.getFullYear()+JANELA_PERM-1),piso=fimDoAno(d.ano+r.anos);
+ const ev=eventoRegistrado(d);
+ if(ev){const ate=fimDoAno(ev+r.anos),vencido=ate<HOJE;
+  return {ate:ate.toISOString().slice(0,10),vencido,modo:vencido?'expirado':'compliance',
+   base:`Evento registrado em ${ev} (${r.evento}): bloqueio até ${ev} + ${r.anos} anos.`+(vencido?' Prazo vencido: pode entrar em lista de eliminação, com aprovação da comissão.':'')}}
+ /* Prazo que depende de evento: enquanto o evento não for registrado, o piso vencido não libera nada;
+    o bloqueio segue renovado como a guarda permanente. */
+ if(r.evento&&piso<HOJE)return {ate:janela.toISOString().slice(0,10),vencido:false,modo:'compliance',
+  base:`Piso de ${r.anos} anos já passou, mas o evento (${r.evento}) não foi registrado: o bloqueio segue renovado todo ano até o evento + ${r.anos} anos.`};
+ const ate=r.perm?janela:piso;
+ const vencido=!r.perm&&ate<HOJE;
+ /* Carência: nos primeiros dias após a gravação o modo é governance (permite corrigir erro de gravação
+    com credencial separada); depois vira compliance, que ninguém desfaz. */
+ const carencia=d.gravado&&(HOJE-new Date(d.gravado))/864e5<CARENCIA_DIAS;
+ return {ate:ate.toISOString().slice(0,10),vencido,modo:vencido?'expirado':carencia?'governance (carência)':'compliance',
+  base:vencido?`Prazo da classe vencido. Pode entrar em lista de eliminação, com aprovação da comissão.`:regraRetencao(d.ti)}}
 const protegido=d=>d.sig==='s'||!!TIPOS[d.ti].pii;
 const naReplica=d=>protegido(d)||d.st==='cert';
 const ACV_PUBLICO=new Map();
@@ -416,7 +446,10 @@ return {
  portal:tipo=>[...ACV_PUBLICO.values()].filter(x=>TIPOS[x.ti].n===tipo).length,
  /* Para onde vão as cópias de um documento, pelas regras de direcionamento. */
  copias:id=>{const d=porId(id);if(!d||!pode(d))return null;const bl=bloqueioExportacao(d);
-  return {principal:true,replica:naReplica(d),cifrado:protegido(d),exportacao:!bl,motivo:bl}},
+  return {principal:true,replica:naReplica(d),cifrado:protegido(d),exportacao:!bl,motivo:bl,ret:retencao(d)}},
+ /* Regra de bloqueio por classe, para a tabela de temporalidade. */
+ regraRetencao,
+ carencia:CARENCIA_DIAS,
  /* Quantos documentos (dos que o perfil vê) estão em cada papel de destino. */
  distribuicao:()=>{const v=DOCS.filter(pode);return {principal:v.length,replica:v.filter(naReplica).length,export:v.filter(d=>ACV_PUBLICO.has(d.id)).length}}};
 })();
@@ -627,9 +660,9 @@ V.captura=()=>ph('Captura digital','Documentos que já nascem digitais entram po
 V.gestao=()=>ph('Gestão arquivística','Plano de classificação, tabela de temporalidade e eliminação com aprovação da comissão.')+
  `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras e urbanismo',[['040.3','Licenciamento de obras']]],['050','Orçamento e finanças',[['050.2','Execução da despesa']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
  <div class="box"><h2>Eliminação LE-2026/07</h2><p class="hint" style="margin-top:-6px">38 caixas de notas de empenho 2008–2012. Nada de guarda permanente entra em lista de eliminação.</p>
- <ol class="steps">${[['Lista aprovada pela comissão','22/11 · ata nº 14','done'],['Edital de ciência publicado','Diário Oficial de 23/11; prazo de 45 dias','done'],['Termo de eliminação assinado','Aguardando fim do prazo do edital','now'],['Original em papel descartado','Fragmentação com certificado da empresa',''],['Cópias digitais apagadas','Acervia Nuvem (após o bloqueio de 10 anos) e réplica S3. Notas de empenho são restritas e nunca foram para destinos de exportação.','']].map(s=>`<li class="${s[2]}"><span><b>${s[0]}</b><br><span class="hint">${s[1]}</span></span></li>`).join('')}</ol></div></div>
- <div class="box" style="margin-top:16px"><div class="scroll" tabindex="0" role="region" aria-label="Tabela de temporalidade (role para o lado)"><table><caption>Tabela de temporalidade</caption><thead><tr><th>Classe</th><th>Tipo documental</th><th>Prazo de guarda</th><th>Destinação</th></tr></thead><tbody>
- ${TIPOS.map(t=>`<tr><td class="mono">${esc(t.cls.split(' ')[0])}</td><td>${esc(t.n)}</td><td>${esc(t.prazo)}</td><td>${t.dest==='Eliminação'?'<span class="tag warn">Eliminação</span>':'<span class="tag blue">Guarda permanente</span>'}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Prazos ilustrativos: vale a tabela aprovada pelo município.</p></div>`;
+ <ol class="steps">${[['Lista aprovada pela comissão','22/11 · ata nº 14','done'],['Edital de ciência publicado','Diário Oficial de 23/11; prazo de 45 dias','done'],['Termo de eliminação assinado','Aguardando fim do prazo do edital','now'],['Original em papel descartado','Fragmentação com certificado da empresa',''],['Cópias digitais apagadas','Acervia Nuvem e réplica S3, depois que o bloqueio de cada documento vence (classe 050.2: 10 anos após a aprovação das contas, já registrada e cumprida para 2008–2012). Notas de empenho são restritas e nunca foram para destinos de exportação.','']].map(s=>`<li class="${s[2]}"><span><b>${s[0]}</b><br><span class="hint">${s[1]}</span></span></li>`).join('')}</ol></div></div>
+ <div class="box" style="margin-top:16px"><div class="scroll" tabindex="0" role="region" aria-label="Tabela de temporalidade (role para o lado)"><table><caption>Tabela de temporalidade</caption><thead><tr><th>Classe</th><th>Tipo documental</th><th>Prazo de guarda</th><th>Destinação</th><th>Bloqueio contra exclusão (WORM)</th></tr></thead><tbody>
+ ${TIPOS.map((t,ti)=>`<tr><td class="mono">${esc(t.cls.split(' ')[0])}</td><td>${esc(t.n)}</td><td>${esc(t.prazo)}</td><td>${t.dest==='Eliminação'?'<span class="tag warn">Eliminação</span>':'<span class="tag blue">Guarda permanente</span>'}</td><td>${esc(SERVIDOR.regraRetencao(ti))}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Prazos ilustrativos: vale a tabela aprovada pelo município. O bloqueio de cada documento é calculado a partir desta tabela e gravado no principal e na réplica; os primeiros ${SERVIDOR.carencia} dias ficam em modo governance, depois compliance.</p></div>`;
 
 V.medicao=()=>{const ls=[['L-0410','Folhas de pagamento 2013',2210,0],['L-0411','Cadastros de benefícios 2014',1290,38],['L-0412','Decretos 2010–2011',430,0],['L-0409','Contratos 2016',1740,12],['L-0408','Portarias 2009–2011',980,0]];const pr=.32;
  const tot=ls.reduce((a,l)=>a+(l[2]-l[3]),0);
@@ -649,7 +682,9 @@ let lastQ='contrato merenda escolar';
 
 function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes=r=>PROV.filter(p=>p.role===r).map(p=>esc(p.n)).join(', ')||'nenhum destino';
  const linha=(papel,r,ok,txt)=>`<tr><th scope="row">${papel}<br><span class="hint">${nomes(r)}</span></th><td>${ok?'<span class="tag ok">Copiado</span>':'<span class="tag">Não enviado</span>'}${txt?`<br><span class="hint">${txt}</span>`:''}</td></tr>`;
- return `<div class="box"><h2>Cópias deste documento</h2><table class="meta"><tbody>${linha('Principal','principal',c.principal,c.cifrado?'Cifrado com a chave do órgão.':'')}${linha('Réplica','replica',c.replica,c.replica?(c.cifrado?'Cifrado com a chave do órgão (regra 1).':''):'Ainda não certificado (regra 2).')}${linha('Exportação','export',c.exportacao,c.exportacao?'Só a versão pública tarjada.':'Bloqueada: '+esc(c.motivo)+'.')}</tbody></table></div>`}
+ return `<div class="box"><h2>Cópias deste documento</h2><table class="meta"><tbody>${linha('Principal','principal',c.principal,c.cifrado?'Cifrado com a chave do órgão.':'')}${linha('Réplica','replica',c.replica,c.replica?(c.cifrado?'Cifrado com a chave do órgão (regra 1).':''):'Ainda não certificado (regra 2).')}${linha('Exportação','export',c.exportacao,c.exportacao?'Só a versão pública tarjada.':'Bloqueada: '+esc(c.motivo)+'.')}
+ <tr><th scope="row">Bloqueio contra exclusão<br><span class="hint">principal e réplica</span></th><td>${c.ret.ate?`${c.ret.vencido?'<span class="tag warn">Venceu em':'<span class="tag ok">Até'} ${dataBR(c.ret.ate)}</span> <span class="hint">modo ${esc(c.ret.modo)}</span>`:'<span class="tag">Sem bloqueio</span>'}<br><span class="hint">${esc(c.ret.base)}</span></td></tr></tbody></table></div>`}
+const dataBR=iso=>iso.split('-').reverse().join('/');
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);
@@ -743,7 +778,7 @@ function exportModal(r,n){const dest=PROV.filter(p=>p.role==='export').map(p=>p.
  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn p" data-close>Fechar</button></div>`)}
 function connectModal(k){const p=PROV.find(x=>x.k===k);
  const f=p.t==='oauth'?`<p class="hint">Você vai entrar na conta ${esc(p.n)} da prefeitura e autorizar o Acervia a gravar <b>somente</b> na pasta escolhida.</p><label class="f">Pasta de destino <span class="req" aria-hidden="true">*</span><input class="i" id="c1" value="Acervia / Documentos públicos" required aria-required="true"></label><p class="answer" style="margin:0">Este serviço não impede exclusão e pode guardar dados fora do Brasil. Por isso ele só recebe <b>exportações de documentos públicos</b>.</p>`
- :p.t==='s3'?`<label class="f">Endpoint <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="https://s3.sa-east-1.amazonaws.com" required aria-required="true"></label><label class="f">Bucket <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia-vilaserena" required aria-required="true"></label><label class="f">Papel na conta (role) para o Acervia assumir <span class="req" aria-hidden="true">*</span><input class="i" id="c4" placeholder="arn:aws:iam::123456789012:role/acervia" required aria-required="true"><span class="hint">Sem chave secreta: o Acervia assume um papel sem permissão de apagar. ID externo: <span class="mono">vsr-${randKey(8)}</span></span></label><label class="row" style="font-size:15px"><input type="checkbox" checked style="width:20px;height:20px"> Exigir bloqueio de objetos (modo compliance) por 10 anos</label>`
+ :p.t==='s3'?`<label class="f">Endpoint <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="https://s3.sa-east-1.amazonaws.com" required aria-required="true"></label><label class="f">Bucket <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia-vilaserena" required aria-required="true"></label><label class="f">Papel na conta (role) para o Acervia assumir <span class="req" aria-hidden="true">*</span><input class="i" id="c4" placeholder="arn:aws:iam::123456789012:role/acervia" required aria-required="true"><span class="hint">Sem chave secreta: o Acervia assume um papel sem permissão de apagar. ID externo: <span class="mono">vsr-${randKey(8)}</span></span></label><label class="row" style="font-size:15px"><input type="checkbox" checked style="width:20px;height:20px"> Exigir bloqueio de objetos com prazo por documento, vindo da tabela de temporalidade (${SERVIDOR.carencia} dias em governance, depois compliance)</label>`
  :`<label class="f">Servidor <span class="req" aria-hidden="true">*</span><input class="i" id="c1" placeholder="arquivo.vilaserena.ma.gov.br" required aria-required="true"></label><label class="f">Usuário <span class="req" aria-hidden="true">*</span><input class="i" id="c3" placeholder="acervia" required aria-required="true"></label><p class="hint" style="margin:0">O Acervia gera o par de chaves; cole esta chave pública no servidor:</p><pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${randKey(20)} acervia</pre>`;
  openModal(`<h2 id="mTitle">Conectar ${esc(p.n)}</h2><form class="grid" id="connF" novalidate>${f}<div id="cMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button type="button" class="btn" id="cTest">Testar conexão</button><button class="btn p" id="cSave">${p.t==='oauth'?'Autorizar com '+esc(p.n.split(' ')[0]):'Salvar conexão'}</button></div></form>`);
  const test=()=>{const empty=$$('#connF input.i[required]').find(i=>!i.value.trim());$$('#connF input.i').forEach(i=>i.removeAttribute('aria-invalid'));
