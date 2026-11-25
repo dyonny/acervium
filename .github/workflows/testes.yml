@@ -31,7 +31,8 @@ jobs:
       - name: Suíte de testes (acesso, auditoria, segurança)
         run: php artisan test
 
-  protótipo:
+  prototipo:
+    name: Protótipo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
