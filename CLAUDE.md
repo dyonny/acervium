@@ -6,7 +6,7 @@ Sistema de Digitalização e Arquivo Público Municipal. SaaS da WeZ Agência Di
 
 - Protótipo navegável em `prototipo/index.html`: um único arquivo com HTML, CSS e JS.
 - Demonstração com a "Prefeitura Municipal de Rosário – MA" e faixa fixa "Demonstração – dados fictícios": os 12.480 documentos, pessoas, CPFs e números são inventados.
-- Estrutura do acervo: Fundo (secretaria) > Série documental > Caixa > Documento. Domínios de exemplo em `rosario.exemplo.gov.br`.
+- Estrutura do acervo: Fundo (secretaria) > Série documental > Caixa > Documento. Domínios de exemplo em `rosario.ma.gov.br`.
 - Logomarca e favicon em `prototipo/assets/`.
 
 ## Base legal

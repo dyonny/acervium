@@ -1,0 +1,168 @@
+/* Tela de entrada do Acervium. Cores e degradê seguem a logomarca (azul-marinho e azul vivo). */
+:root {
+    --marca-escura: #0b1f5c;
+    --marca-azul: #0a5cff;
+    --marca-ciano: #13a8f0;
+    --texto: #15213f;
+    --ajuda: #4a5a7a;
+    --borda: #d5dcea;
+    --erro: #b42318;
+    --faixa: #fff4d6;
+    --faixa-texto: #5c4500;
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body.entrada {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background:
+        radial-gradient(900px 500px at 15% -10%, rgba(19, 168, 240, 0.35), transparent 60%),
+        radial-gradient(800px 600px at 110% 110%, rgba(10, 92, 255, 0.45), transparent 60%),
+        linear-gradient(160deg, var(--marca-escura) 0%, #0a3a9a 45%, var(--marca-azul) 100%);
+    background-attachment: fixed;
+}
+
+.faixa-demo {
+    background: var(--faixa);
+    color: var(--faixa-texto);
+    text-align: center;
+    font-size: 14px;
+    padding: 6px 12px;
+}
+
+.entrada-centro {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    gap: 28px;
+}
+
+.entrada-logo {
+    display: block;
+    width: min(430px, 86vw);
+    height: auto;
+    background: #ffffff;
+    padding: 18px 24px;
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(3, 12, 40, 0.35);
+}
+
+.entrada-cartao {
+    width: min(440px, 92vw);
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 32px 30px 28px;
+    box-shadow: 0 24px 60px rgba(3, 12, 40, 0.4);
+}
+
+.entrada-cartao h1 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    color: var(--marca-escura);
+}
+
+.entrada-ajuda {
+    margin: 0 0 22px;
+    color: var(--ajuda);
+    font-size: 15px;
+}
+
+.entrada-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.entrada-campo label {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--marca-escura);
+}
+
+.entrada-campo input {
+    font: inherit;
+    font-size: 16px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    color: var(--texto);
+    background: #f8fafd;
+}
+
+.entrada-campo input:focus {
+    outline: none;
+    border-color: var(--marca-azul);
+    box-shadow: 0 0 0 4px rgba(10, 92, 255, 0.18);
+    background: #ffffff;
+}
+
+.entrada-campo input[aria-invalid="true"] {
+    border-color: var(--erro);
+}
+
+:focus-visible {
+    outline: 3px solid var(--marca-ciano);
+    outline-offset: 2px;
+}
+
+.entrada-erro {
+    color: var(--erro);
+    font-weight: 600;
+    font-size: 14px;
+    margin: -4px 0 14px;
+}
+
+.entrada-botao {
+    width: 100%;
+    min-height: 50px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--marca-azul), var(--marca-ciano));
+    box-shadow: 0 10px 24px rgba(10, 92, 255, 0.35);
+    transition: transform 0.08s ease, box-shadow 0.2s ease;
+}
+
+.entrada-botao:hover { box-shadow: 0 12px 28px rgba(10, 92, 255, 0.5); }
+.entrada-botao:active { transform: translateY(1px); }
+
+.entrada-links {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    text-align: center;
+}
+
+.entrada-rodape {
+    margin: auto 0 0;
+    padding: 14px 16px 18px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    text-align: center;
+}
+
+.entrada-links a {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .entrada-cartao { padding: 26px 20px 22px; }
+    .entrada-logo { padding: 12px 16px; }
+}

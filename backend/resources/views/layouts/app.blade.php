@@ -44,7 +44,8 @@
         </main>
     </div>
     <footer class="rodape">
-        <p>Acervium versão {{ config('acervium.versao') }} · WeZ Agência Digital</p>
+        <p>Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a></p>
+        <p>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital</p>
     </footer>
 </body>
 </html>

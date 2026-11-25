@@ -23,10 +23,10 @@ class UsuariosSeeder extends Seeder
         $finanças = Fundo::query()->where('sigla', 'SEFIN')->firstOrFail();
 
         $usuarios = [
-            ['gestora@rosario.exemplo.gov.br', 'Rita Moraes', 'gestora', null],
-            ['comissao@rosario.exemplo.gov.br', 'Carlos Mendes', 'comissao', null],
-            ['consulta@rosario.exemplo.gov.br', 'João Sousa', 'consulta', $finanças->id],
-            ['ouvidoria@rosario.exemplo.gov.br', 'Márcia Lopes', 'ouvidoria', null],
+            ['gestora@rosario.ma.gov.br', 'Rita Moraes', 'gestora', null],
+            ['comissao@rosario.ma.gov.br', 'Carlos Mendes', 'comissao', null],
+            ['consulta@rosario.ma.gov.br', 'João Sousa', 'consulta', $finanças->id],
+            ['ouvidoria@rosario.ma.gov.br', 'Márcia Lopes', 'ouvidoria', null],
         ];
 
         $linhas = [];

@@ -23,12 +23,8 @@
         @yield('conteudo')
     </main>
     <footer class="rodape-publico">
-        <p>Acervium versão {{ config('acervium.versao') }} · WeZ Agência Digital</p>
-        <nav aria-label="Links do rodapé">
-            <a href="{{ route('apresentacao') }}">Apresentação</a>
-            <a href="{{ route('privacidade') }}">Privacidade</a>
-            <a href="{{ route('termos-lai') }}">Termos da LAI</a>
-        </nav>
+        <p>Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a></p>
+        <p>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital</p>
     </footer>
 </body>
 </html>
