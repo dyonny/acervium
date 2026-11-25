@@ -14,6 +14,12 @@ use LogicException;
  */
 class Auditoria extends Model
 {
+    /** Ações gravadas hoje. O filtro da consulta aceita só estes valores. */
+    public const ACOES = [
+        'login.ok', 'login.falha', 'login.bloqueado', 'logout',
+        'documentos.listado', 'documento.visualizado', 'documento.negado', 'documento.nao_encontrado',
+    ];
+
     protected $table = 'auditoria';
 
     public $timestamps = false;

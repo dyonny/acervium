@@ -11,11 +11,12 @@
     <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
     <header class="topo">
         <a class="marca" href="{{ route('inicio') }}">
-            <img src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium" width="160" height="48">
+            <img src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium" width="123" height="40">
         </a>
         @auth
             <div class="sessao">
                 <span class="usuario">{{ auth()->user()->name }}</span>
+                <span class="papel">{{ config('acervium.perfis.'.auth()->user()->perfil.'.papel', auth()->user()->perfil) }}</span>
                 <form method="post" action="{{ route('sair') }}">
                     @csrf
                     <button type="submit" class="botao secundario">Sair</button>
@@ -23,11 +24,27 @@
             </div>
         @endauth
     </header>
-    <main id="principal" tabindex="-1">
-        @yield('conteudo')
-    </main>
+    <div class="casca">
+        @auth
+            @php($itensMenu = \App\Support\Menu::para(auth()->user(), request()->path()))
+            @if (count($itensMenu) > 0)
+                <nav aria-label="Principal" class="navegacao">
+                    <ul>
+                        @foreach ($itensMenu as $item)
+                            <li>
+                                <a href="{{ $item['url'] }}"@if ($item['atual']) aria-current="page"@endif>{{ $item['rotulo'] }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </nav>
+            @endif
+        @endauth
+        <main id="principal" tabindex="-1">
+            @yield('conteudo')
+        </main>
+    </div>
     <footer class="rodape">
-        <p>Acervium · WeZ Agência Digital · Protótipo de teste</p>
+        <p>Acervium versão {{ config('acervium.versao') }} · WeZ Agência Digital</p>
     </footer>
 </body>
 </html>

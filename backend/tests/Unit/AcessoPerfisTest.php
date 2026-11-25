@@ -25,6 +25,24 @@ class AcessoPerfisTest extends TestCase
         $this->assertSame(['publico'], Acesso::niveisDo($this->usuario('ouvidoria')));
     }
 
+    public function test_operador_ve_apenas_publico(): void
+    {
+        $this->assertSame(['publico'], Acesso::niveisDo($this->usuario('operador')));
+        $this->assertSame('Operador de digitalização', config('acervium.perfis.operador.papel'));
+    }
+
+    public function test_auditor_ve_apenas_publico(): void
+    {
+        $this->assertSame(['publico'], Acesso::niveisDo($this->usuario('auditor')));
+        $this->assertSame('Auditor externo', config('acervium.perfis.auditor.papel'));
+    }
+
+    public function test_operador_e_auditor_inativos_nao_recebem_nenhum_nivel(): void
+    {
+        $this->assertSame([], Acesso::niveisDo($this->usuario('operador', false)));
+        $this->assertSame([], Acesso::niveisDo($this->usuario('auditor', false)));
+    }
+
     public function test_perfil_desconhecido_nao_recebe_nenhum_nivel(): void
     {
         $this->assertSame([], Acesso::niveisDo($this->usuario('inventado')));

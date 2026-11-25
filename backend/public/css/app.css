@@ -192,3 +192,49 @@ input[aria-invalid="true"] { border-color: var(--cor-erro); }
     font-size: 13px;
     padding: 24px 16px;
 }
+
+/* Casca da aplicação: menu lateral à esquerda, conteúdo à direita. */
+.papel { color: var(--cor-ajuda); font-size: 14px; }
+
+.casca {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.casca main {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    margin: 24px 0;
+    padding: 0;
+}
+
+.navegacao { flex: 0 0 200px; margin-top: 24px; }
+.navegacao ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.navegacao a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: var(--cor-texto);
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+.navegacao a:hover { border-color: var(--cor-borda); }
+.navegacao a[aria-current="page"] {
+    background: var(--cor-marca);
+    color: var(--cor-marca-texto);
+    font-weight: 600;
+}
+
+.tabela-rolavel { overflow-x: auto; }
+
+@media (max-width: 720px) {
+    .casca { flex-direction: column; }
+    .navegacao { flex-basis: auto; width: 100%; margin-top: 16px; }
+    .navegacao ul { flex-direction: row; flex-wrap: wrap; }
+    .casca main { width: 100%; }
+}

@@ -1,0 +1,88 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Models\User;
+use App\Support\Menu;
+use Tests\TestCase;
+
+/** Regra do menu por perfil, sem banco. Sobe a aplicação para ler config/acervium.php e as rotas. */
+class MenuTest extends TestCase
+{
+    private function usuario(string $perfil, bool $ativo = true): User
+    {
+        $usuario = new User(['perfil' => $perfil]);
+        $usuario->ativo = $ativo;
+
+        return $usuario;
+    }
+
+    private function chaves(array $itens): array
+    {
+        return array_column($itens, 'chave');
+    }
+
+    public function test_gestora_recebe_acervo_auditoria_e_prototipo_nessa_ordem(): void
+    {
+        $itens = Menu::para($this->usuario('gestora'), 'qualquer');
+
+        $this->assertSame(['acervo', 'auditoria', 'prototipo'], $this->chaves($itens));
+    }
+
+    public function test_admin_recebe_todos_os_itens(): void
+    {
+        $this->assertSame(['acervo', 'auditoria', 'usuarios', 'prototipo'], $this->chaves(Menu::para($this->usuario('admin'), 'x')));
+    }
+
+    public function test_perfis_comuns_recebem_so_o_acervo(): void
+    {
+        foreach (['comissao', 'consulta', 'ouvidoria', 'operador'] as $perfil) {
+            $this->assertSame(['acervo'], $this->chaves(Menu::para($this->usuario($perfil), 'x')), $perfil);
+        }
+    }
+
+    public function test_usuario_inativo_nao_recebe_menu_nem_permissao(): void
+    {
+        $admin = $this->usuario('admin', false);
+
+        $this->assertSame([], Menu::para($admin, '/'));
+        $this->assertFalse(Menu::permite($admin, 'usuarios'));
+    }
+
+    public function test_permite_confere_a_chave_e_o_perfil(): void
+    {
+        $this->assertTrue(Menu::permite($this->usuario('auditor'), 'auditoria'));
+        $this->assertFalse(Menu::permite($this->usuario('auditor'), 'usuarios'));
+        $this->assertFalse(Menu::permite($this->usuario('gestora'), 'usuarios'));
+        $this->assertTrue(Menu::permite($this->usuario('admin'), 'usuarios'));
+    }
+
+    public function test_chave_inexistente_nao_e_permitida(): void
+    {
+        $this->assertFalse(Menu::permite($this->usuario('admin'), 'inexistente'));
+    }
+
+    public function test_marca_o_item_da_pagina_atual(): void
+    {
+        $itens = Menu::para($this->usuario('admin'), '/auditoria');
+
+        $atuais = array_column(array_filter($itens, fn ($i) => $i['atual']), 'chave');
+        $this->assertSame(['auditoria'], $atuais);
+    }
+
+    public function test_raiz_marca_o_acervo_como_atual(): void
+    {
+        $itens = Menu::para($this->usuario('consulta'), '/');
+
+        $this->assertTrue($itens[0]['atual']);
+        $this->assertSame('acervo', $itens[0]['chave']);
+    }
+
+    public function test_urls_dos_itens_apontam_para_as_rotas_e_o_caminho_do_prototipo(): void
+    {
+        $itens = Menu::para($this->usuario('gestora'), '/');
+
+        $this->assertSame(route('auditoria'), $itens[1]['url']);
+        $this->assertSame(url('/prototipo'), $itens[2]['url']);
+    }
+}

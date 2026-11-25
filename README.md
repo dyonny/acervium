@@ -40,6 +40,10 @@ A regra fica em `backend/config/acervium.php` e em `App\Support\Acesso`. A mesma
 | Comissão de avaliação | sim | sim | não | todas |
 | Consulta (Finanças) | sim | sim | não | só Finanças, mais os públicos |
 | Ouvidoria (LAI) | sim | não | não | — |
+| Operador de digitalização (`operador`) | sim | não | não | — |
+| Auditor externo (`auditor`) | sim | não | não | — |
+
+Os perfis `operador` e `auditor` existem na configuração, mas nenhum usuário é criado com eles nesta etapa. O auditor lê a auditoria (`/api/auditoria`, somente gestora e auditor).
 
 Documento sem permissão responde **404 com o mesmo corpo** de um código inexistente. A tentativa fica registrada na auditoria como `documento.negado`.
 

@@ -19,6 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class Acesso
 {
+    /** Perfis que leem a trilha de auditoria (ver AuditoriaController). */
+    private const PERFIS_AUDITORIA = ['gestora', 'auditor', 'admin'];
+
+    public static function podeAuditar(User $usuario): bool
+    {
+        return $usuario->ativo && in_array($usuario->perfil, self::PERFIS_AUDITORIA, true);
+    }
+
     /** @return list<string> */
     public static function niveisDo(User $usuario): array
     {

@@ -1,0 +1,190 @@
+/* Acervium: páginas públicas (apresentação, privacidade, prazos da LAI). Folha própria, sem inline. */
+:root {
+    --cor-texto: #1b2433;
+    --cor-fundo: #f5f7fa;
+    --cor-cartao: #ffffff;
+    --cor-marca: #005ec7;
+    --cor-marca-texto: #ffffff;
+    --cor-borda: #c9d1dc;
+    --cor-ajuda: #4a5568;
+    --cor-faixa: #fff4d6;
+    --cor-faixa-texto: #5c4500;
+    --cor-destaque: #e8f1fd;
+    --raio: 8px;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --cor-texto: #e6ebf2;
+        --cor-fundo: #121822;
+        --cor-cartao: #1b2433;
+        --cor-marca: #5aa2ff;
+        --cor-marca-texto: #0b1220;
+        --cor-borda: #3a4658;
+        --cor-ajuda: #aab4c3;
+        --cor-faixa: #3a3110;
+        --cor-faixa-texto: #ffe69a;
+        --cor-destaque: #203047;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --cor-texto: #e6ebf2;
+    --cor-fundo: #121822;
+    --cor-cartao: #1b2433;
+    --cor-marca: #5aa2ff;
+    --cor-marca-texto: #0b1220;
+    --cor-borda: #3a4658;
+    --cor-ajuda: #aab4c3;
+    --cor-faixa: #3a3110;
+    --cor-faixa-texto: #ffe69a;
+    --cor-destaque: #203047;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+}
+
+a { color: var(--cor-marca); }
+
+.faixa-demo {
+    background: var(--cor-faixa);
+    color: var(--cor-faixa-texto);
+    text-align: center;
+    font-size: 14px;
+    padding: 6px 16px;
+}
+
+.cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--cor-cartao);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.marca img { display: block; height: auto; max-width: 100%; }
+
+.navegacao-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.navegacao-topo a { text-decoration: none; }
+
+.botao {
+    display: inline-block;
+    background: var(--cor-marca);
+    color: var(--cor-marca-texto);
+    padding: 10px 18px;
+    border-radius: var(--raio);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.conteudo-publico {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 16px 48px;
+}
+
+.conteudo-publico h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1.2;
+    margin: 0 0 12px;
+}
+
+.conteudo-publico h2 {
+    font-size: 1.4rem;
+    margin: 40px 0 12px;
+}
+
+.conteudo-publico h3 { font-size: 1.1rem; margin: 0 0 6px; }
+
+.resumo { font-size: 1.15rem; color: var(--cor-ajuda); margin: 0 0 24px; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+
+.cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao {
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    padding: 18px;
+}
+
+.cartao p { margin: 0; color: var(--cor-ajuda); }
+
+.destaque {
+    background: var(--cor-destaque);
+    border-radius: var(--raio);
+    padding: 18px 20px;
+}
+
+.nota {
+    border-left: 4px solid var(--cor-marca);
+    background: var(--cor-cartao);
+    padding: 12px 16px;
+    border-radius: var(--raio);
+}
+
+.tabela-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--cor-cartao);
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cor-borda);
+    vertical-align: top;
+}
+
+th { font-weight: 600; }
+
+.rodape-publico {
+    border-top: 1px solid var(--cor-borda);
+    background: var(--cor-cartao);
+    padding: 20px 16px;
+    font-size: 14px;
+    color: var(--cor-ajuda);
+}
+
+.rodape-publico nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.rodape-publico p { margin: 0; }
+
+@media (max-width: 480px) {
+    .navegacao-topo { gap: 10px; }
+    .conteudo-publico { padding: 24px 16px 40px; }
+}

@@ -28,6 +28,12 @@ class User extends Authenticatable
         'ativo',
     ];
 
+    /** Secretaria do usuário. Vazio quando o usuário vê todas (ex.: admin). */
+    public function fundo(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Fundo::class);
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *

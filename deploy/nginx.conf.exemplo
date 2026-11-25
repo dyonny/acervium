@@ -1,0 +1,38 @@
+# Exemplo de configuração Nginx para acervium.com.br (PHP-FPM 8.2).
+# Ajuste os caminhos ao servidor. O document root é backend/public.
+
+server {
+    listen 80;
+    server_name acervium.com.br www.acervium.com.br;
+    # Redireciona tudo para HTTPS (o certificado é emitido antes, com certbot).
+    return 301 https://acervium.com.br$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name acervium.com.br www.acervium.com.br;
+
+    root /var/www/acervium/backend/public;
+    index index.php;
+
+    # Certificados emitidos pelo certbot (Let's Encrypt)
+    ssl_certificate     /etc/letsencrypt/live/acervium.com.br/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/acervium.com.br/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 64M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param HTTPS on;
+    }
+
+    # Arquivos sensíveis nunca são servidos
+    location ~ /\.(?!well-known) { deny all; }
+}
