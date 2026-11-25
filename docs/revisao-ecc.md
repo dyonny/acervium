@@ -1,4 +1,4 @@
-# Revisão ECC do protótipo Acervia v2.1
+# Revisão ECC do protótipo Acervium v2.1
 
 - **Arquivo revisado:** `prototipo/index.html` (765 linhas, commit `be53086`). Os números de linha (`l.NNN`) referem-se a esse commit.
 - **Data:** 24/11/2026.

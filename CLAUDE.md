@@ -1,4 +1,4 @@
-# Acervia
+# Acervium
 
 Sistema de Digitalização e Arquivo Público Municipal. SaaS da WeZ Agência Digital (Maranhão) para prefeituras.
 

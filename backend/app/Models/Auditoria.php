@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use LogicException;
+
+/**
+ * Trilha de auditoria append-only. Cada registro guarda o hash do anterior.
+ * Alterar ou apagar qualquer linha quebra a cadeia, e verificarCadeia() acusa.
+ */
+class Auditoria extends Model
+{
+    protected $table = 'auditoria';
+
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    protected $casts = [
+        'detalhes' => 'array',
+        'registrado_em' => 'datetime',
+    ];
+
+    protected static function booted(): void
+    {
+        static::updating(fn () => throw new LogicException('Auditoria é somente leitura.'));
+        static::deleting(fn () => throw new LogicException('Auditoria não pode ser apagada.'));
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    /**
+     * Grava um evento. A cadeia é serializada com bloqueio de linha, para que dois
+     * registros simultâneos não recebam o mesmo hash anterior.
+     *
+     * @param  array<string, mixed>  $detalhes
+     */
+    public static function registrar(?int $usuarioId, string $acao, ?string $alvo = null, array $detalhes = [], ?string $ip = null, ?string $userAgent = null): self
+    {
+        return DB::transaction(function () use ($usuarioId, $acao, $alvo, $detalhes, $ip, $userAgent) {
+            $ultimo = self::query()->lockForUpdate()->orderByDesc('id')->first();
+            $anterior = $ultimo?->hash;
+            $momento = Carbon::now()->startOfSecond();
+
+            $registro = new self([
+                'usuario_id' => $usuarioId,
+                'acao' => $acao,
+                'alvo' => $alvo,
+                'ip' => $ip,
+                'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 255) : null,
+                'detalhes' => $detalhes ?: null,
+                'hash_anterior' => $anterior,
+                'registrado_em' => $momento,
+            ]);
+            $registro->hash = self::calcularHash($registro, $anterior);
+            $registro->save();
+
+            return $registro;
+        });
+    }
+
+    /** Recalcula toda a cadeia. Retorna o id do primeiro registro inválido, ou null se íntegra. */
+    public static function verificarCadeia(): ?int
+    {
+        $anterior = null;
+        foreach (self::query()->orderBy('id')->cursor() as $registro) {
+            if ($registro->hash_anterior !== $anterior || $registro->hash !== self::calcularHash($registro, $anterior)) {
+                return $registro->id;
+            }
+            $anterior = $registro->hash;
+        }
+
+        return null;
+    }
+
+    private static function calcularHash(self $r, ?string $anterior): string
+    {
+        $corpo = implode('|', [
+            $anterior ?? '',
+            $r->usuario_id ?? '',
+            $r->acao,
+            $r->alvo ?? '',
+            $r->ip ?? '',
+            json_encode($r->detalhes ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            $r->registrado_em->format('Y-m-d H:i:s'),
+        ]);
+
+        return hash('sha256', $corpo);
+    }
+}
