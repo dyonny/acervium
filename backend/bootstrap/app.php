@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CabecalhosSeguranca::class,
         ]);
 
-        $middleware->redirectGuestsTo('/entrar');
+        $middleware->redirectGuestsTo('/entrar?motivo=sessao');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

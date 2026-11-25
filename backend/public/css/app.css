@@ -238,3 +238,9 @@ input[aria-invalid="true"] { border-color: var(--cor-erro); }
     .navegacao ul { flex-direction: row; flex-wrap: wrap; }
     .casca main { width: 100%; }
 }
+
+/* Etapa 2: formulários de usuário, ações em linha e avisos */
+.acoes { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.em-linha { display: inline; margin-left: 12px; }
+.em-linha .botao { font-size: 13px; padding: 4px 10px; min-height: 32px; }
+.entrada-aviso { background: #eef4ff; border-left: 4px solid #0a5cff; color: #0b1f5c; font-size: 14px; padding: 10px 12px; border-radius: 8px; margin: 12px 0; }

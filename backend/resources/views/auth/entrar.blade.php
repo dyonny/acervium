@@ -16,6 +16,12 @@
         <section class="entrada-cartao" aria-labelledby="titulo-entrada">
             <h1 id="titulo-entrada">Entrar no acervo</h1>
             <p class="entrada-ajuda">Use o seu e-mail institucional e a senha do seu perfil.</p>
+            @if (session('status'))
+                <p class="entrada-aviso" role="status">{{ session('status') }}</p>
+            @endif
+            @if (request('motivo') === 'sessao')
+                <p class="entrada-aviso" role="status">Sua sessão expirou ou você ainda não entrou. Entre para continuar.</p>
+            @endif
 
             <form method="post" action="{{ route('entrar') }}" novalidate>
                 @csrf
@@ -40,6 +46,8 @@
 
                 <button type="submit" class="entrada-botao">Entrar</button>
             </form>
+
+            <p class="entrada-ajuda entrada-esqueci"><a href="{{ route('password.request') }}">Esqueci minha senha</a></p>
         </section>
 
         <p class="entrada-links">

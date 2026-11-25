@@ -117,6 +117,16 @@ body.entrada {
     outline-offset: 2px;
 }
 
+.entrada-aviso {
+    background: #eef4ff;
+    border-left: 4px solid var(--marca-azul);
+    color: var(--marca-escura);
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin: 0 0 18px;
+}
+
 .entrada-erro {
     color: var(--erro);
     font-weight: 600;

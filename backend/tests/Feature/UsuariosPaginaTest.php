@@ -32,7 +32,7 @@ class UsuariosPaginaTest extends TestCase
 
     public function test_sem_sessao_redireciona_para_entrar(): void
     {
-        $this->get('/usuarios')->assertRedirect('/entrar');
+        $this->get('/usuarios')->assertRedirect('/entrar?motivo=sessao');
     }
 
     #[DataProvider('perfisSemUsuarios')]
@@ -74,11 +74,11 @@ class UsuariosPaginaTest extends TestCase
             ->assertDontSee('$2y$');
     }
 
-    public function test_pagina_deixa_claro_que_nao_ha_cadastro_nesta_etapa(): void
+    public function test_pagina_oferece_cadastro_e_link_de_senha_para_o_admin(): void
     {
         $this->actingAs($this->usuario('admin'))->get('/usuarios')
             ->assertOk()
-            ->assertSee('não há formulário de criação', false)
-            ->assertSee('[CONTATO A DEFINIR]');
+            ->assertSee('Novo usuário', false)
+            ->assertSee('Enviar link de senha', false);
     }
 }

@@ -32,7 +32,7 @@ class AuditoriaPaginaTest extends TestCase
 
     public function test_sem_sessao_redireciona_para_entrar(): void
     {
-        $this->get('/auditoria')->assertRedirect('/entrar');
+        $this->get('/auditoria')->assertRedirect('/entrar?motivo=sessao');
     }
 
     /** @return array<string, array{0: string}> */

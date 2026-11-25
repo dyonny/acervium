@@ -7,6 +7,8 @@ use App\Http\Controllers\AuditoriaPaginaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ExplorarController;
 use App\Http\Controllers\PaginasPublicasController;
+use App\Http\Controllers\SenhaController;
+use App\Http\Controllers\UsuarioGestaoController;
 use App\Http\Controllers\UsuariosPaginaController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,11 +22,22 @@ Route::get('/entrar', [AuthController::class, 'mostrarEntrar'])->name('entrar');
 Route::post('/entrar', [AuthController::class, 'entrar'])->middleware('throttle:login');
 Route::post('/sair', [AuthController::class, 'sair'])->middleware('auth')->name('sair');
 
+// Recuperação de senha e primeiro acesso (o link vai por e-mail; sem SMTP, fica no log)
+Route::get('/esqueci-senha', [SenhaController::class, 'esqueci'])->name('password.request');
+Route::post('/esqueci-senha', [SenhaController::class, 'enviarLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/redefinir-senha/{token}', [SenhaController::class, 'redefinirForm'])->name('password.reset');
+Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middleware('throttle:10,1')->name('password.update');
+
 // Aplicação: tudo abaixo exige sessão autenticada
 Route::middleware('auth')->group(function () {
     Route::get('/', [ExplorarController::class, 'index'])->name('inicio');
     Route::get('/auditoria', [AuditoriaPaginaController::class, 'index'])->name('auditoria');
     Route::get('/usuarios', [UsuariosPaginaController::class, 'index'])->name('usuarios');
+    Route::get('/usuarios/novo', [UsuarioGestaoController::class, 'criar'])->name('usuarios.novo');
+    Route::post('/usuarios', [UsuarioGestaoController::class, 'salvar'])->name('usuarios.salvar');
+    Route::get('/usuarios/{usuario}/editar', [UsuarioGestaoController::class, 'editar'])->name('usuarios.editar');
+    Route::put('/usuarios/{usuario}', [UsuarioGestaoController::class, 'atualizar'])->name('usuarios.atualizar');
+    Route::post('/usuarios/{usuario}/link-senha', [UsuarioGestaoController::class, 'reenviarLink'])->name('usuarios.link');
 
     Route::prefix('api')->group(function () {
         Route::get('/eu', [SessaoController::class, 'eu']);

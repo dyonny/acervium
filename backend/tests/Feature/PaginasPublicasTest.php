@@ -52,7 +52,7 @@ class PaginasPublicasTest extends TestCase
     {
         $this->get('/entrar')
             ->assertOk()
-            ->assertSee('Acervium versão 4.0.0', false)
+            ->assertSee('Desenvolvido por WeZ', false)
             ->assertDontSee('Protótipo de teste');
     }
 

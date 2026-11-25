@@ -56,3 +56,59 @@ jobs:
                   sys.exit(1)
           print(f'{len(scripts)} blocos de script verificados')
           PY
+
+  navegador:
+    name: Testes de ponta a ponta (navegador)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, zip, fileinfo, curl, openssl, tokenizer, xml, ctype, json, bcmath
+          coverage: none
+
+      - name: Aplicação (banco e servidor)
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+          nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/servidor.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -s -o /dev/null http://127.0.0.1:8000/entrar && break
+            sleep 1
+          done
+          curl -s -o /dev/null -w "servidor: %{http_code}\n" http://127.0.0.1:8000/entrar
+
+      - name: Usuários de teste (senha gerada nesta execução)
+        run: |
+          SENHA="$(openssl rand -hex 12)"
+          echo "::add-mask::$SENHA"
+          echo "E2E_SENHA=$SENHA" >> "$GITHUB_ENV"
+          bash e2e/preparar-usuarios.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Playwright (dependências)
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Testes de ponta a ponta
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Relatório de falhas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: falhas-e2e
+          path: e2e/test-results
+          retention-days: 7
