@@ -51,3 +51,42 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 - Preencher os "[CONTATO A DEFINIR]" das páginas públicas.
 - Confirmar que o aviso "Demonstração – dados fictícios" aparece no sistema e no protótipo.
 - O banco é SQLite nesta fase. Dados reais exigem MariaDB, backup testado e os itens de produção do README principal.
+
+## 7. Monitoramento e backup (Etapa 4)
+
+Scripts desta pasta:
+
+| Script | O que faz | Quando roda |
+|---|---|---|
+| `verificar.sh` | Testa as páginas públicas, o espaço em disco, os erros do dia e a idade do último backup. Envia alerta se algo falhar. | A cada 10 minutos |
+| `backup.sh` | Faz backup do banco MySQL, dos arquivos enviados e uma cópia do `.env`. Apaga o que tiver mais de 14 dias. | Uma vez por dia, de madrugada |
+| `restaurar-teste.sh` | Restaura o backup mais recente num banco temporário e confere os dados. O banco de produção não muda. | Uma vez por mês |
+| `alerta.sh` | Módulo usado pelos outros: grava o alerta em `/var/log/acervium-alertas.log` e, se configurado, envia para um webhook. | Usado pelos outros scripts |
+
+**Configuração** (no cron, antes do comando):
+
+- `ALERTA_WEBHOOK`: URL que recebe um POST com `{"text": "..."}`. Exemplo: Slack, Teams ou uma ponte para Telegram. Sem ela, o alerta fica só no arquivo de log.
+- `BACKUP_DIR`: onde guardar os backups (padrão `/var/backups/acervium`).
+
+**Instalação no servidor**
+
+```bash
+sudo mkdir -p /var/backups/acervium && sudo chmod 700 /var/backups/acervium
+sudo chmod +x /var/www/acervium.com.br/app/deploy/*.sh
+sudo crontab -e
+```
+
+Acrescente estas linhas (trocando o webhook pelo seu):
+
+```
+ALERTA_WEBHOOK=https://SEU-WEBHOOK-AQUI
+*/10 * * * * /var/www/acervium.com.br/app/deploy/verificar.sh >> /var/log/acervium-verificacao.log 2>&1
+30 2 * * * /var/www/acervium.com.br/app/deploy/backup.sh >> /var/log/acervium-backup.log 2>&1
+0 4 1 * * /var/www/acervium.com.br/app/deploy/restaurar-teste.sh >> /var/log/acervium-restauracao.log 2>&1
+```
+
+**Cuidados**
+
+- Os backups ficam no próprio servidor. Se o servidor falhar por completo, eles se perdem junto. Por isso é preciso copiar a pasta `/var/backups/acervium` para fora do servidor (outro servidor, armazenamento em nuvem no Brasil). Essa cópia ainda não está automatizada: depende da escolha do local.
+- A cópia do `.env` contém a senha do banco e a chave da aplicação. Ela fica com permissão 600 e precisa seguir a mesma regra de guarda em qualquer lugar onde for copiada.
+- O teste de restauração só roda no servidor, com `sudo mysql`. Ainda não foi executado contra o MySQL real.
