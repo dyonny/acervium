@@ -38,7 +38,7 @@
                 <button type="submit" class="entrada-botao">Enviar link</button>
             </form>
 
-            <p class="entrada-ajuda"><a href="{{ route('entrar') }}">Voltar para o login</a></p>
+            <p class="entrada-esqueci"><a href="{{ route('entrar') }}">Voltar para o login</a></p>
         </section>
     </main>
 

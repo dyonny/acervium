@@ -47,7 +47,7 @@
                 <button type="submit" class="entrada-botao">Entrar</button>
             </form>
 
-            <p class="entrada-ajuda entrada-esqueci"><a href="{{ route('password.request') }}">Esqueci minha senha</a></p>
+            <p class="entrada-esqueci"><a href="{{ route('password.request') }}">Esqueci minha senha</a></p>
         </section>
 
         <p class="entrada-links">

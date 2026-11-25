@@ -152,6 +152,25 @@ body.entrada {
 .entrada-botao:hover { box-shadow: 0 12px 28px rgba(10, 92, 255, 0.5); }
 .entrada-botao:active { transform: translateY(1px); }
 
+/* "Esqueci minha senha" / "Voltar para o login": centralizado sob o botão, na cor da marca. */
+.entrada-esqueci {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 14px;
+}
+
+.entrada-esqueci a {
+    color: var(--marca-azul);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.entrada-esqueci a:hover,
+.entrada-esqueci a:focus-visible {
+    color: var(--marca-escura);
+    text-decoration: underline;
+}
+
 .entrada-links {
     margin: 0;
     color: rgba(255, 255, 255, 0.85);
