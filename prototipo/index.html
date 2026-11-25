@@ -69,6 +69,16 @@ abbr{text-decoration:underline dotted;cursor:help}
 .opcao-scanner{align-items:flex-start;line-height:1.35}
 .opcao-scanner input[type=radio]{margin-top:.3em}
 .opcao-scanner .hint{display:block;margin:2px 0 0;font-size:13px}
+.etapa-form{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:0}
+.etapa-form>legend{font-weight:600;padding:0 6px;margin-left:-6px;color:var(--ink)}
+.etapa-form>.hint{margin:-4px 0 0}
+.destino-resumo{background:var(--acc-soft);border-left:3px solid var(--acc);border-radius:var(--r);padding:10px 12px}
+.destino-resumo:empty{display:none}
+.destino-resumo .l{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--acc-txt)}
+.trilha{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-weight:600;color:var(--ink)}
+.trilha li+li::before{content:"›";margin:0 7px;color:var(--mut);font-weight:400}
+.destino-resumo .aviso{display:block;color:var(--warn);margin-top:4px}
+.card .dest{display:block;font-family:var(--mono);font-size:12px;color:var(--acc-txt);margin-top:2px}
 
 
 .app>aside{background:var(--nav);color:#FEFEFE}
@@ -614,6 +624,12 @@ const agora=()=>'2026-11-24T'+new Date().toTimeString().slice(0,8);
  if(semRep)console.error('AUTOTESTE FALHOU: '+semRep+' sigilosos ou com dado pessoal sem réplica');else console.info('Autoteste de réplica: todo sigiloso ou com dado pessoal tem principal e réplica.')}
 return {
  sessao:()=>({k:perfil,...PERFIS[perfil],nome:SESSAO.nome,papel:SESSAO.papel,ini:iniciais(SESSAO.nome)}),
+ /* GET /fundos/{sigla}/caixas?classe=: só a estrutura (número, folhas ocupadas, anos), nunca o conteúdo.
+    "ultima" é o maior número de caixa do fundo, porque a numeração continua de uma série para a outra. */
+ caixas:(sec,cls)=>{const m=new Map();let ultima=0;
+  DOCS.forEach(d=>{if(d.sec!==sec)return;const n=parseInt(d.cx.split('-').pop(),10);if(n>ultima)ultima=n;if(d.cls!==cls)return;
+   const c=m.get(d.cx)||{cx:d.cx,n,folhas:0,de:d.ano,ate:d.ano};c.folhas+=d.pg;c.de=Math.min(c.de,d.ano);c.ate=Math.max(c.ate,d.ano);m.set(d.cx,c)});
+  return {lista:[...m.values()].sort((a,b)=>a.n-b.n),ultima}},
  /* GET /documentos: o filtro de acesso vai dentro da consulta (WHERE), nunca depois. */
  listar:()=>DOCS.filter(pode).map(dto),
  /* GET /documentos/{id}: 404 tanto para "não existe" quanto para "sem permissão", para não revelar existência. */
@@ -674,15 +690,25 @@ const podeNivel=k=>SESS().niveis.includes(k);
 
 const ETAPAS=[['preparacao','Preparação'],['captura','Captura'],['ia','Leitura e IA'],['conferencia','Conferência'],['certificacao','Certificação'],['concluido','Concluído']];
 let LOTES=[
- {id:'L-0418',sec:'Secretaria Municipal de Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.'},
- {id:'L-0417',sec:'Secretaria Municipal de Infraestrutura e Obras',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.'},
- {id:'L-0416',sec:'Secretaria Municipal de Educação, Ciência e Tecnologia',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.'},
- {id:'L-0415',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.'},
- {id:'L-0414',sec:'Secretaria Municipal de Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14},
- {id:'L-0413',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.'},
- {id:'L-0412',sec:'Secretaria Municipal de Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.'},
- {id:'L-0411',sec:'Secretaria Municipal de Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.'},
- {id:'L-0410',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.'}];
+ {id:'L-0418',sec:'Secretaria Municipal de Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.',k:'PR',ano:'2016'},
+ {id:'L-0417',sec:'Secretaria Municipal de Infraestrutura e Obras',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.',k:'AL',ano:'2019'},
+ {id:'L-0416',sec:'Secretaria Municipal de Educação, Ciência e Tecnologia',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.',k:'MA',ano:'2015'},
+ {id:'L-0415',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.',k:'NE',ano:'2018'},
+ {id:'L-0414',sec:'Secretaria Municipal de Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14,k:'PO',ano:'2012–2014'},
+ {id:'L-0413',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.',k:'CT',ano:'2017'},
+ {id:'L-0412',sec:'Secretaria Municipal de Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.',k:'DE',ano:'2010–2011'},
+ {id:'L-0411',sec:'Secretaria Municipal de Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.',k:'CB',ano:'2014'},
+ {id:'L-0410',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.',k:'FP',ano:'2013'}];
+/* ---- Destino no acervo ----
+ Todo lote nasce com endereço: fundo › série (código do plano de classificação) › caixa › ano.
+ A série traz prazo de guarda, destinação e nível de acesso; a caixa enche até 1.000 folhas. */
+const CAP_CX=1000;const NOVAS_CX={};
+function planoCaixa(sec,ti){const s=SIGLA[sec],{lista,ultima}=SERVIDOR.caixas(sec,TIPOS[ti].cls);
+ const nova=s+'-'+String(ultima+(NOVAS_CX[s]||0)+1).padStart(3,'0');const ult=lista[lista.length-1]||null;
+ return {lista,nova,ult,livre:ult?Math.max(0,CAP_CX-ult.folhas):0}}
+const destCurto=l=>l.dest?`${SIGLA[l.dest.sec]} › ${TIPOS[l.dest.ti].cls.split(' ')[0]} › ${l.dest.cx}`:'';
+LOTES.forEach(l=>{const ti=TIPOS.findIndex(t=>t.k===l.k);if(ti<0)return;const p=planoCaixa(l.sec,ti);
+ l.dest={sec:l.sec,ti,ano:l.ano,cx:p.ult&&p.livre>=l.pg&&!(parseInt(l.ano,10)<p.ult.de)?p.ult.cx:p.nova};if(l.dest.cx===p.nova)NOVAS_CX[SIGLA[l.sec]]=(NOVAS_CX[SIGLA[l.sec]]||0)+1});
 const PROV=[
  {k:'acervium',ab:'AN',n:'Acervium Nuvem',c:'#005EC7',t:'s3',d:'Armazenamento padrão, em datacenter no Brasil.',br:1,worm:1,on:1,role:'principal'},
  {k:'s3c',ab:'S3',n:'S3 compatível no Brasil',c:'#4B5A78',t:'s3',d:'Magalu Cloud, MinIO ou outro provedor com API S3 e bloqueio de objetos.',br:1,worm:1,on:1,role:'replica'},
@@ -891,7 +917,7 @@ async function handleFiles(files){const out=$('#impOut');for(const f of files){l
  out.innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th>Situação</th></tr></thead><tbody>${IMPORTED.map(x=>`<tr><td>${esc(x.n)}${x.extra?`<br><span class="hint">${x.extra}</span>`:''}</td><td class="r">${fmt(Math.ceil(x.s/1024))} KB</td><td class="mono">${esc(x.hash.slice(0,16))}…</td><td>${x.err?'<span class="tag bad">Não foi possível ler</span>':x.dup?'<span class="tag warn">Repetido: ignorado</span>':x.csv?'<span class="tag blue">Planilha de caixas</span>':'<span class="tag warn">Legado, sem certificação</span>'}</td></tr>`).join('')}</tbody></table>`;toast(files.length+' arquivo(s) lidos')}
 
 V.digitalizacao=()=>ph('Digitalização','Cada lote passa por seis etapas. Resolução e formato ficam travados conforme o Decreto 10.278.',`<div class="row"><button class="btn p" id="novoLote" data-fk="novoLote">Novo lote</button><button class="btn" id="novoDoc" data-fk="novoDoc">Novo documento</button></div>`)+
- `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${esc(CURTO[l.sec]||l.sec)} · ${l.avulso?'documento avulso':fmt(l.pg)+' pág.'}<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa. Crie um com "Novo lote", no topo.</p>'}</section>`}).join('')}</div>
+ `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${l.dest?`<span class="dest" title="Destino no acervo: fundo › série › caixa">${esc(destCurto(l))}</span>`:""}${esc(CURTO[l.sec]||l.sec)} · ${l.avulso?'documento avulso':fmt(l.pg)+' pág.'}<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa. Crie um com "Novo lote", no topo.</p>'}</section>`}).join('')}</div>
  <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Padrão travado por material</h2><p class="hint" style="margin:0">Texto: 300 dpi, PDF/A. Fotos e cartazes: 300 dpi, PNG. Plantas e mapas: 600 dpi, PNG. Compressão sem perda.</p></div>
  <div class="box"><table><caption>Produtividade hoje</caption><tbody><tr><td>Ana Pereira</td><td class="r">1.340 pág.</td></tr><tr><td>Davi Lima</td><td class="r">1.080 pág.</td></tr><tr><td>Rita Moraes</td><td class="r">700 pág.</td></tr></tbody></table></div>
  <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
@@ -989,7 +1015,7 @@ V.externo=()=>ph('Controle externo','Requisições do Tribunal de Contas, Minist
 /* Como começar: um bloco por perfil, com 4 passos curtos que levam às telas deste protótipo. */
 const AJUDA=[
  ['Gestora de arquivo','Responde pelo acervo: classifica, certifica e define onde as cópias ficam.',[['Veja o Painel e os avisos que pedem decisão','painel','Painel'],['Confira os lotes em Digitalização e certifique o que está pronto','digitalizacao','Digitalização'],['Abra um documento e confira os 13 metadados antes de certificar','acervo','Acervo'],['Defina os destinos das cópias em Configurações','configuracoes','Configurações']]],
- ['Operador de digitalização','Digitaliza e indexa os lotes atribuídos a você. Não certifica nem vê sigilosos.',[['Abra Digitalização e veja os lotes em que você trabalha','digitalizacao','Digitalização'],['Crie um lote com "Novo lote" e escolha a origem das páginas','digitalizacao','Digitalização'],['Se uma página sair fora do padrão, devolva com "Devolver páginas"','digitalizacao','Digitalização'],['Veja os documentos que chegam prontos em Captura digital','captura','Captura digital']]],
+ ['Operador de digitalização','Digitaliza e indexa os lotes atribuídos a você. Não certifica nem vê sigilosos.',[['Abra Digitalização e veja os lotes em que você trabalha','digitalizacao','Digitalização'],['Crie um lote com "Novo lote": primeiro o destino no acervo (fundo, série, caixa e ano), depois a origem das páginas','digitalizacao','Digitalização'],['Se uma página sair fora do padrão, devolva com "Devolver páginas"','digitalizacao','Digitalização'],['Veja os documentos que chegam prontos em Captura digital','captura','Captura digital']]],
  ['Consulta','Consulta documentos públicos e restritos da sua secretaria. Não edita nada.',[['Abra o Acervo e filtre por fundo, série ou caixa','acervo','Acervo'],['Clique num documento para ver a prévia e abri-lo','acervo','Acervo'],['Busque por título ou número no campo do topo (tecla / foca a busca)','busca','Busca com IA'],['Num documento, use "Verificar autenticidade" para conferir o hash','acervo','Acervo']]],
  ['Ouvidoria (LAI)','Responde pedidos de acesso à informação. Vê só documentos públicos.',[['Abra Portal e LAI e veja os pedidos com os dias que faltam','lai','Portal e LAI'],['Responda no prazo; prorrogar por 10 dias pede justificativa','lai','Portal e LAI'],['Veja a privacidade e o sigilo antes de liberar dado pessoal','sigilo','Privacidade e sigilo'],['Confira os prazos e a base legal no fim da tela de LAI','lai','Portal e LAI']]],
  ['Membro da comissão de avaliação','Avalia a eliminação de documentos e aprova lotes na conferência.',[['Abra Gestão arquivística e veja a lista de eliminação LE-2026/07','gestao','Gestão arquivística'],['Confira a tabela de temporalidade e o bloqueio de cada classe','gestao','Gestão arquivística'],['Veja os números para a comissão em Relatórios','relatorios','Relatórios'],['Aprove lotes na etapa de conferência em Digitalização','digitalizacao','Digitalização']]],
@@ -1109,38 +1135,98 @@ function hookModal(){openModal(`<h2 id="mTitle">Adicionar aviso automático</h2>
   if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)){fieldErr($('#hu'),$('#hMsg'),'Endereços de rede interna não são aceitos.');return}
   HOOKS.push({u,e:$('#he').value,s:'ok',sec:'whsec_'+randKey(4)+'…'+randKey(3)});closeModal();render();toast('Aviso adicionado. Guarde o segredo de assinatura mostrado na tabela.')}}
 const SCANNERS=[['Epson WorkForce ES-500W','rede · eSCL · até 300 dpi, 40 folhas/min'],['Fujitsu fi-7160','USB · alimentador de 60 folhas · até 600 dpi']];
-function loteModal(modo='lote'){const doc=modo==='doc';
+function loteModal(modo='lote',ctx={}){const doc=modo==='doc';
+ const secIni=ctx.sec&&SECS.includes(ctx.sec)?ctx.sec:SECS[0];
  openModal(`<h2 id="mTitle">${doc?'Novo documento':'Novo lote de digitalização'}</h2>
  <p class="hint">${doc?'Um documento avulso, de uma ou poucas folhas. Vai direto para a Captura, sem passar pela preparação de lote.':'Um conjunto de documentos digitalizados em sequência. Passa pelas seis etapas, da preparação à certificação.'}</p>
  <form class="grid" id="lF" novalidate>
-  <fieldset class="opcoes"><legend>Origem das páginas</legend>
-   <label class="opcao"><input type="radio" name="lo" value="scanner" checked> Scanner</label>
-   <label class="opcao"><input type="radio" name="lo" value="arquivo"> Arquivos prontos (PDF, PNG ou TIFF)</label>
+  <fieldset class="etapa-form"><legend>1. Onde vai ficar no acervo</legend>
+   <p class="hint">Defina o destino antes de escanear. A série dá a classificação, o prazo de guarda e o nível de acesso de tudo o que entrar aqui.</p>
+   <label class="f">Fundo (secretaria produtora)<select class="i" id="ls">${SECS.map(s=>`<option${s===secIni?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+   <label class="f"><span>Série documental (plano de classificação) <span class="req" aria-hidden="true">*</span></span><select class="i" id="lcls" required aria-required="true"></select></label>
+   <div class="grid g2">
+    <label class="f"><span>${doc?'Ano do documento':'Ano ou período'} <span class="req" aria-hidden="true">*</span></span><input class="i" id="la" inputmode="numeric" placeholder="${doc?'Ex.: 2019':'Ex.: 2019 ou 2012–2014'}" value="${esc(ctx.ano||'')}" required aria-required="true"></label>
+    <label class="f">Caixa no acervo<select class="i" id="lcx"></select></label>
+   </div>
+   <label class="f"><span>Caixa física de origem <span class="hint" style="display:inline">(opcional)</span></span><input class="i" id="lorig" placeholder="Etiqueta da caixa, ex.: CX-A014-ROS" value="${esc(ctx.orig||'')}"><span class="hint">Liga o digital ao papel: quem consultar o documento sabe em que caixa do depósito está o original.</span></label>
+   <div class="destino-resumo" id="lDest" aria-live="polite"></div>
   </fieldset>
-  <div id="lScan" class="bloco-scanner">
-   <div class="row"><button type="button" class="btn sm" id="lDet" data-fk="lDet">Detectar scanners</button><span class="hint" id="lDetMsg" aria-live="polite"></span></div>
-   <div id="lLista"></div>
-   <span class="hint">Simulação: um navegador não consegue listar scanners sozinho. Em produção, um agente instalado no computador da digitalização (WIA ou TWAIN no Windows, eSCL na rede) fornece essa lista.</span>
-  </div>
-  <label class="f">Secretaria<select class="i" id="ls">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-  <label class="f">${doc?'Tipo documental':'Descrição do conjunto'} <span class="req" aria-hidden="true">*</span><input class="i" id="lt" placeholder="${doc?'Ex.: Certidão de nascimento de servidor':'Ex.: Alvarás de funcionamento 2016'}" required aria-required="true"></label>
-  <label class="f">Tipo de material<select class="i" id="lm"><option>Texto impresso ou manuscrito: 300 dpi, PDF/A</option><option>Fotografias e cartazes: 300 dpi, PNG</option><option>Plantas e mapas: 600 dpi, PNG</option></select><span class="hint">Resolução e formato ficam travados conforme o Decreto 10.278.</span></label>
-  ${doc?'':'<label class="f">Páginas estimadas<input class="i" id="lp" inputmode="numeric" value="500"></label>'}
+  <fieldset class="etapa-form"><legend>2. O que será digitalizado</legend>
+   <label class="f"><span>${doc?'Título do documento':'Descrição do conjunto'} <span class="req" aria-hidden="true">*</span></span><input class="i" id="lt" placeholder="${doc?'Ex.: Contrato nº 14/2019, coleta de lixo':'Ex.: Alvarás de construção 2019'}" required aria-required="true"><span class="hint">Preenchido a partir da série e do ano. Ajuste se quiser.</span></label>
+   <label class="f">Tipo de material<select class="i" id="lm"><option>Texto impresso ou manuscrito: 300 dpi, PDF/A</option><option>Fotografias e cartazes: 300 dpi, PNG</option><option>Plantas e mapas: 600 dpi, PNG</option></select><span class="hint">Resolução e formato ficam travados conforme o Decreto 10.278.</span></label>
+   ${doc?'':'<label class="f">Folhas estimadas<input class="i" id="lp" inputmode="numeric" value="500"></label>'}
+  </fieldset>
+  <fieldset class="etapa-form"><legend>3. De onde vêm as páginas</legend>
+   <div class="opcoes" role="radiogroup" aria-label="Origem das páginas">
+    <label class="opcao"><input type="radio" name="lo" value="scanner" checked> Scanner</label>
+    <label class="opcao"><input type="radio" name="lo" value="arquivo"> Arquivos prontos (PDF, PNG ou TIFF)</label>
+   </div>
+   <div id="lScan" class="bloco-scanner">
+    <div class="row"><button type="button" class="btn sm" id="lDet" data-fk="lDet">Detectar scanners</button><span class="hint" id="lDetMsg" aria-live="polite"></span></div>
+    <div id="lLista"></div>
+    <span class="hint">Simulação: um navegador não consegue listar scanners sozinho. Em produção, um agente instalado no computador da digitalização (WIA ou TWAIN no Windows, eSCL na rede) fornece essa lista.</span>
+   </div>
+  </fieldset>
   <div id="lMsg" aria-live="polite"></div>
   <div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">${doc?'Criar documento':'Criar lote'}</button></div>
  </form>`);
+ let ltSujo=false,lmSujo=false,kIni=ctx.k||null;
+ $('#lt').addEventListener('input',()=>{ltSujo=true});
+ $('#lm').addEventListener('change',()=>{lmSujo=true});
+ const sel=()=>({sec:$('#ls').value,ti:parseInt($('#lcls').value,10)});
+ const folhas=()=>doc?1:(parseInt($('#lp').value,10)||0);
+ const anoFmt=a=>a.trim().replace(/\s*[-–]\s*/,'–');
+ const sugere=()=>{const {ti}=sel();if(ltSujo||isNaN(ti))return;const a=anoFmt($('#la').value);$('#lt').value=TIPOS[ti].n+(a?' '+a:'')};
+ const destino=()=>{const {sec,ti}=sel(),out=$('#lDest');if(isNaN(ti)){out.textContent='';return}
+  const t=TIPOS[ti],o=$('#lcx').selectedOptions[0],cx=$('#lcx').value,a=anoFmt($('#la').value),pg=folhas();
+  const livre=o&&o.dataset.nova?CAP_CX:planoCaixa(sec,ti).livre;
+  const sig=(SIGS.find(s=>s[0]===t.sig)||['','Restrito'])[1];
+  out.innerHTML=`<span class="l">Destino no acervo</span>
+  <ol class="trilha" aria-label="Caminho no acervo"><li>Acervo</li><li>${esc(SIGLA[sec])} · ${esc(CURTO[sec])}</li><li>${esc(t.cls)}</li><li>Caixa ${esc(cx)}</li><li>${a?esc(a):'<span class="hint" style="display:inline">ano a informar</span>'}</li></ol>
+  <span class="hint">Herdado da série: ${t.ret&&t.ret.perm?`<b>guarda permanente</b>${t.prazo!=='Permanente'?` (${esc(t.prazo)})`:''}`:`guarda de <b>${esc(t.prazo)}</b>, depois <b>${esc(t.dest.toLowerCase())}</b>`} · acesso <b>${esc(sig.toLowerCase())}</b>${t.pii?' · contém dados pessoais (LGPD)':''}.</span>
+  ${!doc&&pg>livre?`<span class="hint aviso">O lote (${fmt(pg)} folhas) não cabe inteiro na caixa ${esc(cx)}, que tem ${fmt(livre)} folhas livres. O excedente abre as caixas seguintes da série, na ordem dos anos.</span>`:''}`};
+ const caixas=()=>{const {sec,ti}=sel(),cxSel=$('#lcx');if(isNaN(ti)){cxSel.innerHTML='';destino();return}
+  const p=planoCaixa(sec,ti),pg=folhas(),ano0=parseInt(anoFmt($('#la').value),10);
+  /* Só a última caixa da série pode receber mais folhas: as anteriores estão fechadas, em ordem de ano.
+     E só se o ano não for anterior ao que ela já guarda; senão a caixa perde a ordem cronológica. */
+  const cabe=p.ult&&p.livre>0&&!(ano0<p.ult.de);
+  cxSel.innerHTML=(cabe?`<option value="${esc(p.ult.cx)}">${esc(p.ult.cx)} · ${p.ult.de===p.ult.ate?p.ult.de:p.ult.de+'–'+p.ult.ate} · ${fmt(p.livre)} folhas livres</option>`:'')
+   +`<option value="${esc(p.nova)}" data-nova="1">${esc(p.nova)} · caixa nova</option>`;
+  cxSel.value=cabe&&p.livre>=pg?p.ult.cx:p.nova;
+  if(!lmSujo)$('#lm').selectedIndex=TIPOS[ti].gen?2:0;
+  sugere();destino()};
+ const series=()=>{const i=SECS.indexOf($('#ls').value);const ts=TIPOS.map((t,ti)=>({t,ti})).filter(x=>x.t.sec.includes(i));
+  $('#lcls').innerHTML=ts.length?ts.map(x=>`<option value="${x.ti}">${esc(x.t.cls)} (${esc(x.t.n)})</option>`).join(''):'<option value="">Nenhuma série cadastrada para este fundo</option>';
+  if(kIni){const ti=TIPOS.findIndex(t=>t.k===kIni);if(ts.some(x=>x.ti===ti))$('#lcls').value=String(ti);kIni=null}
+  caixas()};
+ $('#ls').addEventListener('change',series);
+ $('#lcls').addEventListener('change',caixas);
+ $('#lcx').addEventListener('change',destino);
+ $('#la').addEventListener('input',caixas);
+ if(!doc)$('#lp').addEventListener('input',destino);
+ series();
  const mostrarScanner=()=>{$('#lScan').hidden=document.querySelector('input[name=lo]:checked').value!=='scanner'};
  document.querySelectorAll('input[name=lo]').forEach(r=>r.addEventListener('change',mostrarScanner));
  $('#lDet').onclick=()=>{$('#lDetMsg').textContent='Procurando scanners…';
   setTimeout(()=>{const l=$('#lLista');l.textContent='';
    SCANNERS.forEach(([nome,info])=>{l.insertAdjacentHTML('beforeend',`<label class="opcao opcao-scanner"><input type="radio" name="lsc" value="${esc(nome)}"> <span><b>${esc(nome)}</b><br><span class="hint">${esc(info)}</span></span></label>`)});
    $('#lDetMsg').textContent=SCANNERS.length+' scanners encontrados (simulação).'},700)};
- $('#lF').onsubmit=e=>{e.preventDefault();const t=$('#lt').value.trim();
-  if(!t){fieldErr($('#lt'),$('#lMsg'),doc?'Informe o tipo do documento.':'Descreva o conjunto para a equipe saber o que digitalizar.');return}
+ $('#lF').onsubmit=e=>{e.preventDefault();$('#lMsg').textContent='';
+  const {sec,ti}=sel(),a=anoFmt($('#la').value),t=$('#lt').value.trim();
+  if(isNaN(ti)){$('#lMsg').innerHTML='<p class="err" role="alert">Este fundo ainda não tem série no plano de classificação. Peça à gestão do arquivo para cadastrar a série antes de digitalizar.</p>';return}
+  if(!(doc?/^\d{4}$/:/^\d{4}(–\d{4})?$/).test(a)){fieldErr($('#la'),$('#lMsg'),doc?'Informe o ano do documento, com quatro dígitos.':'Informe o ano ou o período, ex.: 2019 ou 2012–2014.');return}
+  if(!t){fieldErr($('#lt'),$('#lMsg'),doc?'Informe o título do documento.':'Descreva o conjunto para a equipe saber o que digitalizar.');return}
   const origem=document.querySelector('input[name=lo]:checked').value;
   if(origem==='scanner'&&!document.querySelector('input[name=lsc]:checked')){$('#lMsg').innerHTML='<p class="err" role="alert">Detecte e escolha um scanner, ou escolha Arquivos prontos.</p>';return}
-  if(doc){const id='D-0'+(419+LOTES.length-9);LOTES.unshift({id,sec:$('#ls').value,tipo:t,pg:1,et:'captura',op:'Rita M.',avulso:true,origem});opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast('Documento '+id+' criado em Captura');return}
-  const id='L-0'+(419+LOTES.length-9);LOTES.unshift({id,sec:$('#ls').value,tipo:t,pg:parseInt($('#lp').value,10)||0,et:'preparacao',op:'Rita M.',origem});opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast('Lote '+id+' criado em Preparação')}}
+  const o=$('#lcx').selectedOptions[0],cx=$('#lcx').value,s=SIGLA[sec];
+  if(o&&o.dataset.nova)NOVAS_CX[s]=(NOVAS_CX[s]||0)+1;
+  const dest={sec,ti,cx,ano:a,orig:$('#lorig').value.trim()};
+  if(ctx.box&&ctx.box.s===0)ctx.box.s=1;
+  const novo={sec,tipo:t,et:doc?'captura':'preparacao',op:'Rita M.',origem,k:TIPOS[ti].k,ano:a,dest};
+  const id=(doc?'D-0':'L-0')+(419+LOTES.length-9);
+  LOTES.unshift(doc?{id,...novo,pg:1,avulso:true}:{id,...novo,pg:folhas()});
+  opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();
+  toast(`${doc?'Documento':'Lote'} ${id} criado em ${doc?'Captura':'Preparação'}. Destino: ${destCurto({dest})}`)}}
 function laiModal(i){const l=LAI[i];openModal(`<h2 id="mTitle">Responder ${l.p}</h2><p><b>Pedido:</b> ${esc(l.q)}</p><form class="grid" id="laiF"><label class="f">Tipo de resposta<select class="i" id="lr"><option>Acesso concedido, com documentos anexos</option><option>Prorrogar por 10 dias, com justificativa</option><option>Negar com fundamento legal</option></select></label><label class="f">Texto da resposta<textarea class="i" rows="4" id="lx">Prezado(a), segue em anexo a cópia solicitada, com dados pessoais tarjados conforme a LGPD.</textarea></label><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar resposta</button></div></form>`);
  $('#laiF').onsubmit=e=>{e.preventDefault();const r=$('#lr').value;if(r.startsWith('Prorrogar')){l.t=30;l.e='Prorrogado com justificativa'}else if(r.startsWith('Negar')){l.e='Negado com fundamento';l.d=l.t}else{l.e='Respondido';l.d=l.t}closeModal();render();toast('Resposta enviada para '+l.p)}}
 function inviteModal(){openModal(`<h2 id="mTitle">Convidar usuário</h2><p>O convite vai para o e-mail institucional informado, com o perfil e a secretaria escolhidos. A pessoa só entra depois da verificação em duas etapas.</p><p class="hint">Dá para desfazer? Não há cancelamento automático neste protótipo: no sistema real, o convite expira em 7 dias se não for aceito, e o acesso de quem já entrou é revogado pela gestão.</p><form class="grid" id="invF" novalidate><label class="f">Nome <span class="req" aria-hidden="true">*</span><input class="i" id="un" required aria-required="true"></label><label class="f">E-mail institucional <span class="req" aria-hidden="true">*</span><input class="i" id="ue" type="email" required aria-required="true"></label><label class="f">Perfil<select class="i" id="up"><option>Consulta</option><option>Operador de digitalização</option><option>Ouvidoria (LAI)</option><option>Membro da comissão de avaliação</option><option>Gestor de arquivo</option></select></label><label class="f">Secretaria<select class="i" id="us">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><div id="uMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar convite</button></div></form>`);
@@ -1270,7 +1356,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
    carregar();render();toast('Documento certificado. Hash do arquivo assinado registrado: '+r.hash.slice(0,16)+'…')}catch(e){toast(e.message)}});return}
  if('adulterar' in D){verificarDoc(true);return}
  if('soon' in D){toast('Esta função entra na próxima versão do protótipo');return}
- if(D.act==='lote'){loteModal();return}
+ if(D.act==='lote'){const b=selBox;loteModal('lote',b?{sec:b.sec,ano:b.a+'–'+(b.a+1),orig:'CX-'+b.e+String(b.n).padStart(3,'0')+'-ROS',box:b}:{});return}
  if(D.act==='emprestar'){toast('Empréstimo registrado para Rita Moraes; devolução em 15 dias com aviso por e-mail');return}
  switch(t.id){
   case 'sino':abreAvisos();break;
