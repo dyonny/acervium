@@ -160,15 +160,17 @@ body.entrada {
 }
 
 .entrada-esqueci a {
-    color: var(--marca-azul);
+    color: var(--marca-escura);
     font-weight: 600;
     text-decoration: none;
+    transition: color 0.15s ease;
 }
 
 .entrada-esqueci a:hover,
 .entrada-esqueci a:focus-visible {
-    color: var(--marca-escura);
+    color: var(--marca-azul);
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .entrada-links {
