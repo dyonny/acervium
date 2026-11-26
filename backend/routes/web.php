@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/gestao/exportacoes', [GestaoController::class, 'exportacoes']);
         Route::get('/lai/pedidos', [LaiController::class, 'index']);
         Route::get('/assistente/propostas', [AssistenteController::class, 'index']);
+        Route::get('/estacao/recebimentos', [EstacaoController::class, 'pendentes']);
         Route::middleware('throttle:30,1')->group(function () use ($codigoDossie, $volume, $protocolo) {
             Route::post('/dossies/{codigo}/volumes/{numero}/controle-imagem', [GestaoController::class, 'controleImagem'])->where($volume);
             Route::post('/dossies/{codigo}/volumes/{numero}/tarja', [LaiController::class, 'gerarTarja'])->where($volume);
@@ -117,6 +118,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/lai/versoes/{id}/publicacao', [LaiController::class, 'publicar'])->whereNumber('id');
             Route::post('/lai/versoes/{id}/retirada', [LaiController::class, 'despublicar'])->whereNumber('id');
             Route::post('/assistente/propostas', [AssistenteController::class, 'propor']);
+            Route::post('/estacao/recebimentos/{id}/vinculo', [EstacaoController::class, 'vincular'])->whereNumber('id');
             Route::post('/assistente/propostas/{id}/decisao', [AssistenteController::class, 'decidir'])->whereNumber('id');
         });
         Route::middleware('throttle:6,1')->group(function () {

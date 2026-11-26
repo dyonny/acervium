@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Exceptions\RegraArquivistica;
+use App\Http\Controllers\Api\Concerns\LocalizaDossie;
+use App\Models\RecebimentoEstacao;
+use App\Servicos\Estacao\VincularRecebimento;
 use App\Http\Controllers\Controller;
 use App\Servicos\Estacao\ReceberDaEstacao;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +19,8 @@ use Illuminate\Http\Request;
  */
 class EstacaoController extends Controller
 {
+    use LocalizaDossie;
+
     public function receber(Request $request, ReceberDaEstacao $servico): JsonResponse
     {
         $maxKb = (int) config('acervium.estacao.max_kb', 512000);
@@ -44,5 +49,36 @@ class EstacaoController extends Controller
             'id_local' => $r['recebimento']->id_local, 'sha256' => $r['recebimento']->sha256, 'novo' => $r['novo'],
             'recebido_em' => $r['recebimento']->created_at?->toIso8601String(),
         ], $r['novo'] ? 201 : 200);
+    }
+
+    /** Arquivos recebidos das estações do órgão que ainda não foram ligados a um volume (gestora e admin). */
+    public function pendentes(Request $request): JsonResponse
+    {
+        $this->exigirPerfil($request, ['gestora', 'admin']);
+        $lista = RecebimentoEstacao::query()->with('estacao:id,codigo,nome,orgao_id')->whereNull('volume_id')
+            ->whereHas('estacao', fn ($q) => $q->where('orgao_id', $this->orgaoDo($request)))
+            ->orderBy('capturado_em')->limit(200)->get();
+
+        return response()->json(['recebimentos' => $lista->map(fn (RecebimentoEstacao $r) => [
+            'id' => $r->id, 'estacao' => $r->estacao->nome, 'lote' => $r->lote_codigo, 'arquivo' => $r->arquivo,
+            'paginas' => $r->paginas, 'bytes' => $r->bytes, 'capturado_em' => $r->capturado_em?->toDateTimeString(),
+        ])->all()]);
+    }
+
+    /** Liga o arquivo ao volume que ele digitaliza e pede o OCR. Gestora e admin, sobre dossiê que podem gerir. */
+    public function vincular(Request $request, int $id, VincularRecebimento $servico): JsonResponse
+    {
+        $this->exigirPerfil($request, ['gestora', 'admin']);
+        $dados = $request->validate(['dossie' => ['required', 'string', 'max:30'], 'volume' => ['required', 'integer', 'between:1,9999']]);
+        $recebimento = RecebimentoEstacao::query()->with('estacao')->findOrFail($id);
+        abort_unless($recebimento->estacao->orgao_id === $this->orgaoDo($request), 404);
+        $volume = $this->volumeDo($this->dossieGerivel($request, $dados['dossie']), (int) $dados['volume']);
+        try {
+            $r = $servico->vincular($recebimento, $volume, $request->user());
+        } catch (RegraArquivistica $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['dossie' => $dados['dossie'], 'volume' => $r['volume']->numero_volume, 'ocr_pedido' => $r['ocr_pedido'], 'aviso' => $r['aviso']]);
     }
 }

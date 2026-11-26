@@ -65,6 +65,18 @@
         </div>
     </section>
 
+    <section class="cartao" aria-labelledby="t-estacoes">
+        <h2 id="t-estacoes" tabindex="-1">Arquivos das estações</h2>
+        <p class="ajuda">Arquivos que as estações de escaneamento enviaram e que ainda não foram ligados a um volume. Ao ligar, o arquivo segue para o OCR. Nada é sobrescrito.</p>
+        <div class="tabela-rolavel">
+            <table class="tabela">
+                <caption class="sr">Arquivos recebidos sem volume</caption>
+                <thead><tr><th scope="col">Estação</th><th scope="col">Lote</th><th scope="col">Arquivo</th><th scope="col">Páginas</th><th scope="col">Capturado em</th><th scope="col">Ligar ao volume</th></tr></thead>
+                <tbody id="corpo-estacoes"></tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="cartao" aria-labelledby="t-duplicatas">
         <h2 id="t-duplicatas">Duplicatas</h2>
         <p class="ajuda">Páginas parecidas pela imagem ou com o mesmo texto. O sistema só aponta; quem decide é a conferência, e nada é apagado.</p>

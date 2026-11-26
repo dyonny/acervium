@@ -85,6 +85,38 @@
     }), 6, 'Nenhum pacote gerado ainda.');
   }
 
+  async function carregarEstacoes() {
+    const { recebimentos } = await api('/api/estacao/recebimentos');
+    linhas($('#corpo-estacoes'), recebimentos.map((r) => {
+      const form = document.createElement('form');
+      form.className = 'em-linha';
+      form.setAttribute('aria-label', 'Ligar ' + r.arquivo + ' a um volume');
+      const campo = (rotulo, tipo, tamanho) => {
+        const id = 'r' + r.id + '-' + rotulo.toLowerCase();
+        const label = document.createElement('label'); label.htmlFor = id; label.textContent = rotulo;
+        const input = document.createElement('input'); input.id = id; input.type = tipo; input.required = true; input.size = tamanho;
+        form.append(label, input);
+        return input;
+      };
+      const dossie = campo('Processo', 'text', 14);
+      dossie.placeholder = 'PA-0000-0000';
+      const volume = campo('Volume', 'number', 4);
+      volume.min = '1';
+      const enviar = document.createElement('button'); enviar.type = 'submit'; enviar.className = 'botao'; enviar.textContent = 'Ligar e pedir OCR';
+      form.append(enviar);
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          const res = await api('/api/estacao/recebimentos/' + r.id + '/vinculo', 'POST', { dossie: dossie.value.trim(), volume: Number(volume.value) });
+          await carregarEstacoes();
+          $('#t-estacoes').focus();
+          avisar(r.arquivo + ' ligado ao processo ' + res.dossie + ', volume ' + res.volume + '. ' + (res.ocr_pedido ? 'OCR pedido.' : res.aviso));
+        } catch (e) { avisar(e.message); dossie.focus(); }
+      });
+      return [r.estacao, r.lote, r.arquivo, r.paginas, dataBr(r.capturado_em), form];
+    }), 6, 'Nenhum arquivo aguardando.');
+  }
+
   $('#gerar-alertas').addEventListener('click', async () => {
     try {
       const { por_tipo: t } = await api('/api/gestao/alertas/gerar', 'POST');
@@ -121,6 +153,6 @@
     } catch (e) { avisar(e.message); } finally { b.disabled = false; b.focus(); }
   }));
 
-  Promise.all([carregarAlertas(), carregarMedicao(), carregarProdutividade(), carregarPacotes()])
+  Promise.all([carregarAlertas(), carregarMedicao(), carregarProdutividade(), carregarPacotes(), carregarEstacoes()])
     .catch((e) => avisar('Parte da tela não carregou: ' + e.message));
 })();

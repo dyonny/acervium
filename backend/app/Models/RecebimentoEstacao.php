@@ -14,10 +14,16 @@ class RecebimentoEstacao extends Model
 
     protected $casts = [
         'capturado_em' => 'datetime',
+        'vinculado_em' => 'datetime',
     ];
 
     public function estacao(): BelongsTo
     {
         return $this->belongsTo(Estacao::class);
+    }
+
+    public function volume(): BelongsTo
+    {
+        return $this->belongsTo(Volume::class);
     }
 }

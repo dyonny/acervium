@@ -97,6 +97,36 @@ class EstacaoTest extends TestCase
         $this->post('/api/estacao/recebimentos', $c2 + ['conteudo' => $a2], ['Accept' => 'application/json'])->assertStatus(422);
     }
 
+    public function test_arquivo_recebido_e_ligado_ao_volume_e_segue_para_o_ocr(): void
+    {
+        [$campos, $arquivo] = $this->envio();
+        $this->post('/api/estacao/recebimentos', $campos + ['conteudo' => $arquivo], ['Accept' => 'application/json'])->assertCreated();
+        $gestora = $this->usuario('gestora');
+        $pendentes = $this->actingAs($gestora)->getJson('/api/estacao/recebimentos')->assertOk()->json('recebimentos');
+        $this->assertCount(1, $pendentes);
+        $this->actingAs($this->usuario('consulta'))->getJson('/api/estacao/recebimentos')->assertForbidden();
+
+        // Volume que já tem arquivo, certificado ou de outro lote: recusado, nada sobrescrito.
+        $this->actingAs($gestora)->postJson('/api/estacao/recebimentos/'.$pendentes[0]['id'].'/vinculo', ['dossie' => 'PA-0310-2017', 'volume' => 1])->assertStatus(422);
+        $this->actingAs($gestora)->postJson('/api/estacao/recebimentos/'.$pendentes[0]['id'].'/vinculo', ['dossie' => 'PA-0458-2019', 'volume' => 1])
+            ->assertStatus(422)->assertJsonPath('message', 'O arquivo é do lote LT-2026-0005, mas o volume é de outro lote.');
+
+        // Volume do lote LT-2026-0005, ainda sem arquivo: recebe o arquivo e o pedido de OCR.
+        $volume = $this->dossie('PA-0512-2020')->volumes()->where('numero_volume', 1)->firstOrFail();
+        $this->assertNull($volume->caminho_objeto);
+        $r = $this->actingAs($gestora)->postJson('/api/estacao/recebimentos/'.$pendentes[0]['id'].'/vinculo', ['dossie' => 'PA-0512-2020', 'volume' => 1])->assertOk()->json();
+        $this->assertTrue($r['ocr_pedido']);
+        $volume->refresh();
+        $this->assertSame('entrada/estacoes/EST-TESTE-01/'.$campos['sha256'].'.pdf', $volume->caminho_objeto);
+        $this->assertSame('LT-2026-0005', $volume->lote->codigo);
+        $fila = $this->app->make(\App\Servicos\Ocr\FilaOcr::class);
+        $this->assertSame($volume->caminho_objeto, $fila->pedidos[0]['entrada']);
+        $this->assertSame([], $this->actingAs($gestora)->getJson('/api/estacao/recebimentos')->json('recebimentos'));
+        $this->actingAs($gestora)->postJson('/api/estacao/recebimentos/'.$pendentes[0]['id'].'/vinculo', ['dossie' => 'PA-0512-2020', 'volume' => 1])
+            ->assertStatus(422)->assertJsonPath('message', 'Este arquivo já foi ligado a um volume.');
+        $this->assertSame(1, \App\Models\Auditoria::query()->where('acao', 'estacao.vinculado')->count());
+    }
+
     public function test_comando_cadastra_estacao_e_mostra_o_segredo_uma_vez(): void
     {
         $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SAUDE-01', 'nome' => 'Estação da Saúde'])

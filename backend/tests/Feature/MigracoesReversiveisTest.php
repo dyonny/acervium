@@ -25,7 +25,7 @@ class MigracoesReversiveisTest extends TestCase
         $this->seed(\Database\Seeders\DocumentosSeeder::class);
         $documentosAntes = Documento::query()->count();
 
-        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 5, '--force' => true]));
+        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 6, '--force' => true]));
         foreach (['volumes', 'paginas', 'dossies', 'classes', 'lotes', 'configuracoes_orgao', 'pedidos_lai', 'alertas', 'estacoes', 'pacotes_exportacao'] as $tabela) {
             $this->assertFalse(Schema::hasTable($tabela), "A tabela {$tabela} deveria ter sido removida pelo down.");
         }
