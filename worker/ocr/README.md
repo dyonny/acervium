@@ -20,6 +20,7 @@ O formato dos pedidos e dos resultados está descrito em `acervium_ocr/worker.py
 | Texto por página, sem perder a posição das páginas sem texto | `acervium_ocr/texto.py` |
 | Provedores intercambiáveis; o PaddleOCR-VL vem desligado | `acervium_ocr/provedores.py` |
 | QR das capas assinado com HMAC; QR forjado é recusado | `acervium_ocr/qr.py` |
+| Medidas de cada página para o controle de imagem (dpi, inclinação, tinta) e dHash para duplicatas. O servidor aplica o Anexo I do Decreto 10.278 (seção 13, itens 2 e 5) | `acervium_ocr/imagem.py` |
 
 ## Instalação no servidor de processamento (Debian/Ubuntu)
 
