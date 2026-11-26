@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuditoriaController;
+use App\Http\Controllers\Api\ConfiguracaoController;
 use App\Http\Controllers\Api\DocumentoController;
 use App\Http\Controllers\Api\SessaoController;
 use App\Http\Controllers\AuditoriaPaginaController;
@@ -46,6 +47,11 @@ Route::middleware('auth')->group(function () {
             ->where('codigo', '[A-Za-z0-9-]{4,20}');
         Route::get('/auditoria', [AuditoriaController::class, 'index']);
         Route::get('/auditoria/integridade', [AuditoriaController::class, 'integridade']);
+
+        // Configuração por órgão (especificação, seção 3) e navegação do acervo conforme o modelo (D1).
+        Route::get('/configuracao/organizacao', [ConfiguracaoController::class, 'mostrar']);
+        Route::put('/configuracao/organizacao', [ConfiguracaoController::class, 'atualizar'])->middleware('throttle:30,1');
+        Route::get('/acervo/navegacao', [ConfiguracaoController::class, 'navegacao']);
     });
 });
 

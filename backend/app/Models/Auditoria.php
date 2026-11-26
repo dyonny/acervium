@@ -18,6 +18,11 @@ class Auditoria extends Model
     public const ACOES = [
         'login.ok', 'login.falha', 'login.bloqueado', 'logout',
         'documentos.listado', 'documento.visualizado', 'documento.negado', 'documento.nao_encontrado',
+        // Modelo vendável (especificação, seção 10, regra 8): ver, baixar, alterar metadado, exportar,
+        // pedir descarte e mudar configuração, além das etapas de captura e certificação.
+        'dossies.listado', 'dossie.visualizado', 'dossie.negado', 'dossie.nao_encontrado', 'busca.folhas',
+        'documento.baixado', 'metadado.alterado', 'exportacao', 'descarte.pedido', 'descarte.recusado',
+        'configuracao.alterada', 'volume.justificado', 'volume.certificado', 'volume.juntada', 'ocr.resultado',
     ];
 
     protected $table = 'auditoria';
