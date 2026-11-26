@@ -16,8 +16,10 @@ class DatabaseSeeder extends Seeder
             OrgaoSeeder::class,
             TiposDocumentaisSeeder::class,
             EstruturaSeeder::class,
+            ClassesSeeder::class,
             UsuariosSeeder::class,
             DocumentosSeeder::class,
+            DossiesSeeder::class,
         ]);
     }
 }
