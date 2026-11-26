@@ -15,7 +15,9 @@ php artisan tinker --execute="
 for (\$i = 1; \$i <= 5; \$i++) { \$contas[] = ['e2e-consulta-'.\$i.'@teste.exemplo.gov.br', 'consulta']; }
 \$contas[] = ['e2e-admin@teste.exemplo.gov.br', 'admin'];
 // Gestoras dos testes do protótipo: uma conta por teste e projeto, para não esbarrar no limite de 5 logins por minuto.
-for (\$i = 1; \$i <= 8; \$i++) { \$contas[] = ['e2e-gestora-'.\$i.'@teste.exemplo.gov.br', 'gestora']; }
+for (\$i = 1; \$i <= 20; \$i++) { \$contas[] = ['e2e-gestora-'.\$i.'@teste.exemplo.gov.br', 'gestora']; }
+// Consultas dos testes do protótipo (permissão): separadas das contas de rodízio do sistema.spec.js.
+for (\$i = 1; \$i <= 4; \$i++) { \$contas[] = ['e2e-consulta-p-'.\$i.'@teste.exemplo.gov.br', 'consulta']; }
 foreach (\$contas as [\$email, \$perfil]) {
     App\Models\User::updateOrCreate(['email' => \$email], [
         'name' => 'E2E '.\$perfil,

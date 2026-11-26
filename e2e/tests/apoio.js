@@ -4,11 +4,18 @@ const { expect } = require('@playwright/test');
 
 const SENHA = process.env.E2E_SENHA;
 
-// Uma gestora por teste e projeto: o login aceita 5 tentativas por minuto por e-mail.
-// Desktop usa e2e-gestora-1 a 4; celular, 5 a 8. Cada arquivo de teste usa um número diferente (n de 1 a 4).
+// Uma conta por teste e projeto: o login aceita 5 tentativas por minuto por e-mail.
+// Gestoras: desktop usa e2e-gestora-1 a 10; celular, 11 a 20. Cada teste usa um n diferente (1 a 10).
+// Números em uso: organização 1 e 2; captura 3 e 4; processo 5.
 function gestora(testInfo, n) {
-  const base = testInfo.project.name === 'celular' ? 4 : 0;
+  const base = testInfo.project.name === 'celular' ? 10 : 0;
   return `e2e-gestora-${base + n}@teste.exemplo.gov.br`;
+}
+
+// Consultas dos testes de permissão do protótipo: desktop usa 1 e 2; celular, 3 e 4. Em uso: processo 1.
+function consultaProto(testInfo, n) {
+  const base = testInfo.project.name === 'celular' ? 2 : 0;
+  return `e2e-consulta-p-${base + n}@teste.exemplo.gov.br`;
 }
 
 function exigirSenha() {
@@ -31,4 +38,4 @@ async function entrar(page, email) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-module.exports = { gestora, exigirSenha, vigiarConsole, entrar };
+module.exports = { gestora, consultaProto, exigirSenha, vigiarConsole, entrar };
