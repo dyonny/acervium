@@ -18,6 +18,8 @@ for (\$i = 1; \$i <= 5; \$i++) { \$contas[] = ['e2e-consulta-'.\$i.'@teste.exemp
 for (\$i = 1; \$i <= 20; \$i++) { \$contas[] = ['e2e-gestora-'.\$i.'@teste.exemplo.gov.br', 'gestora']; }
 // Consultas dos testes do protótipo (permissão): separadas das contas de rodízio do sistema.spec.js.
 for (\$i = 1; \$i <= 4; \$i++) { \$contas[] = ['e2e-consulta-p-'.\$i.'@teste.exemplo.gov.br', 'consulta']; }
+// Operadores da leitura de caixa pelo celular (/campo): desktop 1, celular 2.
+for (\$i = 1; \$i <= 2; \$i++) { \$contas[] = ['e2e-operador-'.\$i.'@teste.exemplo.gov.br', 'operador']; }
 foreach (\$contas as [\$email, \$perfil]) {
     App\Models\User::updateOrCreate(['email' => \$email], [
         'name' => 'E2E '.\$perfil,

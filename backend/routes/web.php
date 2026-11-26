@@ -112,6 +112,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/lai/pedidos/{protocolo}/prorrogacao', [LaiController::class, 'prorrogar'])->where('protocolo', $protocolo);
             Route::post('/lai/pedidos/{protocolo}/resposta', [LaiController::class, 'responder'])->where('protocolo', $protocolo);
             Route::post('/lai/versoes/{id}/publicacao', [LaiController::class, 'publicar'])->whereNumber('id');
+            Route::post('/lai/versoes/{id}/retirada', [LaiController::class, 'despublicar'])->whereNumber('id');
             Route::post('/assistente/propostas', [AssistenteController::class, 'propor']);
             Route::post('/assistente/propostas/{id}/decisao', [AssistenteController::class, 'decidir'])->whereNumber('id');
         });

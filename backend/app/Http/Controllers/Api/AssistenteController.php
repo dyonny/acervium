@@ -40,7 +40,9 @@ class AssistenteController extends Controller
     {
         $this->exigirPerfil($request, self::PERFIS);
 
-        return response()->json(['propostas' => AcaoProposta::query()->where('orgao_id', $this->orgaoDo($request))->latest('id')->limit(100)->get()
+        $visiveis = \App\Support\Acesso::aplicarDossies(\App\Models\Dossie::query(), $request->user())->where('orgao_id', $this->orgaoDo($request))->select('codigo');
+
+        return response()->json(['propostas' => AcaoProposta::query()->where('orgao_id', $this->orgaoDo($request))->whereIn('alvo', $visiveis)->latest('id')->limit(100)->get()
             ->map(fn (AcaoProposta $p) => $this->proposta($p))->all()]);
     }
 

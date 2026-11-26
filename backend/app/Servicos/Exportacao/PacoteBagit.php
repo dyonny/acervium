@@ -88,7 +88,7 @@ class PacoteBagit
         $linhasManifesto = implode('', array_map(fn ($arq, $h) => $h.'  '.$arq."\n", array_keys($manifesto), $manifesto));
         $bagit = "BagIt-Version: 1.0\nTag-File-Character-Encoding: UTF-8\n";
         $info = implode("\n", [
-            'Source-Organization: '.$orgao->nome,
+            'Source-Organization: '.str_replace(["\r", "\n"], ' ', $orgao->nome),
             'Bagging-Date: '.Carbon::now()->toDateString(),
             'Payload-Oxum: '.$bytes.'.'.count($manifesto),
             'External-Description: Acervo digital do Acervium ('.($finalidade === 'devolucao' ? 'devolução ao fim do contrato' : 'exportação completa').')',
@@ -120,15 +120,32 @@ class PacoteBagit
      *
      * @return array<string, mixed>
      */
-    public function relatorioDevolucao(PacoteExportacao $pacote): array
+    public function relatorioDevolucao(PacoteExportacao $pacote, ?User $usuario = null): array
     {
         if ($pacote->finalidade !== 'devolucao') {
             throw new RegraArquivistica('O relatório de devolução é gerado a partir de um pacote de devolução.');
         }
+        $disco = Storage::disk(config('acervium.exportacao.disco', 'local'));
+        $arquivo = $pacote->caminho.'.relatorio-devolucao.json';
+        if ($disco->exists($arquivo)) {
+            // Gravado uma vez: o mesmo pacote sempre devolve o mesmo relatório, nunca sobrescrito.
+            return json_decode($disco->get($arquivo), true, 512, JSON_THROW_ON_ERROR);
+        }
         $orgao = Orgao::query()->findOrFail($pacote->orgao_id);
-        $volumes = Volume::query()->with('dossie.fundo')->whereHas('dossie', fn ($q) => $q->where('orgao_id', $orgao->id))->get();
-        $porSecretaria = $volumes->groupBy(fn (Volume $v) => $v->dossie->fundo?->sigla ?? '—')
-            ->map(fn ($g, $s) => ['secretaria' => (string) $s, 'dossies' => $g->pluck('dossie_id')->unique()->count(), 'volumes' => $g->count(), 'certificados' => $g->where('status', 'certificado')->count()])
+        // A lista vem do PACOTE (os JSON que ele contém), não do banco de hoje: o acervo pode ter mudado depois.
+        $itens = [];
+        foreach (array_filter(explode("\n", (string) $disco->get($pacote->caminho.'/manifest-sha256.txt'))) as $linha) {
+            [, $relativo] = explode('  ', $linha, 2);
+            if (preg_match('#^data/([^/]+)/volume-(\d+)\.json$#', $relativo, $m)) {
+                $meta = json_decode((string) $disco->get($pacote->caminho.'/'.$relativo), true);
+                $dossieMeta = json_decode((string) $disco->get($pacote->caminho.'/data/'.$m[1].'/dossie.json'), true);
+                $itens[] = ['dossie' => $m[1], 'volume' => (int) $m[2], 'secretaria' => $dossieMeta['secretaria'] ?? '—',
+                    'status' => $meta['status'] ?? null, 'hash_sha256' => $meta['certificacao']['hash_sha256'] ?? null];
+            }
+        }
+        usort($itens, fn ($a, $b) => [$a['dossie'], $a['volume']] <=> [$b['dossie'], $b['volume']]);
+        $porSecretaria = collect($itens)->groupBy('secretaria')
+            ->map(fn ($g, $s) => ['secretaria' => (string) $s, 'dossies' => $g->pluck('dossie')->unique()->count(), 'volumes' => $g->count(), 'certificados' => $g->where('status', 'certificado')->count()])
             ->sortBy('secretaria')->values()->all();
         $corpo = [
             'titulo' => 'Relatório de devolução do acervo digital',
@@ -137,15 +154,15 @@ class PacoteBagit
             'pacote' => ['caminho' => $pacote->caminho, 'formato' => 'BagIt 1.0 (RFC 8493)', 'hash_manifesto_sha256' => $pacote->hash_manifesto,
                 'dossies' => $pacote->dossies, 'volumes' => $pacote->volumes, 'bytes' => $pacote->bytes, 'gerado_em' => $pacote->created_at?->toIso8601String()],
             'por_secretaria' => $porSecretaria,
-            'volumes' => $volumes->sortBy(fn ($v) => $v->dossie->codigo.'-'.str_pad((string) $v->numero_volume, 4, '0', STR_PAD_LEFT))
-                ->map(fn (Volume $v) => ['dossie' => $v->dossie->codigo, 'volume' => $v->numero_volume, 'status' => $v->status, 'hash_sha256' => $v->hash_sha256])->values()->all(),
+            'volumes' => array_map(fn ($i) => array_diff_key($i, ['secretaria' => 1]), $itens),
             'declaracao' => 'O pacote acima contém a totalidade do acervo digital do órgão sob guarda do Acervium na data de geração. '
                 .'A integridade de cada arquivo pode ser conferida pelo manifest-sha256.txt do pacote.',
         ];
         $hash = hash('sha256', $this->json($corpo));
         $corpo['hash_relatorio_sha256'] = $hash;
         $corpo['assinatura'] = $this->assinador->assinar($hash);
-        Storage::disk(config('acervium.exportacao.disco', 'local'))->put($pacote->caminho.'.relatorio-devolucao.json', $this->json($corpo));
+        $disco->put($arquivo, $this->json($corpo));
+        Auditoria::registrar($usuario?->id, 'devolucao.relatorio', 'pacote:'.$pacote->id, ['hash_relatorio' => $hash, 'hash_manifesto' => $pacote->hash_manifesto]);
 
         return $corpo;
     }
@@ -216,6 +233,8 @@ class PacoteBagit
 
     private function seguro(string $nome): string
     {
-        return preg_replace('/[^A-Za-z0-9._-]/', '_', $nome) ?? 'dossie';
+        $limpo = preg_replace('/[^A-Za-z0-9._-]/', '_', $nome) ?? '';
+
+        return trim($limpo, '.') === '' ? 'item-'.substr(hash('sha256', $nome), 0, 12) : $limpo;
     }
 }

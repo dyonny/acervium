@@ -90,6 +90,17 @@ class LaiController extends Controller
         return $this->regra(fn () => ['versao' => $this->tarja->publicar($versao, $request->user())->id, 'publicada' => true, 'endereco' => route('transparencia.mostrar', $versao->id)]);
     }
 
+    public function despublicar(Request $request, int $id): JsonResponse
+    {
+        $this->exigirPerfil($request, ['gestora', 'admin']);
+        $dados = $request->validate(['motivo' => ['required', 'string', 'max:255']]);
+        $versao = VersaoTarjada::query()->with('volume.dossie')->findOrFail($id);
+        abort_unless($versao->volume->dossie->orgao_id === $this->orgaoDo($request), 404);
+        $this->dossieVisivel($request, $versao->volume->dossie->codigo);
+
+        return $this->regra(fn () => ['versao' => $this->tarja->despublicar($versao, $request->user(), $dados['motivo'])->id, 'publicada' => false]);
+    }
+
     private function pedidoDe(Request $request, string $protocolo): PedidoLai
     {
         return PedidoLai::query()->where('orgao_id', $this->orgaoDo($request))->where('protocolo', $protocolo)->firstOrFail();

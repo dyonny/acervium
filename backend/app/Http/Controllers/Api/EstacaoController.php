@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 /**
  * Recebimento das estações de escaneamento (seção 13, item 12). Não usa sessão de usuário: a estação se
  * autentica pela assinatura HMAC do envio (ver ReceberDaEstacao). Fora do CSRF e com limite de requisições.
+ * O tamanho do corpo deve ser limitado também na borda (client_max_body_size no proxy, upload_max_filesize no
+ * PHP): o PHP recebe o upload inteiro antes de o Laravel conferir a assinatura.
  */
 class EstacaoController extends Controller
 {
@@ -20,8 +22,9 @@ class EstacaoController extends Controller
         $dados = $request->validate([
             'estacao' => ['required', 'string', 'max:40'],
             'id_local' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
-            'lote' => ['nullable', 'string', 'max:20'],
-            'arquivo' => ['required', 'string', 'max:180'],
+            // Sem "|": é o separador da linha assinada.
+            'lote' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]*$/'],
+            'arquivo' => ['required', 'string', 'max:180', 'not_regex:/[|\r\n\/\\\\]/'],
             'sha256' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/'],
             'bytes' => ['required', 'integer', 'min:1'],
             'paginas' => ['nullable', 'integer', 'min:0'],

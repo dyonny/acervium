@@ -8,7 +8,7 @@ use Illuminate\View\View;
 
 /**
  * Portal LAI (seção 13, item 10): página pública, sem login, só com versões TARJADAS que um servidor
- * revisou e publicou. Nunca mostra o volume original nem processo sigiloso (Tarja recusa os dois).
+ * revisou e publicou. Só processo público e sem dado de saúde, conferido também aqui, na hora de mostrar.
  */
 class PortalLaiController extends Controller
 {
@@ -34,6 +34,6 @@ class PortalLaiController extends Controller
     private function publicadas()
     {
         return VersaoTarjada::query()->with(['volume.dossie.fundo'])->where('publicada', true)
-            ->whereHas('volume.dossie', fn ($q) => $q->where('sigilo', '!=', 'sigiloso'));
+            ->whereHas('volume.dossie', fn ($q) => $q->where('sigilo', 'publico')->where('contem_dado_saude', false));
     }
 }

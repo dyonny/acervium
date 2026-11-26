@@ -17,6 +17,7 @@ use App\Support\QrAssinado;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -34,7 +35,14 @@ class CustodiaController extends Controller
 
     public function original(Request $request, string $codigo): JsonResponse
     {
-        return response()->json($this->custodia->ondeEsta($this->dossieVisivel($request, $codigo)));
+        $dados = $this->custodia->ondeEsta($this->dossieVisivel($request, $codigo));
+        // Quem retirou e o histórico são dados pessoais de servidores: só para quem cuida do papel.
+        if (! in_array($request->user()->perfil, ['gestora', 'admin', 'operador'], true)) {
+            unset($dados['historico']);
+            $dados['emprestimo'] = $dados['emprestimo'] ? ['devolucao_prevista' => $dados['emprestimo']['devolucao_prevista'], 'atrasado' => $dados['emprestimo']['atrasado']] : null;
+        }
+
+        return response()->json($dados);
     }
 
     public function emprestar(Request $request, string $codigo): JsonResponse
@@ -84,6 +92,7 @@ class CustodiaController extends Controller
     /** Dossiês por relação (seção 11): só os que o usuário pode ver; a permissão vem antes da consulta. */
     public function porRelacao(Request $request): JsonResponse
     {
+        $this->exigirPerfil($request, ['gestora', 'admin', 'comissao', 'consulta']);
         $dados = $request->validate(['tipo' => ['required', 'in:'.implode(',', array_keys(DossieRelacao::TIPOS))], 'identificador' => ['required', 'string', 'max:40']]);
         $usuario = $request->user();
         $id = DossieRelacao::normalizar($dados['identificador']);
@@ -92,7 +101,8 @@ class CustodiaController extends Controller
             ->whereHas('relacoes', fn ($q) => $q->where('tipo', $dados['tipo'])->where('identificador', $id))
             ->orderBy('ano')->orderBy('codigo')->limit(200)->get();
         $nome = DossieRelacao::query()->where('tipo', $dados['tipo'])->where('identificador', $id)->whereIn('dossie_id', $dossies->pluck('id'))->value('nome');
-        Auditoria::registrar($usuario->id, 'relacao.consultada', $dados['tipo'].':'.substr($id, 0, 4).'…', ['resultados' => $dossies->count()], $request->ip());
+        // Nada do identificador (CPF, matrícula) vai para a trilha: só o tipo e um resumo irreversível.
+        Auditoria::registrar($usuario->id, 'relacao.consultada', $dados['tipo'], ['identificador_hash' => substr(hash_hmac('sha256', $id, (string) config('app.key')), 0, 16), 'resultados' => $dossies->count()], $request->ip());
 
         return response()->json([
             'tipo' => $dados['tipo'], 'nome' => $nome, 'total' => $dossies->count(),
@@ -116,7 +126,7 @@ class CustodiaController extends Controller
             return response()->json(['message' => 'Este QR não é de caixa.'], 422);
         }
         $caixa = Caixa::query()->where('codigo', $conteudo['id'])->first();
-        if (! $caixa || ($caixa->orgao_id !== null && $caixa->orgao_id !== $this->orgaoDo($request))) {
+        if (! $this->caixaDoUsuario($request, $caixa)) {
             return response()->json(['message' => 'Caixa não encontrada.'], 404);
         }
         Auditoria::registrar($request->user()->id, 'caixa.lida', 'caixa:'.$caixa->codigo, ['valido' => true], $request->ip());
@@ -129,20 +139,37 @@ class CustodiaController extends Controller
         $this->exigirPerfil($request, ['gestora', 'admin', 'operador']);
         $dados = $request->validate(['tipo' => ['required', 'in:saida_para_digitalizacao,retorno_ao_arquivo,envio_para_avaliacao'], 'observacao' => ['nullable', 'string', 'max:255']]);
         $caixa = Caixa::query()->where('codigo', $codigo)->first();
-        abort_unless($caixa && ($caixa->orgao_id === null || $caixa->orgao_id === $this->orgaoDo($request)), 404);
+        abort_unless($this->caixaDoUsuario($request, $caixa), 404);
         $situacao = ['saida_para_digitalizacao' => 'em_digitalizacao', 'retorno_ao_arquivo' => 'no_arquivo', 'envio_para_avaliacao' => 'em_avaliacao'][$dados['tipo']];
-        if (($caixa->situacao ?? 'no_arquivo') === 'emprestada') {
-            return response()->json(['message' => 'A caixa está emprestada: registre a devolução no processo antes.'], 422);
+        $erro = DB::transaction(function () use ($caixa, $situacao, $dados, $request) {
+            $caixa = Caixa::query()->lockForUpdate()->findOrFail($caixa->id);
+            if (($caixa->situacao ?? 'no_arquivo') === 'emprestada') {
+                return 'A caixa está emprestada: registre a devolução no processo antes.';
+            }
+            if (($caixa->situacao ?? 'no_arquivo') === $situacao) {
+                return 'A caixa já está nessa situação.';
+            }
+            $caixa->update(['situacao' => $situacao]);
+            MovimentacaoCaixa::query()->create(['caixa_id' => $caixa->id, 'tipo' => $dados['tipo'], 'usuario_id' => $request->user()->id,
+                'observacao' => $dados['observacao'] ?? null, 'ocorrido_em' => Carbon::now()]);
+            Auditoria::registrar($request->user()->id, 'caixa.movimentada', 'caixa:'.$caixa->codigo, ['movimentacao' => $dados['tipo']], $request->ip());
+
+            return null;
+        });
+        if ($erro !== null) {
+            return response()->json(['message' => $erro], 422);
         }
-        if (($caixa->situacao ?? 'no_arquivo') === $situacao) {
-            return response()->json(['message' => 'A caixa já está nessa situação.'], 422);
-        }
-        $caixa->update(['situacao' => $situacao]);
-        MovimentacaoCaixa::query()->create(['caixa_id' => $caixa->id, 'tipo' => $dados['tipo'], 'usuario_id' => $request->user()->id,
-            'observacao' => $dados['observacao'] ?? null, 'ocorrido_em' => Carbon::now()]);
-        Auditoria::registrar($request->user()->id, 'caixa.lida', 'caixa:'.$caixa->codigo, ['movimentacao' => $dados['tipo']], $request->ip());
 
         return response()->json($this->caixa($caixa->refresh()), 201);
+    }
+
+    /** Caixa sem órgão (cadastro antigo) não é de ninguém: negada. Usuário de secretaria só vê as dela. */
+    private function caixaDoUsuario(Request $request, ?Caixa $caixa): bool
+    {
+        $u = $request->user();
+
+        return $caixa !== null && $caixa->orgao_id !== null && $caixa->orgao_id === $this->orgaoDo($request)
+            && ($u->fundo_id === null || $caixa->fundo_id === $u->fundo_id);
     }
 
     private function caixa(Caixa $caixa): array

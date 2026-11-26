@@ -21,29 +21,42 @@ class Tarja
 {
     /** @var array<string, string> tipo => expressão (a ordem importa: o mais específico primeiro) */
     public const PADROES = [
-        'E-mail' => '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
-        'Cartão SUS' => '/\b[1-2789]\d{2}\s\d{4}\s\d{4}\s\d{4}\b/',
-        'CPF' => '/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b/',
+        'E-mail' => '/[A-Za-z0-9._%+\-]+\s?@\s?[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/u',
+        'Cartão SUS' => '/\b[1-2789]\d{2}[\s.]?\d{4}[\s.]?\d{4}[\s.]?\d{4}\b/u',
+        // CPF com pontuação, espaço ou quebra de linha entre os grupos; 11 dígitos soltos só com DV válido.
+        'CPF' => '/\b\d{3}[.\s]{1,2}\d{3}[.\s]{1,2}\d{3}\s?[-\s]\s?\d{2}\b|\b\d{11}\b/u',
         'RG' => '/\bRG\b[\s:nº°.]*[\dXx.\-]{5,14}/iu',
-        'Telefone' => '/\(\d{2}\)\s?9?\d{4}-?\d{4}\b|\b\d{2}\s9\d{4}-\d{4}\b|\b9?\d{4}-\d{4}\b/',
+        'Telefone' => '/(?:\+55\s?)?\(?\b\d{2}\)?[\s-]?9?\d{4}[\s-]\d{4}\b|(?:\+55\s?)?\(\d{2}\)\s?9?\d{4}-?\d{4}\b|\b\d{2}9\d{8}\b|\b9?\d{4}-\d{4}\b/u',
         'CID' => '/\bCID(?:-?10)?[\s:]*[A-TV-Z]\d{2}(?:\.\d)?\b/iu',
     ];
+
+    /** Código CID solto (ex.: "J45.0"): só tarjado em dossiê marcado com dado de saúde, para não pegar outros códigos. */
+    public const CID_ISOLADO = '/\b[A-TV-Z]\d{2}\.\d\b/u';
 
     /**
      * @return array{texto: string, ocorrencias: array<string, int>}
      */
-    public function tarjar(string $texto): array
+    public function tarjar(string $texto, bool $saude = false): array
     {
+        // Byte inválido do OCR faria as expressões com /u falharem: saneia antes e, se ainda falhar, PARA.
+        $texto = mb_scrub($texto, 'UTF-8');
         $ocorrencias = [];
-        foreach (self::PADROES as $tipo => $padrao) {
-            $texto = preg_replace_callback($padrao, function (array $m) use ($tipo, &$ocorrencias) {
-                if ($tipo === 'CPF' && ! str_contains($m[0], '.') && ! self::cpfValido($m[0])) {
+        $padroes = self::PADROES + ($saude ? ['CID isolado' => self::CID_ISOLADO] : []);
+        foreach ($padroes as $tipo => $padrao) {
+            $rotulo = $tipo === 'CID isolado' ? 'CID' : $tipo;
+            $resultado = preg_replace_callback($padrao, function (array $m) use ($tipo, $rotulo, &$ocorrencias) {
+                if ($tipo === 'CPF' && preg_match('/^\d{11}$/', $m[0]) && ! self::cpfValido($m[0])) {
                     return $m[0]; // 11 dígitos soltos só são CPF se o dígito verificador conferir
                 }
-                $ocorrencias[$tipo] = ($ocorrencias[$tipo] ?? 0) + 1;
+                $ocorrencias[$rotulo] = ($ocorrencias[$rotulo] ?? 0) + 1;
 
-                return '[tarjado: '.$tipo.']';
-            }, $texto) ?? $texto;
+                return '[tarjado: '.$rotulo.']';
+            }, $texto);
+            if ($resultado === null) {
+                // Falha fechada: sem tarja garantida, não há versão pública.
+                throw new RegraArquivistica('A tarja automática falhou ('.preg_last_error_msg().'). A versão pública não foi gerada.');
+            }
+            $texto = $resultado;
         }
 
         return ['texto' => $texto, 'ocorrencias' => $ocorrencias];
@@ -80,7 +93,7 @@ class Tarja
         $partes = [];
         $ocorrencias = [];
         foreach ($volume->paginas()->whereNotNull('ordem_no_pdf')->get(['numero_folha', 'lado', 'texto_ocr']) as $p) {
-            $r = $this->tarjar((string) $p->texto_ocr);
+            $r = $this->tarjar((string) $p->texto_ocr, (bool) $dossie->contem_dado_saude);
             $rotulo = 'fl. '.$p->numero_folha.($p->lado === 'verso' ? ' v.' : '');
             $partes[] = '['.$rotulo.']'."\n".$r['texto'];
             foreach ($r['ocorrencias'] as $tipo => $n) {
@@ -105,11 +118,27 @@ class Tarja
         if ($versao->publicada) {
             throw new RegraArquivistica('Esta versão já está publicada.');
         }
-        if ($versao->volume->dossie->sigilo === 'sigiloso') {
-            throw new RegraArquivistica('Processo sigiloso não vai ao portal.');
+        $dossie = $versao->volume->dossie;
+        if ($dossie->sigilo !== 'publico' || $dossie->contem_dado_saude) {
+            throw new RegraArquivistica('Só processo público e sem dado de saúde vai ao portal. Para restrito, entregue a versão tarjada ao solicitante.');
         }
         $versao->update(['publicada' => true, 'revisado_por' => $revisor->id]);
         Auditoria::registrar($revisor->id, 'lai.publicada', 'volume:'.$versao->volume_id, ['versao' => $versao->id, 'hash_texto' => $versao->hash_texto]);
+
+        return $versao;
+    }
+
+    /** Tira do portal sem apagar: a versão continua guardada e a retirada fica na auditoria. */
+    public function despublicar(VersaoTarjada $versao, User $usuario, string $motivo): VersaoTarjada
+    {
+        if (! $versao->publicada) {
+            throw new RegraArquivistica('Esta versão não está publicada.');
+        }
+        if (mb_strlen(trim($motivo)) < 10) {
+            throw new RegraArquivistica('Informe o motivo da retirada com pelo menos 10 caracteres.');
+        }
+        $versao->update(['publicada' => false]);
+        Auditoria::registrar($usuario->id, 'lai.despublicada', 'volume:'.$versao->volume_id, ['versao' => $versao->id, 'motivo' => trim($motivo)]);
 
         return $versao;
     }

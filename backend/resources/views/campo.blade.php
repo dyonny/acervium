@@ -16,7 +16,7 @@
         <p id="sem-camera" class="ajuda" hidden>Este navegador não lê QR pela câmera. Digite o código.</p>
     </div>
 
-    <form id="form-qr" class="filtros" aria-label="Código do QR">
+    <form id="form-qr" class="filtros" aria-label="Consultar caixa pelo QR">
         <div class="campo">
             <label for="token">Código do QR</label>
             <input id="token" name="token" type="text" autocomplete="off" spellcheck="false" maxlength="600" required aria-describedby="token-ajuda">

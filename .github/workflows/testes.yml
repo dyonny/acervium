@@ -98,6 +98,15 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
           php artisan migrate --force
+          # Acervo fictício de demonstração (sem o UsuariosSeeder: os usuários de teste vêm do script abaixo).
+          for s in OrgaoSeeder TiposDocumentaisSeeder EstruturaSeeder ClassesSeeder DossiesSeeder GestaoSeeder; do
+            php artisan db:seed --class="$s" --force
+          done
+          # Chave dos QR desta execução, igual no servidor e no teste da leitura de caixa.
+          QR="$(openssl rand -hex 16)"
+          echo "::add-mask::$QR"
+          sed -i "s/^ACERVIUM_QR_CHAVE=.*/ACERVIUM_QR_CHAVE=$QR/" .env
+          echo "E2E_QR_CHAVE=$QR" >> "$GITHUB_ENV"
           nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/servidor.log 2>&1 &
           for i in $(seq 1 30); do
             curl -s -o /dev/null http://127.0.0.1:8000/entrar && break

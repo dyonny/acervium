@@ -38,6 +38,17 @@ class LaiTest extends TestCase
         $this->assertStringContainsString('Processo 0123/2014', $r['texto']);
         $this->assertStringContainsString('2026-10-14', $r['texto']);
         $this->assertTrue(Tarja::cpfValido('529.982.247-25'));
+
+        // Formatos que escapavam (revisão de segurança): quebra de linha, espaços, +55, e-mail com espaço, SUS sem espaço.
+        $r2 = $t->tarjar("CPF 123.456.\n789-09; tel. (11) 3333 4444 e +55 11 91234 5678; joao @ exemplo.com; CNS 898001234567890.");
+        $this->assertSame(['E-mail' => 1, 'Cartão SUS' => 1, 'CPF' => 1, 'Telefone' => 2], $r2['ocorrencias']);
+        // CID solto só em dossiê com dado de saúde.
+        $this->assertSame([], $t->tarjar('Código J45.0 do inventário.')['ocorrencias']);
+        $this->assertSame(['CID' => 1], $t->tarjar('Diagnóstico J45.0.', saude: true)['ocorrencias']);
+        // Byte inválido do OCR não desliga a tarja (antes, a regex falhava e o texto passava sem tarja).
+        $r3 = $t->tarjar("Paciente com CID J45 e RG 12.345.678-9 \xff fim");
+        $this->assertSame(['RG' => 1, 'CID' => 1], $r3['ocorrencias']);
+        $this->assertStringNotContainsString('12.345.678-9', $r3['texto']);
         $this->assertFalse(Tarja::cpfValido('529.982.247-26'));
     }
 
@@ -84,6 +95,9 @@ class LaiTest extends TestCase
         // Antes de publicar, o portal não mostra.
         $this->get('/transparencia/'.$v['versao'])->assertNotFound();
         $this->actingAs($this->usuario('ouvidoria'))->postJson('/api/lai/versoes/'.$v['versao'].'/publicacao')->assertForbidden();
+        // Restrito não vai ao portal (a versão tarjada é entregue ao solicitante); só público e sem dado de saúde.
+        $this->actingAs($gestora)->postJson('/api/lai/versoes/'.$v['versao'].'/publicacao')->assertStatus(422);
+        $this->dossie('PA-0310-2017')->update(['sigilo' => 'publico']);
         $this->actingAs($gestora)->postJson('/api/lai/versoes/'.$v['versao'].'/publicacao')->assertOk()->assertJsonPath('publicada', true);
         $this->actingAs($gestora)->postJson('/api/lai/versoes/'.$v['versao'].'/publicacao')->assertStatus(422);
 
@@ -94,5 +108,14 @@ class LaiTest extends TestCase
         $pagina = $this->get('/transparencia/'.$v['versao'])->assertOk();
         $pagina->assertSee('[tarjado: CPF]')->assertDontSee('529.982.247-25')->assertDontSee('fiscal@exemplo.com');
         $pagina->assertSee('Demonstração – dados fictícios');
+
+        // Se o processo passar a ter dado de saúde, some do portal na hora; retirar não apaga a versão.
+        $this->dossie('PA-0310-2017')->update(['contem_dado_saude' => true]);
+        $this->get('/transparencia/'.$v['versao'])->assertNotFound();
+        $this->dossie('PA-0310-2017')->update(['contem_dado_saude' => false]);
+        $this->actingAs($gestora)->postJson('/api/lai/versoes/'.$v['versao'].'/retirada', ['motivo' => 'Revisão pediu nova tarja manual.'])->assertOk()->assertJsonPath('publicada', false);
+        auth()->logout();
+        $this->get('/transparencia/'.$v['versao'])->assertNotFound();
+        $this->assertNotNull(VersaoTarjada::query()->find($v['versao']));
     }
 }

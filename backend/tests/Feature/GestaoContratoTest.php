@@ -79,9 +79,12 @@ class GestaoContratoTest extends TestCase
         $this->assertStringContainsString('PA-0512-2020', $porCriterio['imagem'][0]['rotulo_b']);
         $this->assertCount(1, $porCriterio['texto']);
 
-        // Gestora de outra secretaria só vê o público: o par com o restrito de Assistência Social some.
+        // Gestão do contrato cruza todas as secretarias: gestora presa a uma secretaria não entra.
         $outra = $this->usuario('gestora', 'SEFIN');
-        $this->assertFalse(collect($this->actingAs($outra)->getJson('/api/gestao/duplicatas')->json('pares'))->contains(fn ($p) => in_array('imagem', $p['criterios'], true)));
+        foreach (['/api/gestao/duplicatas', '/api/gestao/medicao?competencia=2026-10', '/api/gestao/produtividade', '/api/gestao/alertas', '/api/gestao/exportacoes'] as $rota) {
+            $this->actingAs($outra)->getJson($rota)->assertForbidden();
+        }
+        $this->actingAs($outra)->postJson('/api/gestao/exportacoes')->assertForbidden();
     }
 
     public function test_alertas_de_guarda_lai_e_emprestimo_e_resolucao(): void
@@ -149,6 +152,10 @@ class GestaoContratoTest extends TestCase
         $this->assertCount(6, $rel['volumes']);
         $this->assertNotEmpty($rel['assinatura']['assinatura'] ?? $rel['assinatura']);
         $this->assertTrue($disco->exists($d['caminho'].'.relatorio-devolucao.json'));
+        // Gravado uma vez: pedir de novo devolve o mesmo relatório, mesmo que o acervo mude depois do pacote.
+        $this->dossie('PA-0458-2019')->update(['assunto' => 'Assunto alterado depois do pacote']);
+        $this->assertSame($rel['hash_relatorio_sha256'], $this->actingAs($gestora)->postJson('/api/gestao/exportacoes/'.$d['id'].'/relatorio-devolucao')->json('hash_relatorio_sha256'));
+        $this->assertSame(1, Auditoria::query()->where('acao', 'devolucao.relatorio')->count());
         $this->assertSame(1, Auditoria::query()->where('acao', 'devolucao')->count());
         $this->actingAs($this->usuario('consulta'))->postJson('/api/gestao/exportacoes')->assertForbidden();
     }

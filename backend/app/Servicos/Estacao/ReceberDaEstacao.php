@@ -8,6 +8,7 @@ use App\Models\Estacao;
 use App\Models\RecebimentoEstacao;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -44,17 +45,18 @@ class ReceberDaEstacao
     public function receber(array $campos, UploadedFile $arquivo, ?string $ip = null): array
     {
         $estacao = Estacao::query()->where('codigo', (string) ($campos['estacao'] ?? ''))->first();
-        $recusar = function (string $motivo) use ($campos, $ip) {
-            Auditoria::registrar(null, 'estacao.recusado', 'estacao:'.mb_substr((string) ($campos['estacao'] ?? '?'), 0, 40), ['motivo' => $motivo, 'id_local' => mb_substr((string) ($campos['id_local'] ?? ''), 0, 64)], $ip);
+        // Só envio de estação conhecida e com assinatura válida vai para a trilha (imutável); o resto vai para o log,
+        // para ninguém de fora encher a auditoria. A resposta é a mesma nos dois casos (não revela quais estações existem).
+        $recusar = function (string $motivo) use ($campos, $ip, &$estacao) {
+            Auditoria::registrar(null, 'estacao.recusado', 'estacao:'.$estacao->codigo, ['motivo' => $motivo, 'id_local' => mb_substr((string) ($campos['id_local'] ?? ''), 0, 64)], $ip);
 
             return new RegraArquivistica($motivo);
         };
-        if (! $estacao || ! $estacao->ativa) {
-            throw $recusar('Estação desconhecida ou desativada.');
-        }
-        $esperada = self::assinar($campos, $estacao->chave);
-        if (! is_string($campos['assinatura'] ?? null) || ! hash_equals($esperada, $campos['assinatura'])) {
-            throw $recusar('Assinatura do envio inválida.');
+        $esperada = self::assinar($campos, $estacao?->ativa ? $estacao->chave : str_repeat('0', 64));
+        if (! $estacao || ! $estacao->ativa || ! is_string($campos['assinatura'] ?? null) || ! hash_equals($esperada, $campos['assinatura'])) {
+            Log::warning('Envio de estação recusado: assinatura ou estação inválida.', ['ip' => $ip]);
+
+            throw new RegraArquivistica('Envio não autenticado: estação ou assinatura inválida.');
         }
         try {
             $momento = Carbon::parse((string) $campos['momento']);
@@ -80,6 +82,13 @@ class ReceberDaEstacao
         $caminhoTemp = $arquivo->getRealPath();
         if ($caminhoTemp === false || filesize($caminhoTemp) !== (int) $campos['bytes'] || ! hash_equals((string) $campos['sha256'], hash_file('sha256', $caminhoTemp))) {
             throw $recusar('O arquivo chegou diferente do que a estação declarou (tamanho ou SHA-256).');
+        }
+        // O conteúdo precisa ser de fato PDF ou TIFF (assinatura mágica), não só a extensão declarada.
+        $inicio = (string) file_get_contents($caminhoTemp, false, null, 0, 5);
+        $ehPdf = str_starts_with($inicio, '%PDF-');
+        $ehTiff = str_starts_with($inicio, "II*\0") || str_starts_with($inicio, "MM\0*");
+        if (($extensao === 'pdf' && ! $ehPdf) || ($extensao !== 'pdf' && ! $ehTiff)) {
+            throw $recusar('O conteúdo do arquivo não é '.($extensao === 'pdf' ? 'PDF' : 'TIFF').'.');
         }
 
         // Nome no servidor = SHA-256 (nunca o nome enviado), dentro da pasta da estação.

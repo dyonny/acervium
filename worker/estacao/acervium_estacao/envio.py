@@ -11,6 +11,7 @@ import json
 import mimetypes
 import uuid
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,7 +30,9 @@ class Recusado(Exception):
 
 class EnviadorHttp:
     def __init__(self, url: str, codigo: str, chave: str, timeout: float = 60.0):
-        if not url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+        partes = urllib.parse.urlsplit(url)
+        local = partes.scheme == "http" and partes.hostname in {"127.0.0.1", "localhost"}
+        if partes.scheme != "https" and not local:
             raise ValueError("Use HTTPS para falar com o servidor (HTTP só para teste local).")
         self.url = url.rstrip("/") + "/api/estacao/recebimentos"
         self.codigo = codigo
@@ -76,7 +79,9 @@ def _multipart(campos: dict[str, str], arquivo: Path) -> tuple[bytes, str]:
     for nome, valor in campos.items():
         partes.append(f'--{fronteira}\r\nContent-Disposition: form-data; name="{nome}"\r\n\r\n{valor}\r\n'.encode("utf-8"))
     tipo = mimetypes.guess_type(arquivo.name)[0] or "application/octet-stream"
-    partes.append(f'--{fronteira}\r\nContent-Disposition: form-data; name="conteudo"; filename="{arquivo.name}"\r\nContent-Type: {tipo}\r\n\r\n'.encode("utf-8"))
+    # O servidor ignora este nome (usa o campo "arquivo" e o SHA-256); ainda assim, sem aspas nem quebra de linha.
+    nome = "".join(c for c in arquivo.name if c not in '"\r\n\\')
+    partes.append(f'--{fronteira}\r\nContent-Disposition: form-data; name="conteudo"; filename="{nome}"\r\nContent-Type: {tipo}\r\n\r\n'.encode("utf-8"))
     partes.append(arquivo.read_bytes())
     partes.append(f"\r\n--{fronteira}--\r\n".encode("utf-8"))
     return b"".join(partes), f"multipart/form-data; boundary={fronteira}"

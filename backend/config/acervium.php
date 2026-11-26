@@ -83,6 +83,12 @@ return [
             'perfis' => ['admin'],
         ],
         [
+            'chave' => 'campo',
+            'rotulo' => 'Leitura de caixa',
+            'rota' => 'campo',
+            'perfis' => ['gestora', 'operador', 'admin'],
+        ],
+        [
             'chave' => 'prototipo',
             'rotulo' => 'Protótipo',
             'caminho' => '/prototipo',

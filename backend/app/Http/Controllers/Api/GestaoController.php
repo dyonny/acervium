@@ -24,8 +24,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Gestão do contrato e da captura (seções 12 e 13): controle de imagem, amostragem, produtividade, boletim
- * de medição, duplicatas, alertas, exportação BagIt e devolução do acervo. Só gestora e admin (alertas:
- * também ouvidoria e comissão, cada uma vendo os seus). Regra violada vira 422 com a mensagem para o usuário.
+ * de medição, duplicatas, alertas, exportação BagIt e devolução do acervo. Só gestora e admin do ÓRGÃO INTEIRO
+ * (sem secretaria definida), porque estas visões cruzam todas as secretarias; alertas: também ouvidoria e comissão,
+ * cada uma vendo os seus. O controle de imagem segue a permissão do dossiê. Regra violada vira 422.
  */
 class GestaoController extends Controller
 {
@@ -51,7 +52,7 @@ class GestaoController extends Controller
 
     public function sortearAmostra(Request $request, string $codigo, ConferenciaAmostral $amostral): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $dados = $request->validate(['confianca' => ['nullable', 'numeric', 'between:0.8,0.999'], 'taxa_tolerada' => ['nullable', 'numeric', 'between:0.005,0.2']]);
         $lote = $this->lote($request, $codigo);
 
@@ -64,7 +65,7 @@ class GestaoController extends Controller
 
     public function decidirAmostra(Request $request, int $id, ConferenciaAmostral $amostral): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $dados = $request->validate(['erros' => ['required', 'integer', 'min:0']]);
         $amostra = Amostragem::query()->with('lote.fundo')->findOrFail($id);
         abort_unless($amostra->lote->fundo->orgao_id === $this->orgaoDo($request), 404);
@@ -74,7 +75,7 @@ class GestaoController extends Controller
 
     public function produtividade(Request $request, Produtividade $produtividade): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $dados = $request->validate(['de' => ['nullable', 'date'], 'ate' => ['nullable', 'date']]);
         $de = isset($dados['de']) ? Carbon::parse($dados['de']) : Carbon::today()->subDays(30);
         $ate = isset($dados['ate']) ? Carbon::parse($dados['ate']) : Carbon::today();
@@ -88,7 +89,7 @@ class GestaoController extends Controller
 
     public function medicao(Request $request, BoletimMedicao $boletim): JsonResponse|Response
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $dados = $request->validate(['competencia' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'], 'formato' => ['nullable', 'in:json,csv']]);
         [$ano, $mes] = array_map('intval', explode('-', $dados['competencia']));
         $resultado = $boletim->gerar($this->orgaoDo($request), $ano, $mes);
@@ -106,7 +107,7 @@ class GestaoController extends Controller
 
     public function duplicatas(Request $request, Duplicatas $duplicatas): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $pares = $duplicatas->encontrar($request->user());
         Auditoria::registrar($request->user()->id, 'duplicatas.consultadas', null, ['pares' => count($pares)], $request->ip());
 
@@ -115,7 +116,7 @@ class GestaoController extends Controller
 
     public function alertas(Request $request): JsonResponse
     {
-        $this->exigirPerfil($request, ['gestora', 'admin', 'ouvidoria', 'comissao']);
+        $this->exigirGestaoDoOrgao($request, ['gestora', 'admin', 'ouvidoria', 'comissao']);
         $tipos = match ($request->user()->perfil) {
             'ouvidoria' => ['lai_a_vencer', 'lai_vencido'],
             'comissao' => ['guarda_vencida', 'guarda_a_vencer'],
@@ -131,14 +132,14 @@ class GestaoController extends Controller
 
     public function gerarAlertas(Request $request, Alertas $alertas): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
 
         return response()->json(['por_tipo' => $alertas->gerar($this->orgaoDo($request))]);
     }
 
     public function exportar(Request $request, PacoteBagit $bagit): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $dados = $request->validate(['finalidade' => ['nullable', 'in:exportacao,devolucao']]);
 
         return $this->regra(fn () => $this->pacote($bagit->gerar($this->orgaoDo($request), $request->user(), $dados['finalidade'] ?? 'exportacao', $request->ip())), 201);
@@ -146,7 +147,7 @@ class GestaoController extends Controller
 
     public function exportacoes(Request $request): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
 
         return response()->json(['pacotes' => PacoteExportacao::query()->where('orgao_id', $this->orgaoDo($request))->latest('id')->limit(50)->get()
             ->map(fn (PacoteExportacao $p) => $this->pacote($p))->all()]);
@@ -154,10 +155,10 @@ class GestaoController extends Controller
 
     public function relatorioDevolucao(Request $request, int $id, PacoteBagit $bagit): JsonResponse
     {
-        $this->exigirPerfil($request, self::GESTAO);
+        $this->exigirGestaoDoOrgao($request);
         $pacote = PacoteExportacao::query()->where('orgao_id', $this->orgaoDo($request))->findOrFail($id);
 
-        return $this->regra(fn () => $bagit->relatorioDevolucao($pacote));
+        return $this->regra(fn () => $bagit->relatorioDevolucao($pacote, $request->user()));
     }
 
     private function pacote(PacoteExportacao $p): array

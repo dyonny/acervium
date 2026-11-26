@@ -81,8 +81,9 @@ class Custodia
                 MovimentacaoCaixa::query()->create(['caixa_id' => $caixa->id, 'tipo' => 'emprestimo', 'usuario_id' => $usuario->id,
                     'observacao' => mb_substr('Retirada por '.$retiradoPor.' ('.$dossie->codigo.')', 0, 255), 'ocorrido_em' => Carbon::now()]);
             }
+            // O nome de quem retirou fica no empréstimo; a trilha guarda só o número do empréstimo.
             Auditoria::registrar($usuario->id, 'original.retirado', 'dossie:'.$dossie->codigo, [
-                'caixa' => $caixa?->codigo, 'retirado_por' => $retiradoPor, 'devolucao_prevista' => $prevista?->toDateString(),
+                'caixa' => $caixa?->codigo, 'emprestimo' => $emprestimo->id, 'devolucao_prevista' => $prevista?->toDateString(),
             ], $ip);
 
             return $emprestimo;
@@ -104,7 +105,7 @@ class Custodia
                 MovimentacaoCaixa::query()->create(['caixa_id' => $caixa->id, 'tipo' => 'devolucao', 'usuario_id' => $usuario->id,
                     'observacao' => mb_substr('Devolvida por '.$emprestimo->retirado_por.' ('.$dossie->codigo.')', 0, 255), 'ocorrido_em' => Carbon::now()]);
             }
-            Auditoria::registrar($usuario->id, 'original.devolvido', 'dossie:'.$dossie->codigo, ['caixa' => $caixa?->codigo, 'retirado_por' => $emprestimo->retirado_por], $ip);
+            Auditoria::registrar($usuario->id, 'original.devolvido', 'dossie:'.$dossie->codigo, ['caixa' => $caixa?->codigo, 'emprestimo' => $emprestimo->id], $ip);
 
             return $emprestimo;
         });

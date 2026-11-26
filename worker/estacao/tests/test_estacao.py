@@ -162,8 +162,9 @@ class EnvioHttpTest(Base):
             EnviadorHttp("http://127.0.0.1:9", "EST-TESTE-01", CHAVE, timeout=2).enviar(self.captura)
 
     def test_http_sem_tls_so_em_teste_local(self):
-        with self.assertRaises(ValueError):
-            EnviadorHttp("http://acervium.exemplo.gov.br", "EST", CHAVE)
+        for url in ("http://acervium.exemplo.gov.br", "http://localhost.exemplo.com", "http://127.0.0.1.exemplo.com", "ftp://127.0.0.1"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                EnviadorHttp(url, "EST", CHAVE)
 
 
 if __name__ == "__main__":

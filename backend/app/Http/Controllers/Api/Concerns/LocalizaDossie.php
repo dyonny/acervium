@@ -30,6 +30,18 @@ trait LocalizaDossie
         abort_unless($u && $u->ativo && in_array($u->perfil, $perfis, true), 403);
     }
 
+    /**
+     * Gestão do contrato (exportação, medição, produtividade, alertas, amostragem): enxerga o órgão inteiro,
+     * inclusive sigilosos de todas as secretarias. Por isso só para quem não está preso a uma secretaria.
+     *
+     * @param list<string> $perfis
+     */
+    protected function exigirGestaoDoOrgao(Request $request, array $perfis = ['gestora', 'admin']): void
+    {
+        $this->exigirPerfil($request, $perfis);
+        abort_unless($request->user()->fundo_id === null, 403);
+    }
+
     protected function dossieVisivel(Request $request, string $codigo): Dossie
     {
         $dossie = Dossie::query()->where('codigo', $codigo)->where('orgao_id', $this->orgaoDo($request))->first();

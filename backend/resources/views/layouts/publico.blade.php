@@ -15,6 +15,7 @@
         </a>
         <nav class="navegacao-topo" aria-label="Principal">
             <a href="{{ route('apresentacao') }}">Apresentação</a>
+            <a href="{{ route('transparencia') }}">Portal da transparência</a>
             <a href="{{ route('termos-lai') }}">Prazos da LAI</a>
             <a class="botao" href="{{ route('entrar') }}">Entrar</a>
         </nav>

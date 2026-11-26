@@ -29,6 +29,9 @@ class Duplicatas
     /** Mais páginas que isto com o mesmo texto é modelo de formulário, não cópia: o grupo é ignorado. */
     public const MAX_GRUPO_TEXTO = 10;
 
+    /** Faixa de dHash compartilhada por mais páginas que isto é ignorada (branco, capa padrão). */
+    public const MAX_GRUPO_IMAGEM = 50;
+
     /** @return list<array<string, mixed>> */
     public function encontrar(User $usuario, int $limite = 200): array
     {
@@ -52,6 +55,9 @@ class Duplicatas
         }
         foreach ($faixas as $grupo) {
             $n = count($grupo);
+            if ($n > self::MAX_GRUPO_IMAGEM) {
+                continue; // faixa comum demais (páginas em branco, capas): não é cópia, e o par a par explodiria
+            }
             for ($i = 0; $i < $n; $i++) {
                 for ($j = $i + 1; $j < $n; $j++) {
                     $d = self::hamming($grupo[$i]->dhash, $grupo[$j]->dhash);

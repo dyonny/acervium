@@ -74,17 +74,27 @@ class EstacaoTest extends TestCase
             'mensagem antiga (reenvio)' => $this->envio(extra: ['momento' => Carbon::now()->subHour()->toIso8601String()]),
             'arquivo diferente do declarado' => (function () { [$c] = $this->envio(); return [$c, UploadedFile::fake()->createWithContent('x.pdf', '%PDF-1.4 outro conteúdo')]; })(),
             'tipo não aceito' => $this->envio(extra: ['arquivo' => 'programa.exe']),
+            'extensão PDF com conteúdo que não é PDF' => $this->envio('MZ executável disfarçado'),
             'estação desconhecida' => $this->envio(extra: ['estacao' => 'EST-NAO-EXISTE']),
         ];
         foreach ($tentativas as $caso => [$campos, $arquivo]) {
             $this->post('/api/estacao/recebimentos', $campos + ['conteudo' => $arquivo], ['Accept' => 'application/json'])->assertStatus(422);
             $this->assertSame(0, RecebimentoEstacao::query()->count(), $caso);
         }
-        $this->assertSame(count($tentativas), Auditoria::query()->where('acao', 'estacao.recusado')->count());
+        // Sem autenticação válida (chave errada, estação desconhecida) não entra na trilha imutável: vai para o log.
+        $this->assertSame(count($tentativas) - 2, Auditoria::query()->where('acao', 'estacao.recusado')->count());
 
+        // Estação desconhecida, desativada ou assinatura errada: a mesma resposta (não revela quais estações existem).
+        $mensagem = 'Envio não autenticado: estação ou assinatura inválida.';
+        [$c1, $a1] = $this->envio(extra: ['estacao' => 'EST-NAO-EXISTE']);
+        $this->post('/api/estacao/recebimentos', $c1 + ['conteudo' => $a1], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonPath('message', $mensagem);
         Estacao::query()->update(['ativa' => false]);
         [$campos, $arquivo] = $this->envio();
-        $this->post('/api/estacao/recebimentos', $campos + ['conteudo' => $arquivo], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonPath('message', 'Estação desconhecida ou desativada.');
+        $this->post('/api/estacao/recebimentos', $campos + ['conteudo' => $arquivo], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonPath('message', $mensagem);
+        // Separador da linha assinada não pode aparecer nos campos.
+        Estacao::query()->update(['ativa' => true]);
+        [$c2, $a2] = $this->envio(extra: ['lote' => 'LT|X']);
+        $this->post('/api/estacao/recebimentos', $c2 + ['conteudo' => $a2], ['Accept' => 'application/json'])->assertStatus(422);
     }
 
     public function test_comando_cadastra_estacao_e_mostra_o_segredo_uma_vez(): void
