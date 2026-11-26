@@ -1096,11 +1096,11 @@ V.digitalizacao=()=>ph('Digitalização','Lotes, processos e documentos passam p
  <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
 
 V.captura=()=>ph('Captura digital','Documentos que já nascem digitais entram por upload, e-mail institucional ou pela API de outros sistemas.')+
- `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; a IA sugere tipo e metadados para você confirmar.'],['E-mail institucional','arquivo@rosario.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
- <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão da IA</th><th class="r">Situação</th></tr></thead><tbody>
- <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag ia">IA</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
- <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag ia">IA</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
- <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag ia">IA</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de 85%</span></td></tr></tbody></table></div>`;
+ `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; o sistema sugere tipo e destino pelas regras do órgão para você confirmar.'],['E-mail institucional','arquivo@rosario.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão (regras do órgão)</th><th class="r">Situação</th></tr></thead><tbody>
+ <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag">Regra</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag">Regra</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag">Regra</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de ${Math.round(ORG.limite*100)}%</span></td></tr></tbody></table></div>`;
 
 V.gestao=()=>ph('Gestão arquivística','Plano de classificação, tabela de temporalidade e eliminação com aprovação da comissão.')+
  `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados'],['010.6','Assessoria jurídica']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras, urbanismo e meio ambiente',[['040.3','Licenciamento de obras'],['040.5','Licenciamento ambiental']]],['050','Orçamento, finanças e controle',[['050.2','Execução da despesa'],['050.6','Controle interno']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]],['080','Agricultura',[['080.2','Fomento agropecuário']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
@@ -1341,7 +1341,7 @@ V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
   ${metaHTML(d)}</div></div>`};
 function metaHTML(d){const ms=SERVIDOR.metadados(d.id)||[];const pend=ms.filter(m=>m[1]==null||!m[3]);const gestor=SESS().k==='gestor';
  const cel=m=>m[1]==null?'<span class="tag bad">Faltando</span>':m[0].startsWith('Hash')?`<span class="mono hash" data-hash>calculando…</span>`:esc(m[1]);
- const orig=m=>m[2]==='IA'?(m[3]?'<span class="hint">IA, confirmado</span>':'<span class="tag ia">IA · a confirmar</span>'):m[2]==='Importação'?'<span class="tag warn">Importação · não conferido</span>':`<span class="hint">${esc(m[2])}</span>`;
+ const orig=m=>m[2]==='IA'?(m[3]?'<span class="hint">'+(MODULOS.ia?'IA':'Regras do órgão')+', confirmado</span>':'<span class="tag ia">'+(MODULOS.ia?'IA':'Regras do órgão')+' · a confirmar</span>'):m[2]==='Importação'?'<span class="tag warn">Importação · não conferido</span>':`<span class="hint">${esc(m[2])}</span>`;
  const situ=d.st==='cert'?`<span class="tag ok">Congelados na versão certificada</span>`:pend.length?`<span class="tag warn">${pend.length} de 13 pendentes</span>`:'<span class="tag ok">13 de 13 completos</span>';
  return `<div class="box ficha-meta"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Metadados do Decreto 10.278</h2><span class="sp"></span>${situ}</div>
  <table class="meta"><tbody>${ms.map((m,i)=>`<tr><th scope="row">${i+1}. ${esc(m[0])}</th><td>${cel(m)}<br>${orig(m)}</td></tr>`).join('')}</tbody></table>
@@ -1361,7 +1361,7 @@ V.lai=()=>ph('Portal e LAI','Pedidos de informação com prazo legal de 20 dias,
  erroLai()+`<div class="grid g3">${[['Leis e decretos',SERVIDOR.portal('Decreto')],['Atos de pessoal públicos',SERVIDOR.portal('Portaria')],['Atas de conselhos',SERVIDOR.portal('Ata de conselho')]].map(c=>`<div class="box kpi"><div class="l">${c[0]} no portal</div><div class="v">${fmt(c[1])}</div></div>`).join('')}</div>
  <p class="hint" style="margin:8px 0 0">Documentos sigilosos e dados pessoais não aparecem aqui.</p>
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Pedidos de informação</caption><thead><tr><th>Protocolo</th><th>Pedido</th><th>Prazo</th><th>Situação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${LAI.map((l,i)=>{const done=/Respondido|Negado/.test(l.e);const left=l.t-l.d;return `<tr><td class="mono">${l.p}</td><td>${esc(l.q)}</td><td style="min-width:150px">${done?'<span class="hint">encerrado</span>':`<div class="bar ${left<=4?'b':left<=8?'w':''}" aria-hidden="true"><i style="width:${l.d/l.t*100}%"></i></div><span class="hint">${left} dias restantes de ${l.t}</span>`}</td><td>${l.rec?'<span class="tag bad">Recurso em 1ª instância</span><br>':''}${esc(l.e)}</td><td class="r">${done?'':`<button class="btn sm" data-fk="lai-${i}" data-lai="${i}">Responder</button>`}</td></tr>`}).join('')}</tbody></table></div>
- <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Antes de publicar</h2><p class="hint" style="margin:0">A IA marca dados pessoais, mas a tarja só sai depois que uma pessoa revisa página por página. Na dúvida, o documento não é publicado.</p></div><div class="box"><h2>Relatório anual da LAI</h2><p class="hint" style="margin:0">Pedidos recebidos, atendidos, negados e recursos, pronto para publicar no portal de transparência.</p><button class="btn sm" data-soon data-fk="relai" style="margin-top:10px">Gerar relatório 2026</button></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Antes de publicar</h2><p class="hint" style="margin:0">O sistema marca CPFs, RGs e nomes encontrados no texto do OCR, mas a tarja só sai depois que uma pessoa revisa página por página. Na dúvida, o documento não é publicado.</p></div><div class="box"><h2>Relatório anual da LAI</h2><p class="hint" style="margin:0">Pedidos recebidos, atendidos, negados e recursos, pronto para publicar no portal de transparência.</p><button class="btn sm" data-soon data-fk="relai" style="margin-top:10px">Gerar relatório 2026</button></div></div>
  <div class="box" style="margin-top:16px"><h2>Prazos e base legal</h2><dl class="dl">
   <dt>Resposta</dt><dd>20 dias, prorrogáveis por mais 10 com justificativa (Lei 12.527/2011, art. 11).</dd>
   <dt>Graus de sigilo</dt><dd>Reservado: 5 anos · Secreto: 15 anos · Ultrassecreto: 25 anos (art. 24).</dd>
@@ -1434,7 +1434,7 @@ V.relatorios=()=>ph('Relatórios','Números para a gestão, a comissão de avali
 
 /* ----- configurações ----- */
 let cfgTab='organizacao';
-const TABS=[['organizacao','Organização do acervo'],['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
+const TABS=[['organizacao','Organização do acervo'],['ocr','OCR e IA'],['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
 V.configuracoes=()=>ph('Configurações','Defina onde os documentos ficam guardados, conecte outros sistemas e gerencie o acesso pela API.')+
  `<div class="tabs" role="tablist" aria-label="Seções das configurações">${TABS.map(t=>`<button role="tab" id="tab-${t[0]}" aria-controls="cfg" aria-selected="${cfgTab===t[0]}" tabindex="${cfgTab===t[0]?0:-1}" data-fk="tab-${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cfg" role="tabpanel" aria-labelledby="tab-${cfgTab}" tabindex="0">${CFG[cfgTab]()}</div>`;
 const CFG={};
@@ -1468,6 +1468,48 @@ CFG.organizacao=()=>{const d=ORGD||(ORGD={modelo:ORG.modelo,ordem:ORG.ordem.slic
   <div id="orgMsg" aria-live="polite"></div>
   <div class="row"><button type="button" class="btn" data-fk="orgDesc" data-orgdesc="1">Descartar mudanças</button><span class="sp"></span><button class="btn p" data-fk="orgSalvar">Salvar organização</button></div>
  </form>`};
+/* ---- Configurações › OCR e IA (decisão D2; especificação, seções 3.7 a 3.9 e 8) ----
+ OCR com OCRmyPDF + Tesseract é obrigatório e roda no servidor. Os módulos de IA são opcionais, desligados
+ por padrão e intercambiáveis. Sigilosos e saúde nunca saem do servidor, mesmo com IA ligada. */
+const MODS={paddle:false,api:false,img:false};
+const NOMES_MOD={paddle:'Leitura de páginas difíceis (PaddleOCR-VL)',api:'Classificação e extração de metadados por API',img:'Leitura por imagem das páginas com OCR fraco'};
+const NUNCA_SAI={r:false,pii:false};
+const PARALELO={n:8};
+CFG.ocr=()=>`<div class="grid g2" style="align-items:start">
+ <div class="box"><h2>Motor de OCR adotado</h2><table class="meta"><tbody>
+  <tr><th scope="row">OCR</th><td>OCRmyPDF + Tesseract, português (modelo tessdata_best)</td></tr>
+  <tr><th scope="row">Onde roda</th><td>Servidor próprio do Acervium, no Brasil, em CPU</td></tr>
+  <tr><th scope="row">Custo</th><td>Zero por página</td></tr>
+  <tr><th scope="row">Saída</th><td>PDF/A-2 pesquisável e texto por página, com confiança</td></tr>
+  <tr><th scope="row">Situação</th><td><span class="tag ok">Ativo e obrigatório</span></td></tr></tbody></table>
+  <p class="hint">Comando base por volume:</p><pre id="ocrCmd">ocrmypdf -l por --output-type pdfa-2 --rotate-pages \\
+         --optimize 1 --sidecar volume.txt \\
+         entrada.pdf volume_pdfa.pdf</pre>
+  <ul class="perfis-anexo"><li>Só otimização sem perda (--optimize 1), como exige o Decreto 10.278.</li><li>Sem --deskew e sem --clean-final no arquivo certificado: eles alteram a imagem do original.</li><li>Cada volume registra a versão do OCRmyPDF e do Tesseract, o idioma e a data.</li></ul>
+  <label class="f" style="max-width:280px;margin-top:10px">Processos de OCR em paralelo<input class="i" id="ocrPar" data-fk="ocrPar" type="number" min="1" max="64" value="${PARALELO.n}"><span class="hint">Um por núcleo de CPU do servidor.</span></label>
+ </div>
+ <div class="box"><h2>Módulos opcionais de IA</h2><p class="hint">Todos desligados por padrão. Cada módulo é um provedor intercambiável, que pode ser trocado sem mexer no restante do fluxo.</p>
+  <div class="modelos">${[['paddle','Roda no servidor próprio, em GPU. Nada sai do servidor.'],['api','Envia só texto, com CPF, RG, nomes e endereços mascarados. Habilita o modo "Organizado pela IA" no Novo Lote e a busca em linguagem natural.'],['img','Só páginas abaixo do limite de confiança e nunca as da lista abaixo.']].map(([k,d])=>`<label class="opcao opcao-scanner modelo"><input type="checkbox" data-mod="${k}" data-fk="mod-${k}" ${MODS[k]?'checked':''}> <span><b>${NOMES_MOD[k]}</b><span class="hint">${d}</span></span></label>`).join('')}</div>
+  <h3 class="h3" style="margin-top:14px">Nunca saem do servidor</h3>
+  <div class="opcoes"><label class="opcao"><input type="checkbox" checked disabled> Documentos sigilosos (sempre)</label>
+  <label class="opcao"><input type="checkbox" checked disabled> Dados de saúde (sempre)</label>
+  <label class="opcao"><input type="checkbox" data-nunca="r" data-fk="nunca-r" ${NUNCA_SAI.r?'checked':''}> Documentos restritos</label>
+  <label class="opcao"><input type="checkbox" data-nunca="pii" data-fk="nunca-pii" ${NUNCA_SAI.pii?'checked':''}> Documentos com dados pessoais</label></div>
+ </div>
+ <div class="box"><h2>Conferência e separação</h2>
+  <label class="f">Limite de confiança: <b id="limVal">${Math.round(ORG.limite*100)}%</b><input type="range" id="limConf" data-fk="limConf" min="50" max="99" value="${Math.round(ORG.limite*100)}"><span class="hint">Campo abaixo deste valor vai para a conferência humana marcado para conferir.</span></label>
+  <fieldset class="opcoes" style="margin-top:12px"><legend>Modo padrão de separação no Novo Lote</legend>
+   <label class="opcao"><input type="radio" name="sepPadrao" value="separadores" data-fk="sep-sep" ${ORG.separacao==='separadores'?'checked':''}> Com separadores QR</label>
+   <label class="opcao"><input type="radio" name="sepPadrao" value="ia" data-fk="sep-ia" ${ORG.separacao==='ia'?'checked':''} ${MODULOS.ia?'':'disabled'}> Organizado pela IA${MODULOS.ia?'':' <span class="hint" style="display:inline">(exige o módulo de classificação ligado)</span>'}</label>
+  </fieldset></div>
+</div>`;
+function modAplicar(k,ligar){MODS[k]=ligar;MODULOS.ia=MODS.api;if(!MODULOS.ia&&ORG.separacao==='ia')ORG.separacao='separadores';
+ audita('Mudança de configuração','Módulo de IA "'+NOMES_MOD[k]+'" '+(ligar?'ligado':'desligado'));render();toast(NOMES_MOD[k]+(ligar?' ligado.':' desligado.'))}
+function modTrocar(inp){const k=inp.dataset.mod,ligar=inp.checked;
+ if(!ligar){modAplicar(k,false);return}
+ inp.checked=false;
+ const sai=k==='paddle'?'<p>Este módulo roda no servidor próprio. Nada sai do servidor.</p>':'<p>Com o módulo ligado, <b>só texto</b> sai para o provedor, com CPF, RG, nomes e endereços mascarados. Documentos sigilosos e de saúde nunca saem, nem os marcados na lista "Nunca saem do servidor".</p>';
+ confirmaConsequencia('Ligar '+NOMES_MOD[k],sai+'<p class="hint">Dá para desfazer: desligue o módulo a qualquer momento. A mudança fica na auditoria.</p>','Ligar módulo',()=>{closeModal();modAplicar(k,true)})}
 function moveNivel(k,passo){const o=ORGD.ordem,i=o.indexOf(k),j=i+passo;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render()}
 function salvarOrganizacao(){const d=ORGD;if(!d)return;const antes=NOME_MODELO[ORG.modelo]+' ('+ORG.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
  const depois=NOME_MODELO[d.modelo]+' ('+d.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
@@ -1835,7 +1877,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(D.retry!==undefined){const h=HOOKS[+D.retry];h.s='retry';render();setTimeout(()=>{h.s='falha';if(curRoute==='lai'||(curRoute==='configuracoes'&&cfgTab==='api'))render();toast('A ouvidoria ainda não respondeu (HTTP 503). Nova tentativa automática em 15 minutos.')},1500);return}
  if(D.revlink!==undefined){const l=LINKS[+D.revlink];LINKS.splice(+D.revlink,1);render();toast('Acesso de '+l.a+' revogado');return}
  if(D.lai!==undefined){laiModal(+D.lai);return}
- if('confirm' in D){const r=SERVIDOR.confirmar(curId);if(r.status===200){carregar();render();$('[data-fk="certdoc"]')?.focus();toast('Metadados sugeridos pela IA confirmados por '+SESS().nome)}else toast('O servidor recusou a confirmação (HTTP '+r.status+').');return}
+ if('confirm' in D){const r=SERVIDOR.confirmar(curId);if(r.status===200){carregar();render();$('[data-fk="certdoc"]')?.focus();toast('Metadados sugeridos '+(MODULOS.ia?'pela IA':'pelas regras e pelo OCR')+' confirmados por '+SESS().nome)}else toast('O servidor recusou a confirmação (HTTP '+r.status+').');return}
  if('certdoc' in D){const id=curId;reauth('Certificar assina este documento com o certificado da prefeitura e congela os 13 metadados.',async()=>{try{const r=await SERVIDOR.certificar(id);
    if(r.status===422){toast('Certificação recusada pelo servidor. Pendentes: '+r.falta.join('; ')+'.');return}
    if(r.status!==200){toast('O servidor recusou a certificação (HTTP '+r.status+').');return}
@@ -1866,7 +1908,13 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   case 'exportAll':reauth('Exportar o acervo inteiro gera uma cópia completa fora do sistema.',()=>{const r=SERVIDOR.exportarAcervo();if(r.status!==200){toast('Seu perfil não pode exportar o acervo inteiro.');return}
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
   case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
+document.addEventListener('input',e=>{if(e.target.id==='limConf'){const l=$('#limVal');l&&(l.textContent=e.target.value+'%')}});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(D.mod){modTrocar(t);return}
+ if(D.nunca){NUNCA_SAI[D.nunca]=t.checked;audita('Mudança de configuração','Nunca saem do servidor: '+(D.nunca==='r'?'documentos restritos':'documentos com dados pessoais')+(t.checked?' incluídos':' retirados'));toast('Lista de proteção atualizada.');return}
+ if(t.id==='limConf'){ORG.limite=+t.value/100;audita('Mudança de configuração','Limite de confiança: '+t.value+'%');toast('Limite de confiança: '+t.value+'%.');return}
+ if(t.id==='ocrPar'){const n=Math.max(1,Math.min(64,parseInt(t.value,10)||1));PARALELO.n=n;t.value=n;audita('Mudança de configuração','OCR em paralelo: '+n+' processos');toast('OCR em paralelo: '+n+' processos.');return}
+ if(t.name==='sepPadrao'){ORG.separacao=t.value;audita('Mudança de configuração','Modo padrão de separação: '+MODOS_SEP[t.value]);toast('Modo padrão de separação: '+MODOS_SEP[t.value]+'.');return}
  if(D.capa){CAPA[D.capa]=t.value;if(D.capa==='tipo')CAPA.ref='';render();return}
  if(t.name==='orgm'&&ORGD){ORGD.modelo=t.value;render();return}
  if(t.id==='audAc'){AUD_F=t.value;$('#audOut').innerHTML=audTabela();return}
