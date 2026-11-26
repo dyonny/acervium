@@ -288,6 +288,14 @@ fieldset[disabled] .niveis li{opacity:.6;cursor:default}
 .qr{width:140px;height:140px;flex:none}
 .fq-ass{margin-top:auto;font-size:10px;word-break:break-all;color:#333}
 .fq-rod{font-size:12px;color:#333;border-top:1px dashed #999;padding-top:8px;margin:8px 0 0}
+.conf{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.conf{grid-template-columns:minmax(0,1fr)}}
+.tn .nm small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.contagem{display:flex;gap:28px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r);margin:8px 0}
+.contagem .l{display:block;font-size:12px;color:var(--mut)}
+.contagem b{font-size:24px;font-variant-numeric:tabular-nums}
+.contagem.confere{background:var(--ok-soft)}.contagem.diverge{background:var(--bad-soft)}.contagem.justif{background:var(--warn-soft)}
+.conf-campos input{width:100%}
 .folha.branca{align-items:center;justify-content:center;text-align:center;color:var(--mut);background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 10px,var(--surf2) 10px,var(--surf2) 20px)}
 .folha-planta{flex:1;border:2px dashed var(--paper-ln);border-radius:4px;background:linear-gradient(90deg,transparent 49%,var(--paper-ln) 50%,transparent 51%),linear-gradient(transparent 49%,var(--paper-ln) 50%,transparent 51%)}
 .tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
@@ -705,7 +713,9 @@ const PROCS=[
  {id:'PA-0458-2019',numero:'0458/2019',sec:SECS[8],k:'AL',sig:'p',interessado:'José Fictício Ribeiro',assunto:'Alvará de construção residencial, Rua das Palmeiras',ano:2019,
   vols:[{n:1,de:1,ate:86,lidas:85,st:'em_conferencia',lote:'L-0417',dig:'2026-11-22',resp:'Ana Pereira',pecas:[['Requerimento',1,3],['Documentos do imóvel',4,20],['Planta de situação',21,21,'planta'],['Planta baixa',22,22,'planta'],['Memorial descritivo',23,40],['Parecer técnico',41,60],['Alvará expedido',61,86]]}]},
  {id:'PA-0077-2012',numero:'0077/2012',sec:SECS[3],k:'PO',sig:'s',interessado:'Servidor fictício, matrícula 0000',assunto:'Processo administrativo disciplinar',ano:2012,
-  vols:[{n:1,de:1,ate:120,lidas:120,st:'certificado',lote:'L-0399',dig:'2026-09-30',resp:'Rita Moraes',pecas:[['Portaria de instauração',1,2],['Termos de depoimento',3,60],['Relatório da comissão',61,100],['Decisão',101,120]]}]}];
+  vols:[{n:1,de:1,ate:120,lidas:120,st:'certificado',lote:'L-0399',dig:'2026-09-30',resp:'Rita Moraes',pecas:[['Portaria de instauração',1,2],['Termos de depoimento',3,60],['Relatório da comissão',61,100],['Decisão',101,120]]}]},
+ {id:'PA-0512-2020',numero:'0512/2020',sec:SECS[7],k:'CB',sig:'r',interessado:'Ana Fictícia dos Santos',assunto:'Concessão de benefício eventual',ano:2020,
+  vols:[{n:1,de:1,ate:40,lidas:40,st:'em_conferencia',lote:'L-0416',dig:'2026-11-23',resp:'Davi Lima',pecas:[['Requerimento',1,2],['Documentos pessoais',3,15],['Parecer social',16,30],['Decisão',31,40]]}]}];
 PROCS.forEach(p=>p.vols.forEach(v=>{if(v.st==='certificado')v.hash=hashSimulado(p.id+'/'+v.n)}));
 function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas-1;
  for(let f=v.de;f<=Math.min(v.ate,ultima);f++){const pc=v.pecas.find(x=>f>=x[1]&&f<=x[2])||['',0,0];const planta=pc[3]==='planta';
@@ -714,6 +724,17 @@ function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas
   if(f%9===0){ordem++;out.push({folha:f,lado:'verso',ordem,branco:false,perfil:'txt-pb',conf:0.9,texto:`${pc[0]} (continuação). Processo ${p.numero}. Folha ${f}, verso.`})}
   else if(f%5===0)out.push({folha:f,lado:'verso',ordem:null,branco:true,perfil:null,conf:null,texto:''})}
  return out}
+/* ---- Conferência (seção 7, passos 6, 8 e 9; seção 10, regra 5) ----
+ Folhas declaradas × lidas: diferença bloqueia a certificação até alguém justificar.
+ Campos sugeridos pelas regras do órgão e pelo OCR, com confiança; abaixo do limite, vai marcado para conferir. */
+const camposSugeridos=(p,v)=>{const t=TIPOS.find(x=>x.k===p.k);return [
+ {k:'titulo',n:'Título',v:'Processo '+p.numero+', volume '+v.n,conf:0.98,orig:'Capa de processo (QR)'},
+ {k:'assunto',n:'Assunto',v:p.assunto,conf:0.93,orig:'OCR da autuação'},
+ {k:'autor',n:'Autor',v:p.sec,conf:0.97,orig:'Regras do órgão'},
+ {k:'interessado',n:'Interessado',v:p.interessado,conf:0.88,orig:'OCR da autuação'},
+ {k:'data',n:'Data de produção do original',v:'03/'+p.ano,conf:0.72,orig:'OCR da autuação'},
+ {k:'tipo',n:'Tipo documental',v:'Processo administrativo ('+t.n.toLowerCase()+')',conf:0.81,orig:'Regras do órgão'}]};
+const volDe=(id,n)=>{const p=PROCS.find(x=>x.id===id);return p&&pode(p)?p.vols.find(x=>x.n===n)||null:null};
 const resumoProc=p=>({id:p.id,numero:p.numero,sec:p.sec,k:p.k,sig:p.sig,interessado:p.interessado,assunto:p.assunto,ano:p.ano,vols:p.vols.length,
  folhas:p.vols.reduce((a,v)=>a+(v.ate-v.de+1),0),st:p.vols.every(v=>v.st==='certificado')?'certificado':'pendente'});
 return {
@@ -731,6 +752,20 @@ return {
    total++;if(out.length<lim){const pc=v.pecas.find(x=>g.folha>=x[1]&&g.folha<=x[2]);
     out.push({proc:p.id,numero:p.numero,sec:p.sec,sig:p.sig,vol:v.n,folha:g.folha,lado:g.lado,peca:pc?pc[0]:'',texto:g.texto})}})));
   return {termos,folhas:out,total}},
+ /* GET /conferencia: volumes em conferência ou aprovados, só dos processos que o perfil pode ver. */
+ fila:()=>{const out=[];PROCS.filter(pode).forEach(p=>p.vols.forEach(v=>{if(v.st!=='em_conferencia'&&v.st!=='aprovado')return;
+  out.push(structuredClone({proc:p.id,numero:p.numero,assunto:p.assunto,sec:p.sec,sig:p.sig,vol:v.n,de:v.de,ate:v.ate,dec:v.ate-v.de+1,lidas:v.lidas,st:v.st,justificativa:v.justificativa||null,campos:v.campos||camposSugeridos(p,v)}))}));return out},
+ /* POST /volumes/{id}/justificativa: registra quem justificou a diferença de folhas. */
+ justificar:(id,n,motivo,quem)=>{const v=volDe(id,n);if(!v)return {status:404};const m=String(motivo||'').trim();
+  if(m.length<10)return {status:422,erro:'Descreva a diferença com pelo menos 10 caracteres.'};v.justificativa={motivo:m,quem,data:new Date().toISOString()};return {status:200}},
+ /* POST /volumes/{id}/aprovar: só com contagem conferida (ou justificada) e nenhum campo vazio. */
+ aprovar:(id,n,campos)=>{const v=volDe(id,n);if(!v)return {status:404};
+  if(v.lidas!==v.ate-v.de+1&&!v.justificativa)return {status:409,erro:'As folhas declaradas e lidas não batem e não há justificativa.'};
+  if(!Array.isArray(campos)||campos.some(c=>!String(c.v||'').trim()))return {status:422,erro:'Há campo vazio. Volume não certifica com metadado vazio.'};
+  v.campos=campos;v.st='aprovado';return {status:200}},
+ /* POST /volumes/{id}/certificar: hash, assinatura ICP-Brasil (PAdES) e carimbo do tempo; depois o PDF não muda. */
+ certificarVolume:(id,n)=>{const v=volDe(id,n);if(!v)return {status:404};if(v.st!=='aprovado')return {status:409,erro:'O volume precisa ser aprovado na conferência.'};
+  v.st='certificado';v.hash=hashSimulado(id+'/'+n);return {status:200,hash:v.hash}},
  /* GET /processos e GET /processos/{id}: mesma policy dos documentos; sem acesso = 404 igual a inexistente. */
  processos:()=>PROCS.filter(pode).map(p=>structuredClone(resumoProc(p))),
  processo:id=>{const p=PROCS.find(x=>x.id===id);return p&&pode(p)?{status:200,p:structuredClone(p)}:{status:404}},
@@ -849,7 +884,7 @@ let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira'
 let LAI=[{p:'LAI-2026-0091',q:'Cópia do contrato de iluminação pública de 2019',d:16,t:20,e:'Localizado, aguardando tarja'},{p:'LAI-2026-0093',q:'Lista de servidores nomeados em 2013',d:8,t:20,e:'Em busca'},{p:'LAI-2026-0089',q:'Planta do loteamento Jardim Esperança',d:27,t:30,e:'Prorrogado com justificativa'},{p:'LAI-2026-0085',q:'Despesas com combustível em 2025',d:20,t:20,e:'Respondido'},{p:'LAI-2026-0081',q:'Prontuário médico de servidor',d:20,t:20,e:'Negado: informação pessoal (art. 31)',rec:1}];
 let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Justiça — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
 /* Registro de auditoria (simulação). Cada linha: [quando, quem, ação, alvo, IP]. As ações são as opções do filtro. */
-const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação','Mudança de configuração','Juntada'];
+const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação','Mudança de configuração','Juntada','Justificativa de contagem','Aprovação na conferência'];
 const AUD=[['24/11 00:41','Rita Moraes','Certificação','L-0412 · 430 páginas','10.20.4.11'],['23/11 22:15','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 17:08','Ana Pereira','Login','Estação de digitalização 2','10.20.4.23'],['23/11 16:55','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 16:30','João Sousa','Negou acesso','ROS-4D1X-LM8Q · sigiloso','10.20.7.5'],['23/11 15:20','Exportador (SFTP)','Login','Servidor próprio · conta de serviço','10.30.0.2'],['23/11 11:02','Davi Lima','Login','Estação offline da Saúde','10.20.5.14'],['22/11 17:40','Rita Moraes','Exportação','Pacote TCE-2026-14 · 312 documentos','10.20.4.11'],['22/11 09:47','Carlos Mendes','Alteração de sigilo','LE-2026/07 · pedido de revisão de 38 caixas','10.20.4.30'],['22/11 09:12','Márcia Lopes','Negou acesso','LAI-2026-0081 · informação pessoal (art. 31)','10.20.9.2'],['21/11 08:13','Suporte Acervium','Login','Acesso técnico autorizado · chamado 2211','177.45.12.8'],['21/11 08:02','Rita Moraes','Login','Painel do gestor','10.20.4.11'],['20/11 14:26','Paula Reis (TCE-MA)','Login','Pacote TCE-2026-14 · gov.br ouro','187.22.40.9'],['20/11 10:03','Ana Pereira','Visualizou documento','L-0414 · prévia da página 1','10.20.4.23'],['19/11 16:48','Márcia Lopes','Visualizou documento','LAI-2026-0091 · cópia do contrato','10.20.9.2']];
 /* Avisos (Painel e sino). prazo: texto com dias restantes, quando houver. */
 const ALERTAS=()=>[
@@ -1115,7 +1150,7 @@ const dataBR=iso=>iso.split('-').reverse().join('/');
 /* ---- Processos: volumes, peças como índice lateral e visualizador que abre na folha (D3, D4) ----
  Endereço compartilhável: #processo/<id>/<folha>. A busca (seção 11) aponta para esse endereço. */
 const PROC={id:null,vol:1,i:0,pags:[],chave:'',hashAplicado:''};
-const ST_VOL={certificado:['ok','Certificado'],em_conferencia:['blue','Em conferência'],capturado:['warn','Aguardando digitalização'],bloqueado:['bad','Bloqueado']};
+const ST_VOL={certificado:['ok','Certificado'],em_conferencia:['blue','Em conferência'],aprovado:['blue','Aprovado, aguarda certificação'],capturado:['warn','Aguardando digitalização'],bloqueado:['bad','Bloqueado']};
 const rotFolha=g=>g?'fl. '+g.folha+(g.lado==='verso'?' v.':''):'';
 function procCarrega(){const r=SERVIDOR.processo(PROC.id);if(r.status!==200)return null;const p=r.p;
  if(!p.vols.some(v=>v.n===PROC.vol))PROC.vol=p.vols[0].n;
@@ -1242,6 +1277,51 @@ V.capas=()=>{if(ROTA[0]&&CAPA.rotaAplicada!==ROTA[0]){CAPA.rotaAplicada=ROTA[0];
  </form>
  <section class="impressao" aria-label="Pré-visualização para impressão" aria-live="polite">${fs.length?fs.map(capaFolhaHTML).join(''):'<div class="box"><div class="empty">Escolha o que imprimir. Para o marcador de folha fora do padrão, informe o número da folha.</div></div>'}</section></div>`};
 async function capaAssinar(){for(const el of document.querySelectorAll('[data-qr]')){try{el.textContent=await SERVIDOR.assinarQR(JSON.parse(el.dataset.qr))}catch(_){el.textContent='não foi possível assinar'}}}
+/* ---- Fila de conferência (seção 7, passos 6 a 10) ----
+ Enter confirma o campo e passa ao próximo; Tab leva ao próximo campo para corrigir. A contagem de folhas
+ que não confere bloqueia a aprovação até alguém justificar. */
+const CONF={sel:null,ok:{},val:{}};
+function audita(acao,alvo){const a=new Date(),z=n=>String(n).padStart(2,'0');AUD.unshift([z(a.getDate())+'/'+z(a.getMonth()+1)+' '+z(a.getHours())+':'+z(a.getMinutes()),SESS().nome,acao,alvo,'10.20.4.11'])}
+function confItem(){const fila=SERVIDOR.fila();if(!fila.length)return {fila,it:null};
+ if(!CONF.sel||!fila.some(x=>x.proc+'|'+x.vol===CONF.sel))CONF.sel=fila[0].proc+'|'+fila[0].vol;
+ return {fila,it:fila.find(x=>x.proc+'|'+x.vol===CONF.sel)}}
+function confEstado(it){const key=it.proc+'|'+it.vol,ok=CONF.ok[key]||(CONF.ok[key]=new Set()),val=CONF.val[key]||(CONF.val[key]={});
+ const diverg=it.lidas!==it.dec,pend=it.campos.filter(c=>!ok.has(c.k)).length;
+ const vazio=it.campos.find(c=>!String(val[c.k]??c.v).trim());
+ const bloqueio=diverg&&!it.justificativa?'Folhas declaradas e lidas não batem. Justifique a diferença para liberar.':vazio?'O campo "'+vazio.n+'" está vazio.':pend?'Confirme '+pend+(pend>1?' campos':' campo')+' (Enter confirma).':'';
+ return {key,ok,val,diverg,bloqueio}}
+V.conferencia=()=>{const {fila,it}=confItem();
+ const cab=ph('Conferência','Volumes antes da certificação. Se as folhas declaradas e as lidas não baterem, a certificação fica bloqueada até alguém justificar. Enter confirma o campo; Tab leva ao próximo para corrigir.');
+ if(!it)return cab+'<div class="box"><div class="empty">Nenhum volume na fila de conferência.</div></div>';
+ const {key,ok,val,diverg,bloqueio}=confEstado(it),lim=ORG.limite;
+ return cab+`<div class="conf"><nav class="box conf-fila" aria-labelledby="hFila"><h2 class="h3" id="hFila">Fila (${fila.length})</h2>${fila.map(x=>{const k=x.proc+'|'+x.vol,d=x.lidas!==x.dec;return `<button class="tn" data-fk="cf-${esc(k)}" data-conf="${esc(k)}" aria-current="${k===key}"><span class="nm">Processo ${esc(x.numero)}, vol. ${x.vol}<small>${x.st==='aprovado'?'aprovado, aguarda certificação':d?(x.justificativa?'diferença justificada':'folhas não conferem'):'contagem confere'}</small></span>${d&&!x.justificativa?'<span class="tag bad" aria-label="bloqueado">!</span>':''}</button>`}).join('')}</nav>
+ <section class="box conf-det" aria-labelledby="hConf"><h2 id="hConf">Processo ${esc(it.numero)}, volume ${it.vol}</h2>
+  <p class="hint">${esc(it.assunto)} · ${esc(CURTO[it.sec])} · fl. ${it.de}–${it.ate} · <a href="#processo/${encodeURIComponent(it.proc)}/${it.de}" data-termo="">abrir o volume</a></p>
+  <div class="contagem ${diverg?(it.justificativa?'justif':'diverge'):'confere'}"><div><span class="l">Folhas declaradas</span><b id="cfDec">${it.dec}</b></div><div><span class="l">Folhas lidas</span><b id="cfLid">${it.lidas}</b></div><div><span class="l">Diferença</span><b id="cfDif">${it.dec-it.lidas}</b></div></div>
+  ${diverg?(it.justificativa?`<p id="cfJust"><span class="tag warn">Diferença justificada</span> ${esc(it.justificativa.motivo)} <span class="hint" style="display:inline">(${esc(it.justificativa.quem)})</span></p>`
+  :`<form class="grid" id="jusF" novalidate><p class="err" style="margin:0"><b>Certificação bloqueada:</b> a contagem de folhas não confere.</p><label class="f"><span>Justificativa da diferença <span class="req" aria-hidden="true">*</span></span><textarea class="i" id="jusTx" rows="2" placeholder="Ex.: a folha 86 está em branco no papel e não foi escaneada."></textarea></label><div id="jusMsg" aria-live="polite"></div><div><button class="btn" data-fk="jusBt">Registrar justificativa</button></div></form>`):''}
+  <h3 class="h3" style="margin-top:16px">Metadados sugeridos</h3>
+  <p class="hint">Abaixo de ${Math.round(lim*100)}% de confiança o campo vem marcado para conferir. ${MODULOS.ia?'Sugestões das regras do órgão, do OCR e da IA.':'Sugestões das regras do órgão e do OCR, sem IA.'}</p>
+  <table class="stack conf-campos"><thead><tr><th>Campo</th><th>Valor</th><th class="r">Confiança</th><th>Situação</th></tr></thead><tbody>${it.campos.map(c=>{const feito=it.st==='aprovado'||ok.has(c.k);const v=val[c.k]??c.v;
+   return `<tr><th scope="row"><label for="cf-${c.k}">${esc(c.n)}</label></th><td><input class="i" id="cf-${c.k}" data-fk="cfi-${c.k}" data-cfcampo="${c.k}" value="${esc(v)}" ${it.st==='aprovado'?'readonly':''} aria-describedby="cfo-${c.k}"><span class="hint" id="cfo-${c.k}">${esc(c.orig)}</span></td><td class="r"><span class="tag ${c.conf<lim?'warn':'ok'}">${Math.round(c.conf*100)}%</span></td><td>${feito?'<span class="tag ok">✓ Confirmado</span>':c.conf<lim?'<span class="tag warn">Conferir</span>':'<span class="tag">A confirmar</span>'}</td></tr>`}).join('')}</tbody></table>
+  <div id="cfMsg" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px">${it.st==='aprovado'?`<span class="tag blue">Aprovado, aguarda certificação</span><span class="sp"></span><button class="btn p" data-fk="cfCert" data-cfcert="1">Certificar volume (ICP-Brasil)</button>`
+  :`<span class="hint" id="cfBloq">${esc(bloqueio)}</span><span class="sp"></span><button class="btn p" data-fk="cfAprovar" data-cfaprovar="1" ${bloqueio?'disabled':''}>Aprovar volume</button>`}</div>
+ </section></div>`};
+function confLigar(){document.querySelectorAll('[data-cfcampo]').forEach(inp=>{
+ inp.addEventListener('input',()=>{const {it}=confItem();if(!it)return;const {ok,val}=confEstado(it);val[inp.dataset.cfcampo]=inp.value;ok.delete(inp.dataset.cfcampo)});
+ inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const {it}=confItem();if(!it||it.st==='aprovado')return;const {ok,val}=confEstado(it);
+  const k=inp.dataset.cfcampo;val[k]=inp.value;if(!inp.value.trim()){toast('Campo vazio não pode ser confirmado.');return}ok.add(k);
+  const ks=it.campos.map(c=>c.k),prox=ks.find((x,i)=>i>ks.indexOf(k)&&!ok.has(x))||ks.find(x=>!ok.has(x));
+  render();const alvo=prox?$('#cf-'+prox):$('[data-cfaprovar]');alvo&&alvo.focus()})})}
+function confAprovar(){const {it}=confItem();if(!it)return;const {val}=confEstado(it);
+ const campos=it.campos.map(c=>({k:c.k,n:c.n,v:String(val[c.k]??c.v).trim()}));
+ const r=SERVIDOR.aprovar(it.proc,it.vol,campos);if(r.status!==200){$('#cfMsg').innerHTML=`<p class="err" role="alert">${esc(r.erro||'Não foi possível aprovar.')}</p>`;return}
+ audita('Aprovação na conferência','Processo '+it.numero+', volume '+it.vol);render();toast('Volume '+it.vol+' do processo '+it.numero+' aprovado. Falta a certificação.')}
+function confCertificar(){const {it}=confItem();if(!it)return;
+ reauth('Certificar aplica a assinatura ICP-Brasil e o carimbo do tempo ao volume. Depois disso o PDF não muda; correção vira nova versão e documento novo entra por juntada.',()=>{
+  const r=SERVIDOR.certificarVolume(it.proc,it.vol);if(r.status!==200){toast(r.erro||'Não foi possível certificar.');return}
+  audita('Certificação','Processo '+it.numero+', volume '+it.vol);CONF.sel=null;render();toast('Volume '+it.vol+' do processo '+it.numero+' certificado. Hash '+r.hash.slice(0,16)+'…')})}
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
@@ -1335,7 +1415,7 @@ let AUD_F='';
 const TELAS_PERFIS={
  relatorios:['gestor','admin'],fisico:['gestor','admin'],gestao:['gestor','admin'],medicao:['gestor','admin'],captura:['gestor','admin'],
  externo:['gestor','admin'],sigilo:['gestor','admin'],preservacao:['gestor','admin'],configuracoes:['gestor','admin'],
- digitalizacao:['gestor','operador','admin'],capas:['gestor','operador','admin'],lai:['gestor','ouvidoria','admin'],
+ digitalizacao:['gestor','operador','admin'],capas:['gestor','operador','admin'],conferencia:['gestor','comissao','admin'],lai:['gestor','ouvidoria','admin'],
  usuarios:['admin'],auditoria:['gestor','auditor','admin'],implantacao:['gestor','admin']};
 const telaPermitida=k=>!TELAS_PERFIS[k]||TELAS_PERFIS[k].includes(SESS().k);
 const podeAud=()=>telaPermitida('auditoria');
@@ -1361,7 +1441,7 @@ const CFG={};
 /* ---- Organização do acervo (especificação, seção 3.1 e 3.2; decisão D1) ----
  Laravel: configuração por órgão com organization_model = folders | metadata | hybrid (padrão hybrid).
  Trocar de modelo não move arquivo: os documentos guardam metadados e as pastas são só uma visão. */
-const ORG={modelo:'hybrid',ordem:['sec','cls','ano'],separacao:'separadores'};
+const ORG={modelo:'hybrid',ordem:['sec','cls','ano'],separacao:'separadores',limite:0.85};
 let ORGD=null; /* rascunho da aba, salvo só em "Salvar organização" */
 const MODELOS=[
  ['folders','Por pastas','Árvore fixa Secretaria › Série › Ano › Processo. Para prefeituras pequenas e equipes acostumadas a pastas.','o documento aparece num lugar só.'],
@@ -1687,13 +1767,13 @@ QS.addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)qEsco
 /* =================== navegação =================== */
 const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
  ['Acervo',[['acervo','Acervo','files'],['processos','Processos','folder'],['fisico','Acervo físico','box']]],
- ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['captura','Captura digital','plug']]],
+ ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['conferencia','Conferência','shield'],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
  ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
 MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';
-const AFTER={capas:()=>{capaAssinar()},processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+const AFTER={conferencia:confLigar,capas:()=>{capaAssinar()},processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
 function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')||(cur==='processo'&&k==='processos')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
@@ -1712,6 +1792,9 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
  if(D.termo!==undefined)PROC.termo=D.termo;
+ if(D.conf!==undefined){CONF.sel=D.conf;render();return}
+ if(D.cfaprovar!==undefined){confAprovar();return}
+ if(D.cfcert!==undefined){confCertificar();return}
  if(D.limpatermo!==undefined){PROC.termo='';render();return}
  if(D.procvol!==undefined){PROC.vol=+D.procvol;PROC.i=0;PROC.chave='';procCarrega();procURL();render();return}
  if(D.peca!==undefined){const i=PROC.pags.findIndex(g=>g.folha===+D.peca&&g.lado==='frente');if(i>=0){PROC.i=i;procURL();render()}else toast('Esta folha ainda não foi lida.');return}
@@ -1800,6 +1883,9 @@ document.addEventListener('submit',e=>{const id=e.target.id;
  if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
  if(id==='orgF'){e.preventDefault();salvarOrganizacao()}
  if(id==='capaF'){e.preventDefault()}
+ if(id==='jusF'){e.preventDefault();const {it}=confItem();if(!it)return;const r=SERVIDOR.justificar(it.proc,it.vol,$('#jusTx').value,SESS().nome);
+  if(r.status!==200){fieldErr($('#jusTx'),$('#jusMsg'),r.erro||'Não foi possível registrar.');return}
+  audita('Justificativa de contagem','Processo '+it.numero+', volume '+it.vol+': '+$('#jusTx').value.trim());render();toast('Justificativa registrada. A contagem deixa de bloquear a aprovação.')}
  if(id==='irF'){e.preventDefault();const v=$('#irFl').value.trim(),fl=parseInt(v,10);if(fl>0&&procIrFolha(fl)){procURL();render();$('#visor')?.focus()}else toast('A folha '+(v||'informada')+' não existe neste processo ou ainda não foi lida.')}});
 /* Sem escolha salva, segue o sistema; o botão dia/noite grava claro ou escuro. */
 const temaEfetivo=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
