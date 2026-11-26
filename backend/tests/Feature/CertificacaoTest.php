@@ -37,8 +37,8 @@ class CertificacaoTest extends TestCase
     private function volumeEmConferencia(string $codigo): Volume
     {
         $volume = $this->dossie($codigo)->volumes->first();
-        $volume->update(['caminho_objeto' => 'pdfa/'.$codigo.'-v1.pdf']);
-        Storage::disk('local')->put($volume->caminho_objeto, '%PDF-1.7 conteúdo do '.$codigo);
+        $volume->update(['caminho_pdfa' => 'pdfa/'.$codigo.'-v1.pdf']);
+        Storage::disk('local')->put($volume->caminho_pdfa, '%PDF-1.7 conteúdo do '.$codigo);
 
         return $volume->refresh();
     }
@@ -96,6 +96,7 @@ class CertificacaoTest extends TestCase
             fn () => $certificado->delete(),
             fn () => Pagina::query()->where('volume_id', $certificado->id)->first()->update(['texto_ocr' => 'adulterado']),
             fn () => Pagina::query()->where('volume_id', $certificado->id)->first()->delete(),
+            fn () => $certificado->pecas()->first()->update(['titulo' => 'Outra peça']),
             fn () => $this->servico->certificar($certificado, $this->usuario('gestora')),
         ] as $tentativa) {
             try {

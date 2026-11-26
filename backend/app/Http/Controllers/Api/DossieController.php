@@ -32,7 +32,8 @@ class DossieController extends Controller
     public function show(Request $request, string $codigo): JsonResponse
     {
         $usuario = $request->user();
-        $dossie = Dossie::query()->with(['fundo:id,sigla,nome_curto', 'classe', 'volumes.pecas'])->where('codigo', $codigo)->first();
+        $dossie = Dossie::query()->with(['fundo:id,sigla,nome_curto', 'classe', 'volumes.pecas'])->where('codigo', $codigo)
+            ->when($usuario->orgao_id !== null, fn ($q) => $q->where('orgao_id', $usuario->orgao_id))->first();
 
         if (! $dossie || Gate::forUser($usuario)->denies('view', $dossie)) {
             Auditoria::registrar($usuario->id, $dossie ? 'dossie.negado' : 'dossie.nao_encontrado', 'dossie:'.$codigo, [], $request->ip(), $request->userAgent());
@@ -49,7 +50,8 @@ class DossieController extends Controller
                 'contagem_confere' => $v->contagemConfere(),
                 'status' => $v->status,
                 'hash_sha256' => $v->hash_sha256,
-                'metadados' => collect(Volume::METADADOS_DECRETO)->mapWithKeys(fn ($rotulo, $coluna) => [$rotulo => $v->getAttribute($coluna)])->all(),
+                'metadados' => collect($v->metadadosVigentes())->mapWithKeys(fn ($valor, $coluna) => [Volume::METADADOS_DECRETO[$coluna] => $valor])->all(),
+                'versao_metadados' => $v->versoesMetadados()->max('versao') ?? 0,
                 'pecas' => $v->pecas->map(fn ($p) => ['titulo' => $p->titulo, 'folhas' => [$p->pagina_inicial, $p->pagina_final]])->all(),
             ])->all(),
         ]);
@@ -62,7 +64,8 @@ class DossieController extends Controller
             'secretaria' => ['nullable', 'string', 'max:12'],
             'ano' => ['nullable', 'integer', 'between:1800,2100'],
         ]);
-        $fundoId = ! empty($dados['secretaria']) ? Fundo::query()->where('sigla', $dados['secretaria'])->value('id') : null;
+        $fundoId = ! empty($dados['secretaria']) ? Fundo::query()->where('sigla', $dados['secretaria'])
+            ->when($request->user()->orgao_id !== null, fn ($q) => $q->where('orgao_id', $request->user()->orgao_id))->value('id') : null;
         if (! empty($dados['secretaria']) && $fundoId === null) {
             return response()->json(['message' => 'Secretaria desconhecida.', 'errors' => ['secretaria' => ['Secretaria desconhecida.']]], 422);
         }

@@ -91,6 +91,23 @@ class Volume extends Model
         return $this->hasMany(MetadadoVersao::class)->orderBy('versao');
     }
 
+    /**
+     * Metadados vigentes: as colunas certificadas com a última correção (nova versão) por cima.
+     * É o que a API, a exportação e o índice de busca devem mostrar; o registro certificado não muda.
+     *
+     * @return array<string, mixed> coluna => valor
+     */
+    public function metadadosVigentes(): array
+    {
+        $base = [];
+        foreach (array_keys(self::METADADOS_DECRETO) as $coluna) {
+            $base[$coluna] = $this->getAttribute($coluna);
+        }
+        $ultima = $this->versoesMetadados()->reorder()->orderByDesc('versao')->first();
+
+        return array_merge($base, array_intersect_key($ultima?->campos ?? [], $base));
+    }
+
     public function certificado(): bool
     {
         return $this->status === 'certificado';

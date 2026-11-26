@@ -52,6 +52,7 @@ class FilaOcrTest extends TestCase
     {
         return $this->assinatura->assinarResultado(array_merge([
             'versao' => 1, 'volume_id' => $volume->id, 'ok' => true, 'motor' => 'OCRmyPDF 16.4 + tesseract 5.3', 'idioma' => 'por',
+            'saida' => $this->fila->pedidos[0]['saida'] ?? null,
             'processado_em' => '2026-11-26T10:00:00+00:00',
             'paginas' => [['ordem_no_pdf' => 1, 'texto' => 'Requerimento de alvará', 'confianca' => 0.97], ['ordem_no_pdf' => 2, 'texto' => 'Segunda folha', 'confianca' => null]],
         ], $extra));
@@ -83,6 +84,7 @@ class FilaOcrTest extends TestCase
         $volume->refresh();
         $this->assertSame('OCRmyPDF 16.4 + tesseract 5.3', $volume->ocr_motor);
         $this->assertSame('por', $volume->ocr_idioma);
+        $this->assertSame($this->fila->pedidos[0]['saida'], $volume->caminho_pdfa, 'O PDF/A gerado pelo OCR é o que será certificado.');
     }
 
     public function test_resultado_sem_assinatura_ou_sem_pedido_e_recusado_sem_mexer_nas_paginas(): void

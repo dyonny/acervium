@@ -41,7 +41,7 @@ class ServicoOcr
             'versao' => 1,
             'volume_id' => $volume->id,
             'entrada' => $volume->caminho_objeto,
-            'saida' => rtrim((string) config('acervium.ocr.pasta_saida'), '/\\').'/volume-'.$volume->id.'-pdfa.pdf',
+            'saida' => $this->saidaEsperada($volume->id),
             'idioma' => config('acervium.ocr.idioma', 'por'),
             'total_paginas' => $volume->paginas()->whereNotNull('ordem_no_pdf')->count() ?: null,
         ]);
@@ -97,6 +97,8 @@ class ServicoOcr
                 'ocr_idioma' => mb_substr((string) ($resultado['idioma'] ?? 'por'), 0, 20),
                 'ocr_em' => $this->data($resultado['processado_em'] ?? null),
                 'status' => $volume->status === 'capturado' ? 'em_conferencia' : $volume->status,
+                // Só aceita como PDF/A o caminho que este servidor pediu; o PDF/A é o que se certifica (D4).
+                'caminho_pdfa' => ($resultado['saida'] ?? null) === $this->saidaEsperada($volume->id) ? $resultado['saida'] : $volume->caminho_pdfa,
             ]);
 
             return $volume;
@@ -133,6 +135,11 @@ class ServicoOcr
         }
 
         return $feitos;
+    }
+
+    private function saidaEsperada(int $volumeId): string
+    {
+        return rtrim((string) config('acervium.ocr.pasta_saida'), '/\\').'/volume-'.$volumeId.'-pdfa.pdf';
     }
 
     private function assinatura(): AssinaturaOcr

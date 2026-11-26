@@ -90,7 +90,7 @@ class PermissaoBuscaTest extends TestCase
     {
         Storage::fake('local');
         Storage::disk('local')->put('pdfa/PA-0458-2019-v1.pdf', '%PDF-1.7 alvará');
-        $this->dossie('PA-0458-2019')->volumes->first()->update(['caminho_objeto' => 'pdfa/PA-0458-2019-v1.pdf']);
+        $this->dossie('PA-0458-2019')->volumes->first()->update(['caminho_pdfa' => 'pdfa/PA-0458-2019-v1.pdf']);
 
         // Vê (público), mas não pode gerir: 403. Não vê (sigiloso): 404, sem revelar que existe.
         $this->actingAs($this->usuario('consulta', 'SEFIN'))->postJson('/api/dossies/PA-0458-2019/volumes/1/certificar')->assertForbidden();
@@ -106,6 +106,9 @@ class PermissaoBuscaTest extends TestCase
 
         $this->actingAs($gestora)->postJson('/api/dossies/PA-0458-2019/volumes/1/metadados', ['campos' => ['meta_assunto' => 'Alvará de construção residencial'], 'motivo' => 'Assunto revisado pela CPAD.'])
             ->assertCreated()->assertJsonPath('versao_metadados', 1);
+        // A API mostra os metadados vigentes (com a correção); o registro certificado não muda.
+        $this->actingAs($gestora)->getJson('/api/dossies/PA-0458-2019')
+            ->assertJsonPath('volumes.0.metadados.Assunto', 'Alvará de construção residencial')->assertJsonPath('volumes.0.versao_metadados', 1);
         $this->assertNull(Auditoria::verificarCadeia());
     }
 }

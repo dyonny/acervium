@@ -88,7 +88,7 @@ class DossiesSeeder extends Seeder
                     $hash = hash('sha256', 'demonstracao:'.$codigo.':'.$n);
                     $volume->forceFill([
                         'hash_sha256' => $hash, 'status' => 'certificado', 'certificado_em' => Carbon::parse('2026-10-20'),
-                        'carimbo_tempo' => Carbon::parse('2026-10-20'), 'caminho_objeto' => 'acervo/'.$codigo.'/volume-'.$n.'.pdf',
+                        'carimbo_tempo' => Carbon::parse('2026-10-20'), 'caminho_objeto' => 'bruto/'.$codigo.'/volume-'.$n.'.pdf', 'caminho_pdfa' => 'acervo/'.$codigo.'/volume-'.$n.'.pdf',
                         'assinatura_info' => ['tipo' => 'demonstração', 'observacao' => 'Assinatura fictícia de dados de demonstração'],
                     ])->save();
                 } else {

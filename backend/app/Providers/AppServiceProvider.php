@@ -20,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
             : new \App\Servicos\Ocr\FilaOcrRedis(config('acervium.ocr.fila_pedidos'), config('acervium.ocr.fila_resultados')));
 
         // Assinador do volume: só o de TESTE nesta rodada; o ICP-Brasil real entra atrás da mesma interface.
-        $this->app->singleton(\App\Servicos\Certificacao\Assinador::class, fn () => new \App\Servicos\Certificacao\AssinadorTeste(
+        $this->app->singleton(\App\Servicos\Certificacao\Assinador::class, fn () => config('acervium.certificacao.assinador') !== 'teste'
+            ? throw new \RuntimeException('Assinador "'.config('acervium.certificacao.assinador').'" não existe nesta versão: só o de teste (ICP-Brasil fica para a próxima rodada).')
+            : new \App\Servicos\Certificacao\AssinadorTeste(
             config('acervium.certificacao.certificado'),
             config('acervium.certificacao.chave_privada'),
             config('acervium.certificacao.senha'),

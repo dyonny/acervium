@@ -82,7 +82,8 @@ class VolumeController extends Controller
 
     private function dossieGerivel(Request $request, string $codigo): Dossie
     {
-        $dossie = Dossie::query()->where('codigo', $codigo)->first();
+        $orgaoId = $request->user()->orgao_id;
+        $dossie = Dossie::query()->where('codigo', $codigo)->when($orgaoId !== null, fn ($q) => $q->where('orgao_id', $orgaoId))->first();
         $gate = Gate::forUser($request->user());
         if (! $dossie || $gate->denies('view', $dossie)) {
             abort(DossieController::naoEncontrado());

@@ -19,6 +19,17 @@ class Peca extends Model
         'data_documento' => 'date',
     ];
 
+    protected static function booted(): void
+    {
+        $bloqueia = function (self $peca) {
+            if (Volume::query()->whereKey($peca->volume_id)->value('status') === 'certificado') {
+                throw new \App\Exceptions\RegraArquivistica('Peça de volume certificado não pode ser alterada.');
+            }
+        };
+        static::updating($bloqueia);
+        static::deleting($bloqueia);
+    }
+
     public function volume(): BelongsTo
     {
         return $this->belongsTo(Volume::class);

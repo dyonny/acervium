@@ -66,12 +66,13 @@ class ServicoCertificacao
                 throw new RegraArquivistica('Volume não certifica com metadado vazio: '.implode(', ', $vazios).'.');
             }
             $disco = Storage::disk(config('acervium.certificacao.disco', 'local'));
-            if (! $volume->caminho_objeto || ! $disco->exists($volume->caminho_objeto)) {
-                throw new RegraArquivistica('O PDF/A do volume não foi encontrado no armazenamento.');
+            // Certifica-se o PDF/A gerado pelo OCR, nunca o arquivo bruto do scanner (D4).
+            if (! $volume->caminho_pdfa || ! $disco->exists($volume->caminho_pdfa)) {
+                throw new RegraArquivistica('O PDF/A do volume ainda não foi gerado pelo OCR.');
             }
 
             // Hash em fluxo: volume grande não precisa caber na memória do PHP.
-            $fluxo = $disco->readStream($volume->caminho_objeto);
+            $fluxo = $disco->readStream($volume->caminho_pdfa);
             $contexto = hash_init('sha256');
             hash_update_stream($contexto, $fluxo);
             fclose($fluxo);
