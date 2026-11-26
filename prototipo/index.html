@@ -128,6 +128,7 @@ main{padding:0 0 60px;outline:none}
 .alerta-erro b{color:var(--bad)}
 .ajuda-passos a{white-space:nowrap}
 @media print{
+ .capas>form{display:none!important}.capas{display:block}.folha-qr{break-after:page;border:0;max-width:none;aspect-ratio:auto;min-height:95vh}
  .demo,.app>aside,.top,.note,.ph .row,#toast,dialog,.skip,.nao-imprimir,.ficha-meta .btn,.rodape{display:none!important}
  body{background:#FEFEFE;color:#000B48;background-image:none}
  .app{display:block}main{padding:0}.page{padding:0;max-width:none}
@@ -277,6 +278,16 @@ fieldset[disabled] .niveis li{opacity:.6;cursor:default}
 .res-folhas li:last-child{border-bottom:0}
 .res-folhas a{font-weight:700;font-size:16px}
 .trecho{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.capas{align-items:start}
+.impressao{display:flex;flex-direction:column;gap:16px;align-items:center}
+.folha-qr{background:#fff;color:#000;border:1px solid var(--line);border-radius:4px;padding:28px;width:100%;max-width:520px;aspect-ratio:1/1.414;display:flex;flex-direction:column}
+.fq-topo{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.fq-topo h3{font-size:22px;margin:6px 0 10px;color:#000}
+.fq-topo p{margin:2px 0;font-size:14px}
+.fq-org{font-size:12px;color:#4B5A78}
+.qr{width:140px;height:140px;flex:none}
+.fq-ass{margin-top:auto;font-size:10px;word-break:break-all;color:#333}
+.fq-rod{font-size:12px;color:#333;border-top:1px dashed #999;padding-top:8px;margin:8px 0 0}
 .folha.branca{align-items:center;justify-content:center;text-align:center;color:var(--mut);background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 10px,var(--surf2) 10px,var(--surf2) 20px)}
 .folha-planta{flex:1;border:2px dashed var(--paper-ln);border-radius:4px;background:linear-gradient(90deg,transparent 49%,var(--paper-ln) 50%,transparent 51%),linear-gradient(transparent 49%,var(--paper-ln) 50%,transparent 51%)}
 .tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
@@ -706,6 +717,12 @@ function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas
 const resumoProc=p=>({id:p.id,numero:p.numero,sec:p.sec,k:p.k,sig:p.sig,interessado:p.interessado,assunto:p.assunto,ano:p.ano,vols:p.vols.length,
  folhas:p.vols.reduce((a,v)=>a+(v.ate-v.de+1),0),st:p.vols.every(v=>v.st==='certificado')?'certificado':'pendente'});
 return {
+ /* POST /qr/assinar: a chave HMAC fica só no servidor (aqui, uma chave de demonstração). */
+ assinarQR:async payload=>{const enc=new TextEncoder(),json=JSON.stringify(payload);
+  const k=await crypto.subtle.importKey('raw',enc.encode('acervium-demo-chave-qr'),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(json)));
+  const b64=btoa(String.fromCharCode(...enc.encode(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'acv1.'+b64+'.'+[...sig.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('')},
  /* GET /busca/folhas?q=&secretaria=&ano=: a policy entra antes de casar o texto (seção 10, regra 9).
     Cada resultado é uma folha: processo, volume, folha e lado, com o trecho do OCR. */
  buscarFolhas:(q,filtro,lim)=>{const termos=termosBusca(q);if(!termos.length)return {termos,folhas:[],total:0};const out=[];let total=0;
@@ -1038,7 +1055,7 @@ async function handleFiles(files){const out=$('#impOut');for(const f of files){l
  out.innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th>Situação</th></tr></thead><tbody>${IMPORTED.map(x=>`<tr><td>${esc(x.n)}${x.extra?`<br><span class="hint">${x.extra}</span>`:''}</td><td class="r">${fmt(Math.ceil(x.s/1024))} KB</td><td class="mono">${esc(x.hash.slice(0,16))}…</td><td>${x.err?'<span class="tag bad">Não foi possível ler</span>':x.dup?'<span class="tag warn">Repetido: ignorado</span>':x.csv?'<span class="tag blue">Planilha de caixas</span>':'<span class="tag warn">Legado, sem certificação</span>'}</td></tr>`).join('')}</tbody></table>`;toast(files.length+' arquivo(s) lidos')}
 
 V.digitalizacao=()=>ph('Digitalização','Lotes, processos e documentos passam pelas etapas abaixo. O texto é lido por OCR no servidor (OCRmyPDF + Tesseract), e resolução e formato seguem o Anexo I do Decreto 10.278.',`<div class="row"><button class="btn p" id="capturar" data-fk="capturar">Capturar</button></div>`)+
- `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b><span class="dest" title="Destino no acervo: secretaria › série · anos">${esc(destCurto(l))}</span>${esc(CURTO[l.sec]||l.sec)} · ${l.natureza==='documento'?'documento avulso':l.natureza==='processo'?`${l.vols.length} vol. · ${fmt(l.pg)} fl. declaradas`:fmt(l.pg)+' pág.'}${l.natureza==='lote'?`<span class="hint">Caixa <span class="mono">${esc(l.caixa)}</span> · ${esc(MODOS_SEP[l.modo])}</span>`:''}<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nada nesta etapa. Comece por "Capturar", no topo.</p>'}</section>`}).join('')}</div>
+ `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b><span class="dest" title="Destino no acervo: secretaria › série · anos">${esc(destCurto(l))}</span>${esc(CURTO[l.sec]||l.sec)} · ${l.natureza==='documento'?'documento avulso':l.natureza==='processo'?`${l.vols.length} vol. · ${fmt(l.pg)} fl. declaradas`:fmt(l.pg)+' pág.'}${l.natureza==='lote'?`<span class="hint">Caixa <span class="mono">${esc(l.caixa)}</span> · ${esc(MODOS_SEP[l.modo])}</span>`:''}<div class="row" style="margin-top:8px">${l.natureza!=='documento'&&telaPermitida('capas')?`<a class="btn sm" href="#capas/${l.id}" data-fk="capas-${l.id}">Capas</a>`:''}${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nada nesta etapa. Comece por "Capturar", no topo.</p>'}</section>`}).join('')}</div>
  <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Perfis do Anexo I</h2><ul class="perfis-anexo">${PERFIS_IMG.map(([,n,d])=>`<li><b>${esc(n)}</b>: ${esc(d)}</li>`).join('')}</ul><p class="hint" style="margin:6px 0 0">Compressão, se houver, sem perda.</p></div>
  <div class="box"><table><caption>Produtividade hoje</caption><tbody><tr><td>Ana Pereira</td><td class="r">1.340 pág.</td></tr><tr><td>Davi Lima</td><td class="r">1.080 pág.</td></tr><tr><td>Rita Moraes</td><td class="r">700 pág.</td></tr></tbody></table></div>
  <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
@@ -1171,6 +1188,60 @@ function juntarModal(){openModal(`<h2 id="mTitle">Juntar documento ao processo</
   AUD.unshift([z(agora.getDate())+'/'+z(agora.getMonth()+1)+' '+z(agora.getHours())+':'+z(agora.getMinutes()),SESS().nome,'Juntada','Processo '+PROC.id+', volume '+r.vol.n+': '+mot,'10.20.4.11']);
   PROC.vol=r.vol.n;PROC.i=0;PROC.chave='';opener=null;closeModal();procCarrega();procURL();render();
   toast(`Volume ${r.vol.n} criado por juntada (fl. ${r.vol.de}–${r.vol.ate}), aguardando digitalização. Os volumes anteriores não mudaram.`)}}
+/* ---- Capas e separadores com QR (seção 6) ----
+ O Acervium imprime estas folhas e as remove da imagem final. O QR leva um JSON curto assinado com HMAC
+ (tipo e ids), para o worker recusar QR forjado. Neste protótipo a matriz é ilustrativa; o conteúdo assinado
+ aparece impresso embaixo. No servidor, o QR real é gerado por biblioteca e lido com zbar/pyzbar. */
+const FOLHAS_QR=[['capa-lote','Capa de lote'],['capa-processo','Capa de processo'],['etiqueta','Etiqueta de caixa'],['sep-peca','Separador de peça'],['sep-doc','Separador de documento'],['fora-padrao','Marcador de folha fora do padrão']];
+const CAPA={tipo:'capa-lote',ref:'',qtd:3,peca:'',folha:'',desc:'Planta retirada'};
+const codCaixa=b=>'CX-'+b.e+String(b.n).padStart(3,'0')+'-ROS';
+function matrizQR(texto){const n=25,m=Array.from({length:n},()=>Array(n).fill(-1));
+ const finder=(r,c)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const y=r+i,x=c+j;if(y<0||x<0||y>=n||x>=n)continue;m[y][x]=(i>=0&&i<=6&&j>=0&&j<=6&&(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4)))?1:0}};
+ finder(0,0);finder(0,n-7);finder(n-7,0);
+ let h=2166136261;for(const c of texto){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ const bit=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h&1};
+ let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=m[y][x]===-1?bit():m[y][x];if(v)r+=`<rect x="${x+2}" y="${y+2}" width="1" height="1"/>`}
+ return `<svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR (ilustrativo)" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#000">${r}</g></svg>`}
+function capaOpcoes(){const t=CAPA.tipo;
+ if(t==='etiqueta')return BOXES.map(b=>[codCaixa(b),codCaixa(b)+' · '+CURTO[b.sec]]);
+ if(t==='capa-lote')return LOTES.filter(l=>l.natureza==='lote').map(l=>[l.id,l.id+' · '+l.tipo]);
+ if(t==='capa-processo'||t==='fora-padrao')return SERVIDOR.processos().map(p=>['proc:'+p.id,'Processo '+p.numero+' · '+p.assunto]).concat(t==='capa-processo'?LOTES.filter(l=>l.natureza==='processo').map(l=>['lote:'+l.id,'Processo '+l.numero+' · '+l.assunto+' (captura '+l.id+')']):[]);
+ return []}
+/* Monta as folhas a imprimir: [{titulo, linhas:[...], payload:{...}, rodape}] */
+function capaFolhas(){const t=CAPA.tipo,ref=CAPA.ref,qtd=Math.max(1,Math.min(50,parseInt(CAPA.qtd,10)||1));
+ if(t==='etiqueta'){const b=BOXES.find(x=>codCaixa(x)===ref);if(!b)return [];
+  return [{titulo:codCaixa(b),linhas:['Depósito central · Sala 2','Estante '+b.e+' · Prateleira '+b.p+' · Posição '+String(b.c).padStart(2,'0'),CURTO[b.sec]+' · '+b.a+'–'+(b.a+1)],payload:{t:'cx',id:codCaixa(b)},rodape:'Etiqueta de caixa: cole na frente da caixa.'}]}
+ if(t==='capa-lote'){const l=LOTES.find(x=>x.id===ref);if(!l)return [];
+  return [{titulo:'Capa de lote '+l.id,linhas:[l.sec,l.ti>=0?TIPOS[l.ti].cls:'','Anos: '+(l.anos||'—'),'Modo: '+(MODOS_SEP[l.modo]||'—'),'Caixa de origem: '+(l.caixa||'—')],payload:{t:'lote',id:l.id},rodape:'Coloque esta capa antes da primeira folha do lote.'}]}
+ if(t==='capa-processo'){let numero,vols;
+  if(ref.startsWith('proc:')){const r=SERVIDOR.processo(ref.slice(5));if(r.status!==200)return [];numero=r.p.numero;vols=r.p.vols.map(v=>({n:v.n,de:v.de,ate:v.ate}))}
+  else{const l=LOTES.find(x=>'lote:'+x.id===ref);if(!l)return [];numero=l.numero;let de=1;vols=l.vols.map((fl,i)=>{const v={n:i+1,de,ate:de+fl-1};de+=fl;return v})}
+  return vols.map(v=>({titulo:'Processo '+numero,linhas:['Volume '+v.n+' de '+vols.length,'Folhas declaradas: '+(v.ate-v.de+1)+' (fl. '+v.de+' a '+v.ate+')'],payload:{t:'proc',id:ref.split(':')[1],vol:v.n,fl:v.ate-v.de+1},rodape:'Fecha o volume anterior, abre um PDF novo e confere a contagem de folhas.'}))}
+ if(t==='sep-peca')return Array.from({length:qtd},(_,i)=>({titulo:'Separador de peça',linhas:[CAPA.peca?'Tipo da peça: '+CAPA.peca:'Tipo da peça: a definir na conferência'],payload:{t:'peca',tp:CAPA.peca||null,n:i+1},rodape:'Coloque antes da primeira folha de cada peça.'}));
+ if(t==='sep-doc')return Array.from({length:qtd},(_,i)=>({titulo:'Separador de documento',linhas:['Entre documentos avulsos'],payload:{t:'doc',n:i+1},rodape:'Coloque entre um documento avulso e o próximo.'}));
+ if(t==='fora-padrao'){const fl=parseInt(CAPA.folha,10);const r=ref.startsWith('proc:')?SERVIDOR.processo(ref.slice(5)):{status:404};if(r.status!==200||!(fl>0))return [];
+  return [{titulo:'Folha fora do padrão',linhas:['Processo '+r.p.numero,'Folha '+fl+': '+(CAPA.desc||'folha retirada'),'Digitalizar à parte (plantas e mapas: 600 dpi, PNG) e inserir nesta posição.'],payload:{t:'fp',id:r.p.id,fl},rodape:'Deixe este marcador no lugar da folha retirada.'}]}
+ return []}
+const capaFolhaHTML=(x,i)=>`<article class="folha-qr" aria-label="${esc(x.titulo)}"><div class="fq-topo"><div><span class="fq-org">Prefeitura Municipal de Rosário – MA · Acervium</span><h3>${esc(x.titulo)}</h3>${x.linhas.filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join('')}</div>${matrizQR(JSON.stringify(x.payload))}</div>
+ <p class="fq-ass mono" data-qr="${esc(JSON.stringify(x.payload))}" id="qrAss${i}">assinando…</p><p class="fq-rod">${esc(x.rodape)}</p></article>`;
+V.capas=()=>{if(ROTA[0]&&CAPA.rotaAplicada!==ROTA[0]){CAPA.rotaAplicada=ROTA[0];const id=ROTA[0];
+  if(LOTES.some(l=>l.id===id&&l.natureza==='lote')){CAPA.tipo='capa-lote';CAPA.ref=id}
+  else if(LOTES.some(l=>l.id===id&&l.natureza==='processo')){CAPA.tipo='capa-processo';CAPA.ref='lote:'+id}
+  else if(SERVIDOR.processo(id).status===200){CAPA.tipo='capa-processo';CAPA.ref='proc:'+id}}
+ const ops=capaOpcoes();if(ops.length&&!ops.some(o=>o[0]===CAPA.ref))CAPA.ref=ops[0][0];if(!ops.length)CAPA.ref='';
+ const fs=capaFolhas(),t=CAPA.tipo;
+ return ph('Capas e separadores','Folhas com QR para a preparação: o sistema corta os documentos nos QR, confere as folhas declaradas e remove estas folhas da imagem final.',`<button class="btn p" id="capaImprimir" data-fk="capaImprimir" ${fs.length?'':'disabled'}>Imprimir ${fs.length>1?fs.length+' folhas':'folha'}</button>`)+
+ `<div class="grid g21 capas"><form class="box grid" id="capaF" aria-label="Escolha o que imprimir" novalidate>
+  <label class="f">Tipo de folha<select class="i" id="capaTipo" data-fk="capaTipo" data-capa="tipo">${FOLHAS_QR.map(([k,n])=>`<option value="${k}" ${t===k?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${ops.length||['capa-lote','capa-processo','etiqueta','fora-padrao'].includes(t)?`<label class="f">${{etiqueta:'Caixa','capa-lote':'Lote','capa-processo':'Processo','fora-padrao':'Processo'}[t]||'Referência'}<select class="i" id="capaRef" data-fk="capaRef" data-capa="ref">${ops.map(([v,n])=>`<option value="${esc(v)}" ${CAPA.ref===v?'selected':''}>${esc(n)}</option>`).join('')||'<option value="">Nada disponível</option>'}</select></label>`:''}
+  ${t==='sep-peca'?`<label class="f">Tipo da peça <span class="hint" style="display:inline">(opcional)</span><input class="i" id="capaPeca" data-fk="capaPeca" data-capa="peca" value="${esc(CAPA.peca)}" placeholder="Ex.: Parecer jurídico"></label>`:''}
+  ${t==='sep-peca'||t==='sep-doc'?`<label class="f">Quantidade<input class="i" id="capaQtd" data-fk="capaQtd" data-capa="qtd" type="number" min="1" max="50" value="${esc(CAPA.qtd)}"></label>`:''}
+  ${t==='fora-padrao'?`<label class="f">Número da folha retirada<input class="i" id="capaFolha" data-fk="capaFolha" data-capa="folha" inputmode="numeric" value="${esc(CAPA.folha)}"></label><label class="f">Descrição<input class="i" id="capaDesc" data-fk="capaDesc" data-capa="desc" value="${esc(CAPA.desc)}"></label>`:''}
+  <p class="hint" style="margin:0">QR com JSON curto assinado (HMAC-SHA256): tipo e ids. A chave fica no servidor; QR com assinatura inválida é recusado na leitura.</p>
+  <p class="hint" style="margin:0">Protótipo: a matriz do QR é ilustrativa. O conteúdo assinado sai impresso embaixo de cada QR.</p>
+ </form>
+ <section class="impressao" aria-label="Pré-visualização para impressão" aria-live="polite">${fs.length?fs.map(capaFolhaHTML).join(''):'<div class="box"><div class="empty">Escolha o que imprimir. Para o marcador de folha fora do padrão, informe o número da folha.</div></div>'}</section></div>`};
+async function capaAssinar(){for(const el of document.querySelectorAll('[data-qr]')){try{el.textContent=await SERVIDOR.assinarQR(JSON.parse(el.dataset.qr))}catch(_){el.textContent='não foi possível assinar'}}}
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
@@ -1264,7 +1335,7 @@ let AUD_F='';
 const TELAS_PERFIS={
  relatorios:['gestor','admin'],fisico:['gestor','admin'],gestao:['gestor','admin'],medicao:['gestor','admin'],captura:['gestor','admin'],
  externo:['gestor','admin'],sigilo:['gestor','admin'],preservacao:['gestor','admin'],configuracoes:['gestor','admin'],
- digitalizacao:['gestor','operador','admin'],lai:['gestor','ouvidoria','admin'],
+ digitalizacao:['gestor','operador','admin'],capas:['gestor','operador','admin'],lai:['gestor','ouvidoria','admin'],
  usuarios:['admin'],auditoria:['gestor','auditor','admin'],implantacao:['gestor','admin']};
 const telaPermitida=k=>!TELAS_PERFIS[k]||TELAS_PERFIS[k].includes(SESS().k);
 const podeAud=()=>telaPermitida('auditoria');
@@ -1616,13 +1687,13 @@ QS.addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)qEsco
 /* =================== navegação =================== */
 const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
  ['Acervo',[['acervo','Acervo','files'],['processos','Processos','folder'],['fisico','Acervo físico','box']]],
- ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['captura','Captura digital','plug']]],
+ ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
  ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
 MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';
-const AFTER={processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+const AFTER={capas:()=>{capaAssinar()},processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
 function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')||(cur==='processo'&&k==='processos')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
@@ -1698,6 +1769,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   case 'audlimpa':AUD_F='';$('#audOut').innerHTML=audTabela();$('#audAc').value='';break;
   case 'elimTermo':elimModal();break;
   case 'capturar':case 'capturar2':capturarModal();break;
+  case 'capaImprimir':window.print();break;
   case 'fsPv':fsPv();break;
   case 'menuTog':case 'menuShow':setMenu(!document.querySelector('.app').classList.contains('menu-off'));break;
   case 'newKey':keyModal();break;
@@ -1712,6 +1784,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
   case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(D.capa){CAPA[D.capa]=t.value;if(D.capa==='tipo')CAPA.ref='';render();return}
  if(t.name==='orgm'&&ORGD){ORGD.modelo=t.value;render();return}
  if(t.id==='audAc'){AUD_F=t.value;$('#audOut').innerHTML=audTabela();return}
  if(D.ft!==undefined){t.checked?EX.tipos.add(D.ft):EX.tipos.delete(D.ft);EX.vw=null;exRefresh(true);return}
@@ -1726,6 +1799,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;salvaBusca(lastQ);qFecha();if(location.hash==='#busca')render();else location.hash='busca'}
  if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
  if(id==='orgF'){e.preventDefault();salvarOrganizacao()}
+ if(id==='capaF'){e.preventDefault()}
  if(id==='irF'){e.preventDefault();const v=$('#irFl').value.trim(),fl=parseInt(v,10);if(fl>0&&procIrFolha(fl)){procURL();render();$('#visor')?.focus()}else toast('A folha '+(v||'informada')+' não existe neste processo ou ainda não foi lida.')}});
 /* Sem escolha salva, segue o sistema; o botão dia/noite grava claro ou escuro. */
 const temaEfetivo=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
