@@ -2,33 +2,9 @@
 // O híbrido vem marcado; trocar o modelo muda a navegação do Acervo sem mover nenhum documento.
 // Precisa dos usuários de teste criados por e2e/preparar-usuarios.sh (variável E2E_SENHA).
 const { test, expect } = require('@playwright/test');
+const { gestora, exigirSenha, vigiarConsole, entrar } = require('./apoio');
 
-const SENHA = process.env.E2E_SENHA;
-// Uma gestora por teste e projeto (ver e2e/preparar-usuarios.sh): o login aceita 5 tentativas por minuto por e-mail.
-function gestora(testInfo, n) {
-  const base = testInfo.project.name === 'celular' ? 2 : 0;
-  return `e2e-gestora-${base + n}@teste.exemplo.gov.br`;
-}
-
-test.beforeAll(() => {
-  if (!SENHA) throw new Error('Defina E2E_SENHA (a mesma usada em e2e/preparar-usuarios.sh).');
-});
-
-// Falha o teste se a página registrar erro no console ou exceção não tratada.
-function vigiarConsole(page) {
-  const erros = [];
-  page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
-  page.on('pageerror', (e) => erros.push(e.message));
-  return erros;
-}
-
-async function entrar(page, email) {
-  await page.goto('/entrar');
-  await page.fill('#email', email);
-  await page.fill('#password', SENHA);
-  await page.click('button[type=submit]');
-  await expect(page).toHaveURL(/\/$/);
-}
+test.beforeAll(exigirSenha);
 
 async function abrirAcervo(page) {
   await page.goto('/prototipo#acervo');
