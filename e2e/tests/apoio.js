@@ -6,13 +6,13 @@ const SENHA = process.env.E2E_SENHA;
 
 // Uma conta por teste e projeto: o login aceita 5 tentativas por minuto por e-mail.
 // Gestoras: desktop usa e2e-gestora-1 a 10; celular, 11 a 20. Cada teste usa um n diferente (1 a 10).
-// Números em uso: organização 1 e 2; captura 3 e 4; processo 5.
+// Números em uso: organização 1 e 2; captura 3 e 4; processo 5; busca 6.
 function gestora(testInfo, n) {
   const base = testInfo.project.name === 'celular' ? 10 : 0;
   return `e2e-gestora-${base + n}@teste.exemplo.gov.br`;
 }
 
-// Consultas dos testes de permissão do protótipo: desktop usa 1 e 2; celular, 3 e 4. Em uso: processo 1.
+// Consultas dos testes de permissão do protótipo: desktop usa 1 e 2; celular, 3 e 4. Em uso: processo 1; busca 2.
 function consultaProto(testInfo, n) {
   const base = testInfo.project.name === 'celular' ? 2 : 0;
   return `e2e-consulta-p-${base + n}@teste.exemplo.gov.br`;

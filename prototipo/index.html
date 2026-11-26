@@ -272,6 +272,11 @@ fieldset[disabled] .niveis li{opacity:.6;cursor:default}
 .folha i:nth-of-type(3n){width:82%}
 .folha-n{position:absolute;top:14px;right:18px;font-family:var(--mono);font-size:12px;color:var(--mut)}
 .folha-t{font-size:15px;margin-bottom:8px}
+.res-folhas{list-style:none;margin:0;padding:0}
+.res-folhas li{padding:12px 0;border-bottom:1px solid var(--line)}
+.res-folhas li:last-child{border-bottom:0}
+.res-folhas a{font-weight:700;font-size:16px}
+.trecho{margin:4px 0 0;font-size:14px;color:var(--ink2)}
 .folha.branca{align-items:center;justify-content:center;text-align:center;color:var(--mut);background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 10px,var(--surf2) 10px,var(--surf2) 20px)}
 .folha-planta{flex:1;border:2px dashed var(--paper-ln);border-radius:4px;background:linear-gradient(90deg,transparent 49%,var(--paper-ln) 50%,transparent 51%),linear-gradient(transparent 49%,var(--paper-ln) 50%,transparent 51%)}
 .tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
@@ -524,6 +529,20 @@ const SIGS=[['p','Público'],['r','Restrito'],['s','Sigiloso']];
  Tudo dentro de SERVIDOR representa o que o Laravel fará no servidor. A interface (resto do arquivo)
  nunca enxerga a lista completa: recebe só o que a policy do perfil libera, já filtrado na consulta.
  Num arquivo único isto é só uma simulação: não protege nada de verdade, apenas mostra o contrato. */
+/* ---- Normalização da busca (seção 11): sem acento, sem caixa e tolerante a erros comuns de OCR ----
+ Os dois lados passam pela mesma troca (rn→m, cl→d, 0→o, 1→l, 5→s), então "C0ntrato" acha "contrato".
+ Palavra de 5 letras ou mais aceita uma letra trocada; palavra curta casa pelo começo (plural). */
+const semAcento=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const normOCR=s=>semAcento(s).replace(/rn/g,'m').replace(/cl/g,'d').replace(/0/g,'o').replace(/1/g,'l').replace(/5/g,'s');
+const PARADAS=new Set(['de','da','do','das','dos','e','a','o','as','os','em','no','na','para','por','com','um','uma']);
+const termosBusca=q=>[...new Set(normOCR(q).split(/[^a-z0-9\/]+/).filter(w=>w&&!PARADAS.has(w)))];
+const umaTroca=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+ return d+(a.length-i)+(b.length-j)<=1};
+const casaPalavra=(palavra,termo)=>{const p=normOCR(palavra).replace(/[^a-z0-9\/]/g,'');if(!p)return false;
+ return p===termo||(termo.length>=3&&p.startsWith(termo))||(termo.length>=5&&umaTroca(p,termo))};
+/* Destaca no texto as palavras que casam com algum termo; o resto é escapado. */
+const realca=(texto,termos)=>String(texto).split(/(\s+)/).map(w=>/\S/.test(w)&&termos.some(t=>casaPalavra(w,t))?'<mark>'+esc(w)+'</mark>':esc(w)).join('');
 const SERVIDOR=(()=>{
 const N_TOTAL=12480;
 const DOCS=(()=>{let s=20261124;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -679,7 +698,7 @@ const PROCS=[
 PROCS.forEach(p=>p.vols.forEach(v=>{if(v.st==='certificado')v.hash=hashSimulado(p.id+'/'+v.n)}));
 function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas-1;
  for(let f=v.de;f<=Math.min(v.ate,ultima);f++){const pc=v.pecas.find(x=>f>=x[1]&&f<=x[2])||['',0,0];const planta=pc[3]==='planta';
-  ordem++;out.push({folha:f,lado:'frente',ordem,branco:false,perfil:planta?'planta':'txt-pb',conf:planta?null:(86+(f*37)%13)/100,texto:planta?'':`${pc[0]}. Processo ${p.numero}: ${p.assunto}. Interessado: ${p.interessado}. Folha ${f}.`});
+  ordem++;out.push({folha:f,lado:'frente',ordem,branco:false,perfil:planta?'planta':'txt-pb',conf:planta?null:(86+(f*37)%13)/100,texto:planta?'':`${f%11===0?pc[0].replace('o','0'):pc[0]}. Processo ${p.numero}: ${p.assunto}. Interessado: ${p.interessado}. Folha ${f}.`});
   if(planta)continue;
   if(f%9===0){ordem++;out.push({folha:f,lado:'verso',ordem,branco:false,perfil:'txt-pb',conf:0.9,texto:`${pc[0]} (continuação). Processo ${p.numero}. Folha ${f}, verso.`})}
   else if(f%5===0)out.push({folha:f,lado:'verso',ordem:null,branco:true,perfil:null,conf:null,texto:''})}
@@ -687,6 +706,14 @@ function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas
 const resumoProc=p=>({id:p.id,numero:p.numero,sec:p.sec,k:p.k,sig:p.sig,interessado:p.interessado,assunto:p.assunto,ano:p.ano,vols:p.vols.length,
  folhas:p.vols.reduce((a,v)=>a+(v.ate-v.de+1),0),st:p.vols.every(v=>v.st==='certificado')?'certificado':'pendente'});
 return {
+ /* GET /busca/folhas?q=&secretaria=&ano=: a policy entra antes de casar o texto (seção 10, regra 9).
+    Cada resultado é uma folha: processo, volume, folha e lado, com o trecho do OCR. */
+ buscarFolhas:(q,filtro,lim)=>{const termos=termosBusca(q);if(!termos.length)return {termos,folhas:[],total:0};const out=[];let total=0;
+  PROCS.filter(p=>pode(p)&&(!filtro.sec||p.sec===filtro.sec)&&(!filtro.ano||p.ano===+filtro.ano)).forEach(p=>p.vols.forEach(v=>paginasDoVolume(p,v).forEach(g=>{
+   if(!g.texto)return;const ws=g.texto.split(/\s+/);if(!termos.every(t=>ws.some(w=>casaPalavra(w,t))))return;
+   total++;if(out.length<lim){const pc=v.pecas.find(x=>g.folha>=x[1]&&g.folha<=x[2]);
+    out.push({proc:p.id,numero:p.numero,sec:p.sec,sig:p.sig,vol:v.n,folha:g.folha,lado:g.lado,peca:pc?pc[0]:'',texto:g.texto})}})));
+  return {termos,folhas:out,total}},
  /* GET /processos e GET /processos/{id}: mesma policy dos documentos; sem acesso = 404 igual a inexistente. */
  processos:()=>PROCS.filter(pode).map(p=>structuredClone(resumoProc(p))),
  processo:id=>{const p=PROCS.find(x=>x.id===id);return p&&pode(p)?{status:200,p:structuredClone(p)}:{status:404}},
@@ -1038,13 +1065,29 @@ V.medicao=()=>{const ls=[['L-0410','Folhas de pagamento 2013',2210,0],['L-0411',
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Lotes certificados no período</caption><thead><tr><th>Lote</th><th>Conjunto</th><th class="r">Páginas</th><th class="r">Glosa</th><th class="r">Valor</th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l[0]}</td><td>${l[1]}</td><td class="r">${fmt(l[2])}</td><td class="r">${l[3]?fmt(l[3]):'—'}</td><td class="r">${brl((l[2]-l[3])*pr)}</td></tr>`).join('')}</tbody></table></div>
  <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Saldo do contrato</h2><div class="bar" aria-hidden="true"><i style="width:38%"></i></div><p class="hint">R$ 131.200 executados de R$ 345.600 (38%). Vigência até 30/06/2027.</p></div><div class="box"><h2>Fiscal do contrato</h2><p class="hint" style="margin:0">Carlos Mendes atesta o boletim com assinatura gov.br. O boletim vai junto com a nota fiscal para liquidação.</p></div></div>`};
 
-V.busca=()=>{const q=lastQ.trim();const words=q.toLowerCase().split(/\s+/).filter(w=>w.length>3);
- const res=q&&words.length?SERVIDOR.buscar(words,30):[];
+/* ---- Busca (seção 11): o resultado é uma FOLHA, que abre o processo naquela página com o termo destacado.
+ Busca em linguagem natural só com o módulo de IA ligado (desligado por padrão, D2). */
+const BF={sec:'',ano:''};
+V.busca=()=>{const q=lastQ.trim();
+ const r=q?SERVIDOR.buscarFolhas(q,BF,50):{termos:[],folhas:[],total:0};
+ const words=q.toLowerCase().split(/\s+/).filter(w=>w.length>3);
+ const docs=q&&words.length?SERVIDOR.buscar(words,10):[];
  const hl=s=>{let o=esc(s);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return o};
- return ph('Busca com IA','Pergunte em português. A resposta cita só documentos que você tem permissão para ver.')+
- `<form class="box row" id="bForm" style="margin-bottom:16px"><label class="f" style="flex:1">O que você procura?<input class="i" id="bq" value="${esc(q)}"></label><button class="btn p" style="align-self:end">Buscar</button></form>
- ${q&&res.length?`<div class="answer"><b>Resposta</b><br>Encontrei ${fmt(res.length)}${res.length===30?' ou mais':''} documentos. O mais recente é <button class="btn sm" data-fk="bopen" data-docid="${res[0].id}">${esc(res[0].t)}</button> <span class="hint">Dados pessoais são mascarados antes de qualquer envio ao modelo de IA.</span></div>`:''}
- <div class="box">${q&&!res.length?`<div class="empty">Nada encontrado para "${esc(q)}". Tente o número do documento, outro termo ou <a href="#acervo">explore o acervo por filtros</a>.</div>`:res.map(d=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><button class="tn" style="padding:0;font-weight:700;font-size:16px" data-docid="${d.id}" data-fk="b-${d.id}">${hl(d.t)}</button><div class="row" style="gap:6px"><span class="mono" style="color:var(--mut)">${d.id}</span><span class="tag">${esc(d.tipo)}</span><span class="tag">${esc(d.sec)}</span>${stTag(d.st)}</div></div>`).join('')}</div>`};
+ const termoAttr=esc(q);
+ return ph('Busca','Procura no texto de cada folha, lido pelo OCR, e nos metadados. Cada resultado aponta a folha e abre o processo nela, com o termo destacado. Você só vê o que o seu perfil pode abrir.')+
+ `<form class="box grid" id="bForm" style="margin-bottom:16px">
+  <div class="row" style="align-items:end;gap:10px;flex-wrap:wrap">
+   <label class="f" style="flex:2;min-width:220px">O que você procura?<input class="i" id="bq" value="${esc(q)}" autocomplete="off"></label>
+   <label class="f" style="flex:1;min-width:180px">Secretaria<select class="i" id="bSec"><option value="">Todas</option>${SECS.map(s=>`<option value="${esc(s)}" ${BF.sec===s?'selected':''}>${esc(CURTO[s])}</option>`).join('')}</select></label>
+   <label class="f" style="width:110px">Ano<input class="i" id="bAno" inputmode="numeric" maxlength="4" value="${esc(BF.ano)}"></label>
+   <button class="btn p">Buscar</button></div>
+  <p class="hint" style="margin:0">${MODULOS.ia?'Você também pode perguntar em português; a IA mostra os filtros que aplicou antes do resultado.':'Busca por palavras, sem acento e tolerante a erros comuns de leitura. A busca em linguagem natural é um módulo opcional de IA, desligado para este órgão.'}</p>
+ </form>
+ ${q?`<section class="box" aria-labelledby="hFolhas"><h2 id="hFolhas">Folhas <span class="hint" style="display:inline">${r.total?fmt(r.total)+(r.total>r.folhas.length?', mostrando as '+r.folhas.length+' primeiras':''):'nenhuma'}</span></h2>
+  ${r.folhas.length?`<ol class="res-folhas">${r.folhas.map(f=>{const alvo='#processo/'+encodeURIComponent(f.proc)+'/'+f.folha;return `<li><a href="${alvo}" data-fk="bf-${esc(f.proc)}-${f.folha}-${f.lado}" data-termo="${termoAttr}">Processo ${esc(f.numero)}, volume ${f.vol}, fl. ${f.folha}${f.lado==='verso'?' v.':''}</a>
+   <span class="hint" style="display:inline"> · ${esc(f.peca)} · ${esc(CURTO[f.sec])}</span> ${sigTag(f.sig)}<p class="trecho">${realca(f.texto,r.termos)}</p></li>`}).join('')}</ol>`
+  :`<div class="empty">Nenhuma folha com "${esc(q)}"${BF.sec||BF.ano?' com esses filtros':''}. Tente outro termo, tire um filtro ou <a href="#processos">abra a lista de processos</a>.</div>`}</section>
+ ${docs.length?`<section class="box" style="margin-top:16px" aria-labelledby="hDocs"><h2 id="hDocs">Também nos títulos de documentos</h2>${docs.map(d=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><button class="tn" style="padding:0;font-weight:700" data-docid="${d.id}" data-fk="b-${d.id}">${hl(d.t)}</button><div class="row" style="gap:6px"><span class="mono" style="color:var(--mut)">${d.id}</span><span class="tag">${esc(d.tipo)}</span>${stTag(d.st)}</div></div>`).join('')}</section>`:''}`:''}`};
 let lastQ='contrato merenda escolar';
 
 function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes=r=>PROV.filter(p=>p.role===r).map(p=>esc(p.n)).join(', ')||'nenhum destino';
@@ -1074,7 +1117,7 @@ const metaVolume=(p,v,t)=>[
  ['Gênero',v.pecas.some(x=>x[3]==='planta')?'Textual e cartográfico':'Textual'],['Prazo de guarda',t.prazo]];
 V.processos=()=>{const L=SERVIDOR.processos();
  return ph('Processos','Processos e dossiês com volumes, peças e folhas. Cada volume é um PDF/A assinado e imutável; documento novo entra por juntada.')+
- (L.length?`<div class="box"><table class="stack"><caption>${fmt(L.length)} ${L.length>1?'processos liberados':'processo liberado'} para o seu perfil</caption><thead><tr><th>Processo</th><th>Assunto</th><th>Interessado</th><th>Secretaria</th><th class="r">Volumes</th><th class="r">Folhas</th><th>Situação</th><th>Acesso</th></tr></thead><tbody>${L.map(p=>`<tr><td><a href="#processo/${encodeURIComponent(p.id)}" data-fk="proc-${esc(p.id)}">Processo ${esc(p.numero)}</a></td><td>${esc(p.assunto)}</td><td>${esc(p.interessado)}</td><td>${esc(CURTO[p.sec])}</td><td class="r">${p.vols}</td><td class="r">${fmt(p.folhas)}</td><td>${p.st==='certificado'?'<span class="tag ok">Certificado</span>':'<span class="tag blue">Em andamento</span>'}</td><td>${sigTag(p.sig)}</td></tr>`).join('')}</tbody></table></div>`
+ (L.length?`<div class="box"><table class="stack"><caption>${fmt(L.length)} ${L.length>1?'processos liberados':'processo liberado'} para o seu perfil</caption><thead><tr><th>Processo</th><th>Assunto</th><th>Interessado</th><th>Secretaria</th><th class="r">Volumes</th><th class="r">Folhas</th><th>Situação</th><th>Acesso</th></tr></thead><tbody>${L.map(p=>`<tr><td><a href="#processo/${encodeURIComponent(p.id)}" data-fk="proc-${esc(p.id)}" data-termo="">Processo ${esc(p.numero)}</a></td><td>${esc(p.assunto)}</td><td>${esc(p.interessado)}</td><td>${esc(CURTO[p.sec])}</td><td class="r">${p.vols}</td><td class="r">${fmt(p.folhas)}</td><td>${p.st==='certificado'?'<span class="tag ok">Certificado</span>':'<span class="tag blue">Em andamento</span>'}</td><td>${sigTag(p.sig)}</td></tr>`).join('')}</tbody></table></div>`
  :'<div class="box"><div class="empty">Seu perfil não tem processos liberados.</div></div>')};
 V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{id,vol:1,i:0,chave:''})}
  const p=PROC.id?procCarrega():null;
@@ -1095,7 +1138,7 @@ V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{i
   </aside>
   <section class="proc-visor" aria-label="Visualizador do volume ${v.n}">
    ${!g?`<div class="box"><div class="empty">Volume ${v.n} aguardando digitalização. As folhas aparecem aqui depois da captura e do OCR.</div></div>`:`
-   <div class="visor-barra"><button class="btn sm" data-fk="flAnt" data-flpasso="-1" ${PROC.i===0?'disabled':''}>‹ Anterior</button>
+   ${PROC.termo?`<p class="hint" id="termoAtivo" style="margin:0 0 8px">Termo destacado: <b>${esc(PROC.termo)}</b> <button class="btn sm" data-fk="limpaTermo" data-limpatermo="1">Tirar destaque</button></p>`:''}<div class="visor-barra"><button class="btn sm" data-fk="flAnt" data-flpasso="-1" ${PROC.i===0?'disabled':''}>‹ Anterior</button>
     <span class="visor-pos" id="visorPos" aria-live="polite"><b>${rotFolha(g)}</b> · volume ${v.n}${g.ordem?` · página ${g.ordem} do PDF`:' · sem imagem'}</span>
     <button class="btn sm" data-fk="flProx" data-flpasso="1" ${PROC.i>=PROC.pags.length-1?'disabled':''}>Próxima ›</button><span class="sp"></span>
     <form id="irF" class="row" style="gap:6px"><label for="irFl" class="sr">Ir para a folha</label><input class="i" id="irFl" inputmode="numeric" placeholder="Folha" style="width:90px"><button class="btn sm" data-fk="irBt">Ir</button></form></div>
@@ -1103,7 +1146,7 @@ V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{i
     ${g.branco?'<p><b>Verso em branco</b><br>Registrado sem imagem. A numeração segue a do papel.</p>':`<span class="folha-n">${rotFolha(g)}</span><b class="folha-t">${esc(pAtual>=0?v.pecas[pAtual][0]:'')}</b>${g.perfil==='planta'?'<span class="folha-planta" aria-hidden="true"></span>':'<i></i>'.repeat(12)}`}
    </div>
    <div class="row" style="margin-top:8px;gap:6px">${g.perfil?`<span class="tag">${esc((PERFIS_IMG.find(x=>x[0]===g.perfil)||['','',''])[2])}</span>`:''}${g.perfil==='planta'?'<span class="tag warn">Planta inserida na posição original</span>':''}${g.conf?`<span class="tag ${g.conf<0.9?'warn':'ok'}">OCR ${Math.round(g.conf*100)}%</span>`:''}</div>
-   ${g.texto?`<details class="box" style="margin-top:8px"><summary>Texto do OCR desta folha</summary><p class="mono" style="white-space:pre-wrap;margin:8px 0 0">${esc(g.texto)}</p></details>`:''}`}
+   ${g.texto?`<details class="box" style="margin-top:8px" ${PROC.termo?'open':''}><summary>Texto do OCR desta folha</summary><p class="mono" id="ocrTexto" style="white-space:pre-wrap;margin:8px 0 0">${PROC.termo?realca(g.texto,termosBusca(PROC.termo)):esc(g.texto)}</p></details>`:''}`}
   </section>
   <aside class="proc-meta box" aria-labelledby="hVol">
    <h2 id="hVol">Volume ${v.n}</h2>
@@ -1186,7 +1229,7 @@ V.externo=()=>ph('Controle externo','Requisições do Tribunal de Contas, Minist
 const AJUDA=[
  ['Gestora de arquivo','Responde pelo acervo: classifica, certifica e define onde as cópias ficam.',[['Veja o Painel e os avisos que pedem decisão','painel','Painel'],['Confira os lotes em Digitalização e certifique o que está pronto','digitalizacao','Digitalização'],['Abra um documento e confira os 13 metadados antes de certificar','acervo','Acervo'],['Defina os destinos das cópias em Configurações','configuracoes','Configurações']]],
  ['Operador de digitalização','Digitaliza e indexa os lotes atribuídos a você. Não certifica nem vê sigilosos.',[['Abra Digitalização e veja os lotes em que você trabalha','digitalizacao','Digitalização'],['Use "Capturar" e escolha Novo lote, Novo processo ou Novo documento. No lote, informe a caixa de origem e o modo de separação, que não muda depois','digitalizacao','Digitalização'],['Se uma página sair fora do padrão, devolva com "Devolver páginas"','digitalizacao','Digitalização'],['Veja os documentos que chegam prontos em Captura digital','captura','Captura digital']]],
- ['Consulta','Consulta documentos públicos e restritos da sua secretaria. Não edita nada.',[['Abra o Acervo e filtre por fundo, série ou caixa','acervo','Acervo'],['Clique num documento para ver a prévia e abri-lo','acervo','Acervo'],['Busque por título ou número no campo do topo (tecla / foca a busca)','busca','Busca com IA'],['Num documento, use "Verificar autenticidade" para conferir o hash','acervo','Acervo']]],
+ ['Consulta','Consulta documentos públicos e restritos da sua secretaria. Não edita nada.',[['Abra o Acervo e filtre por fundo, série ou caixa','acervo','Acervo'],['Clique num documento para ver a prévia e abri-lo','acervo','Acervo'],['Busque por título ou número no campo do topo (tecla / foca a busca)','busca','Busca'],['Num documento, use "Verificar autenticidade" para conferir o hash','acervo','Acervo']]],
  ['Ouvidoria (LAI)','Responde pedidos de acesso à informação. Vê só documentos públicos.',[['Abra Portal e LAI e veja os pedidos com os dias que faltam','lai','Portal e LAI'],['Responda no prazo; prorrogar por 10 dias pede justificativa','lai','Portal e LAI'],['Veja a privacidade e o sigilo antes de liberar dado pessoal','sigilo','Privacidade e sigilo'],['Confira os prazos e a base legal no fim da tela de LAI','lai','Portal e LAI']]],
  ['Membro da comissão de avaliação','Avalia a eliminação de documentos e aprova lotes na conferência.',[['Abra Gestão arquivística e veja a lista de eliminação LE-2026/07','gestao','Gestão arquivística'],['Confira a tabela de temporalidade e o bloqueio de cada classe','gestao','Gestão arquivística'],['Veja os números para a comissão em Relatórios','relatorios','Relatórios'],['Aprove lotes na etapa de conferência em Digitalização','digitalizacao','Digitalização']]],
  ['Auditor externo','Acessa o pacote de auditoria do órgão de controle. Não edita documentos.',[['Abra Auditoria e filtre por ação (por exemplo, Exportação)','auditoria','Auditoria'],['Use "Verificar integridade" para conferir a cadeia de registros','auditoria','Auditoria'],['Veja as requisições e os pacotes em Controle externo','externo','Controle externo'],['Confira os documentos do pacote: cada acesso fica registrado','externo','Controle externo']]]];
@@ -1575,7 +1618,7 @@ const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatóri
  ['Acervo',[['acervo','Acervo','files'],['processos','Processos','folder'],['fisico','Acervo físico','box']]],
  ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
- ['Acesso',[['busca','Busca com IA','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
+ ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
 MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';
@@ -1597,6 +1640,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(t.getAttribute('role')==='option'&&D.idx!==undefined){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
+ if(D.termo!==undefined)PROC.termo=D.termo;
+ if(D.limpatermo!==undefined){PROC.termo='';render();return}
  if(D.procvol!==undefined){PROC.vol=+D.procvol;PROC.i=0;PROC.chave='';procCarrega();procURL();render();return}
  if(D.peca!==undefined){const i=PROC.pags.findIndex(g=>g.folha===+D.peca&&g.lado==='frente');if(i>=0){PROC.i=i;procURL();render()}else toast('Esta folha ainda não foi lida.');return}
  if(D.flpasso!==undefined){procMover(+D.flpasso);return}
@@ -1677,7 +1722,7 @@ document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
  if(D.int){toast('Integração '+D.int+(t.checked?' ativada':' desativada'))}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('hb')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const bs=[...t.parentNode.children];let i=bs.indexOf(t);i=e.key==='Home'?0:e.key==='End'?bs.length-1:Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)));bs.forEach((b,j)=>b.tabIndex=j===i?0:-1);bs[i].focus();bs[i].scrollIntoView({block:'nearest',inline:'nearest'});return}if(t.getAttribute&&t.getAttribute('role')==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const i=TABS.findIndex(x=>x[0]===cfgTab);const n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];cfgTab=n;render();$('#tab-'+n).focus()}});
 document.addEventListener('submit',e=>{const id=e.target.id;
- if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;render();$('#bq').focus()}
+ if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;BF.sec=$('#bSec').value;BF.ano=$('#bAno').value.trim();render();$('#bq').focus()}
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;salvaBusca(lastQ);qFecha();if(location.hash==='#busca')render();else location.hash='busca'}
  if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
  if(id==='orgF'){e.preventDefault();salvarOrganizacao()}
