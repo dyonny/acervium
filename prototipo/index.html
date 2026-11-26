@@ -256,7 +256,7 @@ fieldset[disabled] .niveis li{opacity:.6;cursor:default}
 .modo-cap:hover{border-color:var(--acc);background:var(--acc-soft)}
 .modo-cap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .modo-cap b{font-size:16px}
-.modelo.desab{opacity:.7;cursor:not-allowed}
+.modelo.desab{cursor:not-allowed}.modelo.desab input,.modelo.desab b{opacity:.6}
 .vols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .perfis-anexo{margin:0;padding-left:18px;font-size:13px;color:var(--mut)}
 .perfis-anexo li{margin:2px 0}
@@ -916,7 +916,10 @@ const closeModal=()=>{dlg.close()};
 dlg.addEventListener('close',()=>{if(opener){const el=document.querySelector(`[data-fk="${CSS.escape(opener)}"]`);el&&el.focus()}});
 dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.closest('a')){closeModal();return}if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 const copy=txt=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado para a área de transferência'),()=>toast('Não foi possível copiar: selecione o texto e copie manualmente'))}catch(_){toast('Não foi possível copiar: selecione o texto e copie manualmente')}};
-const fieldErr=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');box.id=box.id||'e'+Math.random().toString(36).slice(2);inp.setAttribute('aria-describedby',box.id);box.innerHTML=`<p class="err" role="alert">${esc(msg)}</p>`;inp.focus()};
+const fieldErr=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');box.id=box.id||'e'+Math.random().toString(36).slice(2);
+ const ids=(inp.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!==box.id);inp.setAttribute('aria-describedby',[...ids,box.id].join(' '));
+ box.innerHTML=`<p class="err" role="alert">${esc(msg)}</p>`;
+ inp.addEventListener('input',()=>{inp.removeAttribute('aria-invalid');inp.setAttribute('aria-describedby',ids.join(' '));box.textContent=''},{once:true});inp.focus()};
 const randKey=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
 const ph=(t,p,act='')=>`<div class="ph"><div><h1 tabindex="-1">${t}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
 const stTag=s=>({cert:'<span class="tag ok">✓ Certificado</span>',conf:'<span class="tag blue">Em conferência</span>',leg:'<span class="tag warn" title="Importado de digitalização antiga, sem certificação">Legado</span>',tarj:'<span class="tag ia">Aguardando tarja</span>'})[s];
@@ -1160,7 +1163,7 @@ function procCarrega(){const r=SERVIDOR.processo(PROC.id);if(r.status!==200)retu
 function procIrFolha(fl,lado){const r=SERVIDOR.processo(PROC.id);if(r.status!==200)return false;const v=r.p.vols.find(x=>fl>=x.de&&fl<=x.ate);if(!v)return false;
  PROC.vol=v.n;PROC.chave='';procCarrega();const i=PROC.pags.findIndex(g=>g.folha===fl&&g.lado===(lado||'frente'));if(i<0)return false;PROC.i=i;return true}
 function procURL(){const g=PROC.pags[PROC.i];history.replaceState(null,'','#processo/'+encodeURIComponent(PROC.id)+(g?'/'+g.folha:''));PROC.hashAplicado=location.hash}
-function procMover(passo){PROC.i=Math.max(0,Math.min(PROC.pags.length-1,PROC.i+passo));procURL();render()}
+function procMover(passo){PROC.i=Math.max(0,Math.min(PROC.pags.length-1,PROC.i+passo));procURL();render();if(!document.activeElement||document.activeElement===document.body)$('#visor')?.focus()}
 const metaVolume=(p,v,t)=>[
  ['Assunto',p.assunto],['Autor',p.sec],['Data e local da digitalização',v.dig?dataBR(v.dig)+', Arquivo Público Municipal de Rosário – MA':''],
  ['Identificador do documento digital','ROS-'+p.id+'-V'+v.n],['Responsável pela digitalização',v.resp||''],['Título','Processo '+p.numero+', volume '+v.n],
@@ -1294,8 +1297,8 @@ V.conferencia=()=>{const {fila,it}=confItem();
  const cab=ph('Conferência','Volumes antes da certificação. Se as folhas declaradas e as lidas não baterem, a certificação fica bloqueada até alguém justificar. Enter confirma o campo; Tab leva ao próximo para corrigir.');
  if(!it)return cab+'<div class="box"><div class="empty">Nenhum volume na fila de conferência.</div></div>';
  const {key,ok,val,diverg,bloqueio}=confEstado(it),lim=ORG.limite;
- return cab+`<div class="conf"><nav class="box conf-fila" aria-labelledby="hFila"><h2 class="h3" id="hFila">Fila (${fila.length})</h2>${fila.map(x=>{const k=x.proc+'|'+x.vol,d=x.lidas!==x.dec;return `<button class="tn" data-fk="cf-${esc(k)}" data-conf="${esc(k)}" aria-current="${k===key}"><span class="nm">Processo ${esc(x.numero)}, vol. ${x.vol}<small>${x.st==='aprovado'?'aprovado, aguarda certificação':d?(x.justificativa?'diferença justificada':'folhas não conferem'):'contagem confere'}</small></span>${d&&!x.justificativa?'<span class="tag bad" aria-label="bloqueado">!</span>':''}</button>`}).join('')}</nav>
- <section class="box conf-det" aria-labelledby="hConf"><h2 id="hConf">Processo ${esc(it.numero)}, volume ${it.vol}</h2>
+ return cab+`<div class="conf"><nav class="box conf-fila" aria-labelledby="hFila"><h2 class="h3" id="hFila">Fila (${fila.length})</h2>${fila.map(x=>{const k=x.proc+'|'+x.vol,d=x.lidas!==x.dec;return `<button class="tn" data-fk="cf-${esc(k)}" data-conf="${esc(k)}" aria-current="${k===key}"><span class="nm">Processo ${esc(x.numero)}, vol. ${x.vol}<small>${x.st==='aprovado'?'aprovado, aguarda certificação':d?(x.justificativa?'diferença justificada':'folhas não conferem'):'contagem confere'}</small></span>${d&&!x.justificativa?'<span class="tag bad">!<span class="sr"> bloqueado</span></span>':''}</button>`}).join('')}</nav>
+ <section class="box conf-det" aria-labelledby="hConf"><h2 id="hConf" tabindex="-1">Processo ${esc(it.numero)}, volume ${it.vol}</h2>
   <p class="hint">${esc(it.assunto)} · ${esc(CURTO[it.sec])} · fl. ${it.de}–${it.ate} · <a href="#processo/${encodeURIComponent(it.proc)}/${it.de}" data-termo="">abrir o volume</a></p>
   <div class="contagem ${diverg?(it.justificativa?'justif':'diverge'):'confere'}"><div><span class="l">Folhas declaradas</span><b id="cfDec">${it.dec}</b></div><div><span class="l">Folhas lidas</span><b id="cfLid">${it.lidas}</b></div><div><span class="l">Diferença</span><b id="cfDif">${it.dec-it.lidas}</b></div></div>
   ${diverg?(it.justificativa?`<p id="cfJust"><span class="tag warn">Diferença justificada</span> ${esc(it.justificativa.motivo)} <span class="hint" style="display:inline">(${esc(it.justificativa.quem)})</span></p>`
@@ -1303,21 +1306,24 @@ V.conferencia=()=>{const {fila,it}=confItem();
   <h3 class="h3" style="margin-top:16px">Metadados sugeridos</h3>
   <p class="hint">Abaixo de ${Math.round(lim*100)}% de confiança o campo vem marcado para conferir. ${MODULOS.ia?'Sugestões das regras do órgão, do OCR e da IA.':'Sugestões das regras do órgão e do OCR, sem IA.'}</p>
   <table class="stack conf-campos"><thead><tr><th>Campo</th><th>Valor</th><th class="r">Confiança</th><th>Situação</th></tr></thead><tbody>${it.campos.map(c=>{const feito=it.st==='aprovado'||ok.has(c.k);const v=val[c.k]??c.v;
-   return `<tr><th scope="row"><label for="cf-${c.k}">${esc(c.n)}</label></th><td><input class="i" id="cf-${c.k}" data-fk="cfi-${c.k}" data-cfcampo="${c.k}" value="${esc(v)}" ${it.st==='aprovado'?'readonly':''} aria-describedby="cfo-${c.k}"><span class="hint" id="cfo-${c.k}">${esc(c.orig)}</span></td><td class="r"><span class="tag ${c.conf<lim?'warn':'ok'}">${Math.round(c.conf*100)}%</span></td><td>${feito?'<span class="tag ok">✓ Confirmado</span>':c.conf<lim?'<span class="tag warn">Conferir</span>':'<span class="tag">A confirmar</span>'}</td></tr>`}).join('')}</tbody></table>
+   return `<tr><th scope="row"><label for="cf-${c.k}">${esc(c.n)}</label></th><td><input class="i" id="cf-${c.k}" data-fk="cfi-${c.k}" data-cfcampo="${c.k}" value="${esc(v)}" ${it.st==='aprovado'?'readonly':''} aria-describedby="cfo-${c.k}"><span class="hint" id="cfo-${c.k}">${esc(c.orig)}</span></td><td class="r"><span class="tag ${c.conf<lim?'warn':'ok'}">${Math.round(c.conf*100)}%</span></td><td id="cfs-${c.k}">${feito?'<span class="tag ok">✓ Confirmado</span>':(c.conf<lim?'<span class="tag warn">Conferir</span>':'<span class="tag">A confirmar</span>')+` <button type="button" class="btn sm" data-fk="cfok-${c.k}" data-cfok="${c.k}" aria-label="Confirmar ${esc(c.n)}">Confirmar</button>`}</td></tr>`}).join('')}</tbody></table>
   <div id="cfMsg" aria-live="polite"></div>
   <div class="row" style="margin-top:12px">${it.st==='aprovado'?`<span class="tag blue">Aprovado, aguarda certificação</span><span class="sp"></span><button class="btn p" data-fk="cfCert" data-cfcert="1">Certificar volume (ICP-Brasil)</button>`
   :`<span class="hint" id="cfBloq">${esc(bloqueio)}</span><span class="sp"></span><button class="btn p" data-fk="cfAprovar" data-cfaprovar="1" ${bloqueio?'disabled':''}>Aprovar volume</button>`}</div>
  </section></div>`};
+/* Confirma um campo (Enter no campo ou botão Confirmar), anuncia e leva o foco ao próximo pendente. */
+function confConfirmar(k){const {it}=confItem();if(!it||it.st==='aprovado')return;const {ok,val}=confEstado(it);const inp=$('#cf-'+k);if(inp)val[k]=inp.value;
+ const campo=it.campos.find(c=>c.k===k)||{};if(!String(val[k]??campo.v??'').trim()){toast('Campo vazio não pode ser confirmado.');inp&&inp.focus();return}
+ ok.add(k);const ks=it.campos.map(c=>c.k),prox=ks.find((x,i)=>i>ks.indexOf(k)&&!ok.has(x))||ks.find(x=>!ok.has(x));
+ render();const alvo=prox?$('#cf-'+prox):$('[data-cfaprovar]');alvo&&alvo.focus();toast('Campo '+campo.n+' confirmado.'+(prox?'':' Todos os campos confirmados; o volume pode ser aprovado.'))}
 function confLigar(){document.querySelectorAll('[data-cfcampo]').forEach(inp=>{
- inp.addEventListener('input',()=>{const {it}=confItem();if(!it)return;const {ok,val}=confEstado(it);val[inp.dataset.cfcampo]=inp.value;ok.delete(inp.dataset.cfcampo)});
- inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const {it}=confItem();if(!it||it.st==='aprovado')return;const {ok,val}=confEstado(it);
-  const k=inp.dataset.cfcampo;val[k]=inp.value;if(!inp.value.trim()){toast('Campo vazio não pode ser confirmado.');return}ok.add(k);
-  const ks=it.campos.map(c=>c.k),prox=ks.find((x,i)=>i>ks.indexOf(k)&&!ok.has(x))||ks.find(x=>!ok.has(x));
-  render();const alvo=prox?$('#cf-'+prox):$('[data-cfaprovar]');alvo&&alvo.focus()})})}
+ inp.addEventListener('input',()=>{const {it}=confItem();if(!it)return;const {ok,val}=confEstado(it);const k=inp.dataset.cfcampo;val[k]=inp.value;
+  if(ok.has(k)){ok.delete(k);const td=$('#cfs-'+k);if(td)td.innerHTML='<span class="tag">A confirmar</span>';const b=$('[data-cfaprovar]');if(b)b.disabled=true;const bl=$('#cfBloq');if(bl)bl.textContent='Confirme o campo alterado (Enter ou botão Confirmar).'}});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confConfirmar(inp.dataset.cfcampo)}})})}
 function confAprovar(){const {it}=confItem();if(!it)return;const {val}=confEstado(it);
  const campos=it.campos.map(c=>({k:c.k,n:c.n,v:String(val[c.k]??c.v).trim()}));
  const r=SERVIDOR.aprovar(it.proc,it.vol,campos);if(r.status!==200){$('#cfMsg').innerHTML=`<p class="err" role="alert">${esc(r.erro||'Não foi possível aprovar.')}</p>`;return}
- audita('Aprovação na conferência','Processo '+it.numero+', volume '+it.vol);render();toast('Volume '+it.vol+' do processo '+it.numero+' aprovado. Falta a certificação.')}
+ audita('Aprovação na conferência','Processo '+it.numero+', volume '+it.vol);render();$('#hConf')?.focus();toast('Volume '+it.vol+' do processo '+it.numero+' aprovado. Falta a certificação.')}
 function confCertificar(){const {it}=confItem();if(!it)return;
  reauth('Certificar aplica a assinatura ICP-Brasil e o carimbo do tempo ao volume. Depois disso o PDF não muda; correção vira nova versão e documento novo entra por juntada.',()=>{
   const r=SERVIDOR.certificarVolume(it.proc,it.vol);if(r.status!==200){toast(r.erro||'Não foi possível certificar.');return}
@@ -1510,7 +1516,9 @@ function modTrocar(inp){const k=inp.dataset.mod,ligar=inp.checked;
  inp.checked=false;
  const sai=k==='paddle'?'<p>Este módulo roda no servidor próprio. Nada sai do servidor.</p>':'<p>Com o módulo ligado, <b>só texto</b> sai para o provedor, com CPF, RG, nomes e endereços mascarados. Documentos sigilosos e de saúde nunca saem, nem os marcados na lista "Nunca saem do servidor".</p>';
  confirmaConsequencia('Ligar '+NOMES_MOD[k],sai+'<p class="hint">Dá para desfazer: desligue o módulo a qualquer momento. A mudança fica na auditoria.</p>','Ligar módulo',()=>{closeModal();modAplicar(k,true)})}
-function moveNivel(k,passo){const o=ORGD.ordem,i=o.indexOf(k),j=i+passo;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render()}
+function moveNivel(k,passo){const o=ORGD.ordem,i=o.indexOf(k),j=i+passo;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render();
+ const b=document.querySelector('[data-fk="'+(passo<0?'nivup-':'nivdn-')+k+'"]:not([disabled])')||document.querySelector('[data-fk="nivup-'+k+'"]:not([disabled]),[data-fk="nivdn-'+k+'"]:not([disabled])');b&&b.focus();
+ toast(NIVEIS[k].n+' agora é o nível '+(j+1)+' de '+o.length+'. Salve para aplicar.')}
 function salvarOrganizacao(){const d=ORGD;if(!d)return;const antes=NOME_MODELO[ORG.modelo]+' ('+ORG.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
  const depois=NOME_MODELO[d.modelo]+' ('+d.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
  if(antes===depois){toast('Nada mudou na organização do acervo.');return}
@@ -1835,6 +1843,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(D.open!==undefined){openDoc(+D.open);return}
  if(D.termo!==undefined)PROC.termo=D.termo;
  if(D.conf!==undefined){CONF.sel=D.conf;render();return}
+ if(D.cfok!==undefined){confConfirmar(D.cfok);return}
  if(D.cfaprovar!==undefined){confAprovar();return}
  if(D.cfcert!==undefined){confCertificar();return}
  if(D.limpatermo!==undefined){PROC.termo='';render();return}
@@ -1926,14 +1935,14 @@ document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
  if(D.int){toast('Integração '+D.int+(t.checked?' ativada':' desativada'))}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('hb')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const bs=[...t.parentNode.children];let i=bs.indexOf(t);i=e.key==='Home'?0:e.key==='End'?bs.length-1:Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)));bs.forEach((b,j)=>b.tabIndex=j===i?0:-1);bs[i].focus();bs[i].scrollIntoView({block:'nearest',inline:'nearest'});return}if(t.getAttribute&&t.getAttribute('role')==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const i=TABS.findIndex(x=>x[0]===cfgTab);const n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];cfgTab=n;render();$('#tab-'+n).focus()}});
 document.addEventListener('submit',e=>{const id=e.target.id;
- if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;BF.sec=$('#bSec').value;BF.ano=$('#bAno').value.trim();render();$('#bq').focus()}
+ if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;BF.sec=$('#bSec').value;BF.ano=$('#bAno').value.trim();render();$('#bq').focus();const hf=$('#hFolhas');if(hf)toast(hf.textContent.replace(/\s+/g,' ').trim())}
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;salvaBusca(lastQ);qFecha();if(location.hash==='#busca')render();else location.hash='busca'}
  if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
  if(id==='orgF'){e.preventDefault();salvarOrganizacao()}
  if(id==='capaF'){e.preventDefault()}
  if(id==='jusF'){e.preventDefault();const {it}=confItem();if(!it)return;const r=SERVIDOR.justificar(it.proc,it.vol,$('#jusTx').value,SESS().nome);
   if(r.status!==200){fieldErr($('#jusTx'),$('#jusMsg'),r.erro||'Não foi possível registrar.');return}
-  audita('Justificativa de contagem','Processo '+it.numero+', volume '+it.vol+': '+$('#jusTx').value.trim());render();toast('Justificativa registrada. A contagem deixa de bloquear a aprovação.')}
+  audita('Justificativa de contagem','Processo '+it.numero+', volume '+it.vol+': '+$('#jusTx').value.trim());render();$('#hConf')?.focus();toast('Justificativa registrada. A contagem deixa de bloquear a aprovação.')}
  if(id==='irF'){e.preventDefault();const v=$('#irFl').value.trim(),fl=parseInt(v,10);if(fl>0&&procIrFolha(fl)){procURL();render();$('#visor')?.focus()}else toast('A folha '+(v||'informada')+' não existe neste processo ou ainda não foi lida.')}});
 /* Sem escolha salva, segue o sistema; o botão dia/noite grava claro ou escuro. */
 const temaEfetivo=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
