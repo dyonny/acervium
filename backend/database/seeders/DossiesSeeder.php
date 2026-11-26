@@ -2,12 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Models\Caixa;
 use App\Models\Classe;
+use App\Models\Lote;
 use App\Models\Dossie;
 use App\Models\Fundo;
 use App\Models\Orgao;
 use App\Models\Pagina;
 use App\Models\Peca;
+use App\Models\Serie;
 use App\Models\Volume;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -40,6 +43,9 @@ class DossiesSeeder extends Seeder
         ]],
     ];
 
+    /** Estações fictícias, as mesmas do protótipo. */
+    public const ESTACOES = ['Estação de digitalização 1', 'Estação de digitalização 2', 'Estação offline (Saúde)'];
+
     public function run(): void
     {
         $orgao = Orgao::query()->where('sigla', 'ROS')->firstOrFail();
@@ -60,11 +66,26 @@ class DossiesSeeder extends Seeder
                 continue; // já semeado: volumes certificados não podem ser recriados
             }
 
+            // Caixa com endereço físico e o lote que digitalizou o processo (seção 13, itens 4 e 6).
+            $ordem = array_search($codigo, array_column(self::PROCESSOS, 0), true);
+            $caixa = Caixa::query()->updateOrCreate(['codigo' => 'CX-'.$codigo], [
+                'serie_id' => Serie::query()->where('fundo_id', $fundo->id)->value('id'),
+                'orgao_id' => $orgao->id, 'fundo_id' => $fundo->id, 'codigo_qr' => 'cx:CX-'.$codigo, 'situacao' => 'no_arquivo',
+                'deposito' => 'Arquivo Público Municipal, Depósito 1', 'estante' => 'E'.($ordem + 1), 'prateleira' => 'P'.(($ordem % 3) + 1), 'posicao' => (string) ($ordem * 2 + 1),
+            ]);
+            $dossie->update(['caixa_id' => $caixa->id]);
+            $inicio = Carbon::parse('2026-10-'.str_pad((string) (6 + $ordem), 2, '0', STR_PAD_LEFT).' 08:00');
+            $lote = Lote::query()->updateOrCreate(['codigo' => sprintf('LT-2026-%04d', $ordem + 1)], [
+                'caixa_id' => $caixa->id, 'estacao' => self::ESTACOES[$ordem % count(self::ESTACOES)], 'modo_separacao' => 'separadores',
+                'fundo_id' => $fundo->id, 'classe_id' => $classe->id, 'ano_inicial' => $ano, 'ano_final' => $ano, 'status' => 'encerrado',
+                'paginas' => array_sum(array_map(fn ($v) => $v[3], $volumes)), 'aberto_em' => $inicio, 'encerrado_em' => $inicio->copy()->addMinutes(45 + 20 * count($volumes)),
+            ]);
+
             foreach ($volumes as [$n, $de, $ate, $lidas, $status, $resp, $pecas]) {
                 $certificado = $status === 'certificado';
                 $temPlanta = collect($pecas)->contains(fn ($p) => ($p[3] ?? null) === 'planta');
                 $volume = Volume::query()->create([
-                    'dossie_id' => $dossie->id, 'numero_volume' => $n,
+                    'dossie_id' => $dossie->id, 'numero_volume' => $n, 'lote_id' => $lote->id,
                     'folha_inicial' => $de, 'folha_final' => $ate, 'folhas_declaradas' => $ate - $de + 1, 'folhas_lidas' => $lidas,
                     'status' => 'capturado',
                     'meta_assunto' => $assunto, 'meta_autor' => $fundo->nome,

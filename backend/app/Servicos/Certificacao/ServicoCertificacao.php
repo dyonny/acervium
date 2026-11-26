@@ -86,6 +86,8 @@ class ServicoCertificacao
                 'assinatura_info' => $assinatura,
                 'carimbo_tempo' => $carimbo['momento'],
                 'certificado_em' => Carbon::now(),
+                // Bloqueio contra exclusão pelo prazo da classe (seção 10, regra 7); nulo = permanente.
+                'retencao_ate' => $volume->dossie->classe?->fimDaGuarda((int) $volume->dossie->ano)?->toDateString(),
                 'status' => 'certificado',
             ])->save();
 

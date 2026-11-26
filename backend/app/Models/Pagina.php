@@ -24,6 +24,9 @@ class Pagina extends Model
         'confianca_ocr' => 'float',
         'numero_folha' => 'integer',
         'ordem_no_pdf' => 'integer',
+        'dpi' => 'integer',
+        'inclinacao_graus' => 'float',
+        'controle_motivos' => 'array',
     ];
 
     protected static function booted(): void

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             UsuariosSeeder::class,
             DocumentosSeeder::class,
             DossiesSeeder::class,
+            GestaoSeeder::class,
         ]);
     }
 }

@@ -80,6 +80,13 @@ return new class extends Migration
 
     private function descer(): void
     {
+        // O esquema antigo exige série em toda caixa. Caixa criada sem série não é apagada para caber nele:
+        // o rollback para aqui e pede que alguém ligue a caixa a uma série antes (regra 1.4: nada se apaga).
+        $semSerie = \Illuminate\Support\Facades\DB::table('caixas')->whereNull('serie_id')->count();
+        if ($semSerie > 0) {
+            throw new \RuntimeException("Há {$semSerie} caixa(s) sem série. Ligue cada uma a uma série antes de desfazer esta migração; nada foi apagado.");
+        }
+
         Schema::dropIfExists('emprestimos_originais');
         Schema::dropIfExists('lotes');
         Schema::dropIfExists('movimentacoes_caixa');

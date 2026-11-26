@@ -45,6 +45,19 @@ class Classe extends Model
         return trim($this->codigo.' '.$this->nome);
     }
 
+    /**
+     * Fim da guarda de um documento produzido no ano informado (fases corrente + intermediária, contadas a
+     * partir do fim do ano). Nulo para guarda permanente: o objeto nunca pode ser eliminado.
+     */
+    public function fimDaGuarda(int $ano): ?\Illuminate\Support\Carbon
+    {
+        if ($this->permanente()) {
+            return null;
+        }
+
+        return \Illuminate\Support\Carbon::create($ano, 12, 31)->addYears(($this->prazo_corrente_anos ?? 0) + ($this->prazo_intermediario_anos ?? 0));
+    }
+
     /** Texto do prazo de guarda para o metadado do volume. */
     public function prazoGuarda(): string
     {

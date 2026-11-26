@@ -23,6 +23,11 @@ class Auditoria extends Model
         'dossies.listado', 'dossie.visualizado', 'dossie.negado', 'dossie.nao_encontrado', 'busca.folhas',
         'documento.baixado', 'metadado.alterado', 'exportacao', 'descarte.pedido', 'descarte.recusado',
         'configuracao.alterada', 'volume.justificado', 'volume.certificado', 'volume.juntada', 'ocr.resultado',
+        // Seções 12 e 13: gestão do contrato, custódia do original, LAI, estações e assistente.
+        'imagem.controle', 'amostragem.sorteada', 'amostragem.decidida', 'original.retirado', 'original.devolvido',
+        'dossie.congelado', 'dossie.liberado', 'relacao.consultada', 'lai.pedido', 'lai.prorrogado', 'lai.respondido',
+        'lai.tarja', 'lai.publicada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'caixa.lida',
+        'assistente.proposta', 'assistente.decidida', 'devolucao', 'medicao.boletim', 'produtividade.consultada', 'duplicatas.consultadas',
     ];
 
     protected $table = 'auditoria';

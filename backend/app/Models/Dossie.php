@@ -64,6 +64,22 @@ class Dossie extends Model
         return $this->hasMany(Juntada::class);
     }
 
+    /** Caixa onde o papel original está guardado (seção 13, item 6). */
+    public function caixa(): BelongsTo
+    {
+        return $this->belongsTo(Caixa::class);
+    }
+
+    public function relacoes(): HasMany
+    {
+        return $this->hasMany(DossieRelacao::class);
+    }
+
+    public function congelamentos(): HasMany
+    {
+        return $this->hasMany(Congelamento::class)->orderByDesc('aplicado_em');
+    }
+
     /** @return list<string> Motivos que impedem incluir o dossiê numa listagem de eliminação. */
     public function motivosBloqueioEliminacao(): array
     {

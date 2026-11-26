@@ -19,7 +19,7 @@ class ConfiguracaoOrgao extends Model
 
     public const NIVEIS = ['secretaria', 'classe', 'ano'];
 
-    public const MODULOS = ['paddle_ocr_vl', 'classificacao_api', 'leitura_imagem'];
+    public const MODULOS = ['paddle_ocr_vl', 'classificacao_api', 'leitura_imagem', 'assistente'];
 
     public const NUNCA_SAI_FIXO = ['sigiloso', 'saude'];
 
