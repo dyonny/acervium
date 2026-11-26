@@ -26,6 +26,16 @@ class LaiTest extends TestCase
         $this->semearAcervo();
     }
 
+    public function test_tela_de_pedidos_lai_por_perfil(): void
+    {
+        foreach (['ouvidoria', 'gestora', 'admin'] as $perfil) {
+            $this->actingAs($this->usuario($perfil))->get('/lai')->assertOk()->assertSee('Pedidos de acesso à informação');
+        }
+        foreach (['consulta', 'operador', 'comissao'] as $perfil) {
+            $this->actingAs($this->usuario($perfil))->get('/lai')->assertForbidden();
+        }
+    }
+
     public function test_tarja_dados_pessoais_e_de_saude(): void
     {
         $t = new Tarja;

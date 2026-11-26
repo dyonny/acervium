@@ -83,6 +83,20 @@ return [
             'perfis' => ['admin'],
         ],
         [
+            // Gestão do contrato (seções 12 e 13): só para quem responde pelo órgão inteiro (sem secretaria).
+            'chave' => 'gestao',
+            'rotulo' => 'Gestão',
+            'rota' => 'gestao',
+            'perfis' => ['gestora', 'admin'],
+            'orgao_inteiro' => true,
+        ],
+        [
+            'chave' => 'lai',
+            'rotulo' => 'Pedidos LAI',
+            'rota' => 'lai',
+            'perfis' => ['ouvidoria', 'gestora', 'admin'],
+        ],
+        [
             'chave' => 'campo',
             'rotulo' => 'Leitura de caixa',
             'rota' => 'campo',

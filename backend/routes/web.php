@@ -58,6 +58,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/usuarios/{usuario}/link-senha', [UsuarioGestaoController::class, 'reenviarLink'])->name('usuarios.link');
     // Aplicativo de campo: leitura do QR da caixa pelo celular (seção 13, item 13).
     Route::view('/campo', 'campo')->name('campo');
+    // Telas das seções 12 e 13: os dados vêm da API, com a mesma regra de acesso no servidor.
+    Route::get('/gestao', [\App\Http\Controllers\GestaoPaginaController::class, 'gestao'])->name('gestao');
+    Route::get('/lai', [\App\Http\Controllers\GestaoPaginaController::class, 'lai'])->name('lai');
 
     Route::prefix('api')->group(function () {
         Route::get('/eu', [SessaoController::class, 'eu']);

@@ -160,6 +160,15 @@ class GestaoContratoTest extends TestCase
         $this->actingAs($this->usuario('consulta'))->postJson('/api/gestao/exportacoes')->assertForbidden();
     }
 
+    public function test_tela_de_gestao_so_para_quem_responde_pelo_orgao_inteiro(): void
+    {
+        $this->actingAs($this->usuario('gestora'))->get('/gestao')->assertOk()->assertSee('Gestão do contrato')->assertSee('js/gestao.js');
+        $this->actingAs($this->usuario('admin'))->get('/gestao')->assertOk();
+        $this->actingAs($this->usuario('gestora', 'SEFIN'))->get('/gestao')->assertForbidden();
+        $this->actingAs($this->usuario('consulta'))->get('/gestao')->assertForbidden();
+        $this->actingAs($this->usuario('ouvidoria'))->get('/gestao')->assertForbidden();
+    }
+
     public function test_sigilosos_e_saude_nunca_saem_do_servidor(): void
     {
         $config = ConfiguracaoOrgao::paraOrgao($this->dossie('PA-0077-2012')->orgao_id);

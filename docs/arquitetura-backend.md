@@ -68,10 +68,10 @@ Todas as tabelas são novas (migração `2026_11_26_000005`), e nada antigo é a
 ## Como testar
 
 ```sh
-cd backend && php artisan test                                   # PHPUnit (156 testes)
+cd backend && php artisan test                                   # PHPUnit (158 testes)
 cd worker/ocr && python -m unittest discover -s tests -t .        # worker de OCR (o teste com OCRmyPDF real é pulado sem ele)
 cd worker/estacao && python -m unittest discover -s tests -t .    # estação sem internet
-cd e2e && E2E_SENHA=... E2E_QR_CHAVE=... npx playwright test      # 46 testes (precisa do servidor, do acervo de demonstração e de e2e/preparar-usuarios.sh)
+cd e2e && E2E_SENHA=... E2E_QR_CHAVE=... npx playwright test      # 50 testes (precisa do servidor, do acervo de demonstração e de e2e/preparar-usuarios.sh)
 ```
 
 Os testes das seções 12 e 13 ficam em `CapturaGestaoTest`, `GestaoContratoTest`, `CustodiaTest`, `LaiTest`, `AssistenteTest` e `EstacaoTest`. A assinatura da estação usa o mesmo vetor no PHP e no Python.
@@ -106,6 +106,6 @@ O upload da estação chega ao PHP antes de a assinatura ser conferida. Por isso
 | MariaDB | Os testes rodam em SQLite. As migrações usam só tipos portáveis, mas falta rodá-las uma vez em MariaDB. |
 | Protótipo ligado à API | O protótipo continua com dados simulados no navegador. Trocar o `SERVIDOR` simulado pelas rotas acima é a próxima etapa. |
 | Estação: do recebimento ao lote | A estação já envia, e o servidor guarda em `entrada/estacoes/`. Faltam três ligações: abrir o volume do lote a partir do recebimento, pedir o OCR e enviar as medidas de `imagem.py` para `/controle-imagem` automaticamente. |
-| Telas das seções 12 e 13 | Existem a API, o portal público e a página `/campo`. Medição, produtividade, alertas, LAI, custódia e assistente ainda não têm tela no protótipo nem na aplicação. |
+| Telas das seções 12 e 13 | Já existem `/gestao` (alertas, medição, produtividade, duplicatas e exportação), `/lai` (pedidos), `/campo` e o portal `/transparencia`. Ainda sem tela: custódia do original, congelamento, tarja e publicação, amostragem e assistente, que por enquanto funcionam só pela API. |
 | Tarja | A tarja automática não reconhece nomes, endereços nem datas de nascimento. A revisão humana antes de publicar continua obrigatória. |
 | Escala | O BagIt, as duplicatas e os alertas rodam na requisição ou no comando. Com acervo grande, devem ir para fila (job), e as duplicatas devem ler em blocos. |

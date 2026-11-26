@@ -26,7 +26,7 @@ class Menu
         $itens = [];
 
         foreach (config('acervium.menu', []) as $item) {
-            if (! in_array($usuario->perfil, $item['perfis'], true)) {
+            if (! self::alcanca($usuario, $item)) {
                 continue;
             }
 
@@ -52,11 +52,18 @@ class Menu
 
         foreach (config('acervium.menu', []) as $item) {
             if ($item['chave'] === $chave) {
-                return in_array($usuario->perfil, $item['perfis'], true);
+                return self::alcanca($usuario, $item);
             }
         }
 
         return false;
+    }
+
+    /** Perfil na lista e, se o item pedir "orgao_inteiro", usuário sem secretaria (mesma regra do servidor). */
+    private static function alcanca(User $usuario, array $item): bool
+    {
+        return in_array($usuario->perfil, $item['perfis'], true)
+            && (! ($item['orgao_inteiro'] ?? false) || $usuario->fundo_id === null);
     }
 
     private static function normalizar(?string $caminho): string
