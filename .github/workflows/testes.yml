@@ -57,6 +57,27 @@ jobs:
           print(f'{len(scripts)} blocos de script verificados')
           PY
 
+  workers:
+    name: Workers Python (OCR e estação)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependências (só o Pillow; o OCRmyPDF de verdade fica no servidor de processamento)
+        run: pip install "Pillow>=10"
+
+      - name: Worker de OCR (o teste de integração é pulado sem OCRmyPDF)
+        working-directory: worker/ocr
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Estação sem internet
+        working-directory: worker/estacao
+        run: python -m unittest discover -s tests -t . -v
+
   navegador:
     name: Testes de ponta a ponta (navegador)
     runs-on: ubuntu-latest
