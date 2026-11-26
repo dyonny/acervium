@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\ConfiguracaoController;
+use App\Http\Controllers\Api\DossieController;
+use App\Http\Controllers\Api\VolumeController;
 use App\Http\Controllers\Api\DocumentoController;
 use App\Http\Controllers\Api\SessaoController;
 use App\Http\Controllers\AuditoriaPaginaController;
@@ -52,6 +54,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/configuracao/organizacao', [ConfiguracaoController::class, 'mostrar']);
         Route::put('/configuracao/organizacao', [ConfiguracaoController::class, 'atualizar'])->middleware('throttle:30,1');
         Route::get('/acervo/navegacao', [ConfiguracaoController::class, 'navegacao']);
+
+        // Dossiês, busca por folha e ações arquivísticas (seções 4, 7, 10 e 11). Permissão no servidor.
+        $codigoDossie = '[A-Za-z0-9-]{4,30}';
+        Route::get('/dossies', [DossieController::class, 'index']);
+        Route::get('/dossies/{codigo}', [DossieController::class, 'show'])->where('codigo', $codigoDossie);
+        Route::get('/busca/folhas', [DossieController::class, 'buscarFolhas'])->middleware('throttle:60,1');
+        Route::middleware('throttle:30,1')->group(function () use ($codigoDossie) {
+            Route::post('/dossies/{codigo}/volumes/{numero}/justificativa', [VolumeController::class, 'justificar'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
+            Route::post('/dossies/{codigo}/volumes/{numero}/certificar', [VolumeController::class, 'certificar'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
+            Route::post('/dossies/{codigo}/volumes/{numero}/metadados', [VolumeController::class, 'corrigirMetadado'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
+            Route::post('/dossies/{codigo}/juntadas', [VolumeController::class, 'juntar'])->where('codigo', $codigoDossie);
+        });
     });
 });
 
