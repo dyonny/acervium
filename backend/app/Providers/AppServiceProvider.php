@@ -31,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Busca por folha: banco agora; OpenSearch (com analisador em português) entra atrás da mesma interface.
         $this->app->singleton(\App\Busca\BuscaFolhas::class, \App\Busca\BuscaFolhasBanco::class);
+
+        // Assistente de IA (seção 13, item 14): desligado por padrão; um provedor real entra atrás da interface.
+        $this->app->singleton(\App\Servicos\Assistente\ProvedorAssistente::class, fn () => match (config('acervium.assistente.provedor')) {
+            'desligado', null, '' => new \App\Servicos\Assistente\AssistenteDesligado,
+            default => throw new \RuntimeException('Provedor de assistente "'.config('acervium.assistente.provedor').'" não existe nesta versão.'),
+        });
     }
 
     /**

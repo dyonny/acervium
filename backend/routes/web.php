@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AssistenteController;
 use App\Http\Controllers\Api\AuditoriaController;
+use App\Http\Controllers\Api\CustodiaController;
+use App\Http\Controllers\Api\EstacaoController;
+use App\Http\Controllers\Api\GestaoController;
+use App\Http\Controllers\Api\LaiController;
 use App\Http\Controllers\Api\ConfiguracaoController;
 use App\Http\Controllers\Api\DossieController;
 use App\Http\Controllers\Api\VolumeController;
@@ -10,6 +15,7 @@ use App\Http\Controllers\AuditoriaPaginaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ExplorarController;
 use App\Http\Controllers\PaginasPublicasController;
+use App\Http\Controllers\PortalLaiController;
 use App\Http\Controllers\SenhaController;
 use App\Http\Controllers\UsuarioGestaoController;
 use App\Http\Controllers\UsuariosPaginaController;
@@ -19,6 +25,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/apresentacao', [PaginasPublicasController::class, 'apresentacao'])->name('apresentacao');
 Route::get('/privacidade', [PaginasPublicasController::class, 'privacidade'])->name('privacidade');
 Route::get('/termos-lai', [PaginasPublicasController::class, 'termosLai'])->name('termos-lai');
+
+// Portal LAI (seção 13, item 10): só versões tarjadas, revisadas e publicadas por um servidor.
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/transparencia', [PortalLaiController::class, 'index'])->name('transparencia');
+    Route::get('/transparencia/{id}', [PortalLaiController::class, 'mostrar'])->whereNumber('id')->name('transparencia.mostrar');
+});
+
+// Estação de escaneamento sem internet (seção 13, item 12): autenticada pela assinatura HMAC do envio, sem sessão.
+Route::post('/api/estacao/recebimentos', [EstacaoController::class, 'receber'])->middleware('throttle:120,1');
 
 // Entrada e saída
 Route::get('/entrar', [AuthController::class, 'mostrarEntrar'])->name('entrar');
@@ -41,6 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/usuarios/{usuario}/editar', [UsuarioGestaoController::class, 'editar'])->name('usuarios.editar');
     Route::put('/usuarios/{usuario}', [UsuarioGestaoController::class, 'atualizar'])->name('usuarios.atualizar');
     Route::post('/usuarios/{usuario}/link-senha', [UsuarioGestaoController::class, 'reenviarLink'])->name('usuarios.link');
+    // Aplicativo de campo: leitura do QR da caixa pelo celular (seção 13, item 13).
+    Route::view('/campo', 'campo')->name('campo');
 
     Route::prefix('api')->group(function () {
         Route::get('/eu', [SessaoController::class, 'eu']);
@@ -65,6 +82,42 @@ Route::middleware('auth')->group(function () {
             Route::post('/dossies/{codigo}/volumes/{numero}/certificar', [VolumeController::class, 'certificar'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
             Route::post('/dossies/{codigo}/volumes/{numero}/metadados', [VolumeController::class, 'corrigirMetadado'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
             Route::post('/dossies/{codigo}/juntadas', [VolumeController::class, 'juntar'])->where('codigo', $codigoDossie);
+        });
+
+        // Seções 12 e 13: captura, custódia, LAI, gestão do contrato e assistente.
+        $volume = ['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}'];
+        $protocolo = '[A-Za-z0-9\/.-]{1,30}';
+        Route::get('/dossies/{codigo}/original', [CustodiaController::class, 'original'])->where('codigo', $codigoDossie)->middleware('throttle:120,1');
+        Route::get('/relacoes', [CustodiaController::class, 'porRelacao'])->middleware('throttle:60,1');
+        Route::get('/caixas/qr', [CustodiaController::class, 'caixaPorQr'])->middleware('throttle:60,1');
+        Route::get('/gestao/alertas', [GestaoController::class, 'alertas']);
+        Route::get('/gestao/produtividade', [GestaoController::class, 'produtividade']);
+        Route::get('/gestao/medicao', [GestaoController::class, 'medicao']);
+        Route::get('/gestao/duplicatas', [GestaoController::class, 'duplicatas'])->middleware('throttle:10,1');
+        Route::get('/gestao/exportacoes', [GestaoController::class, 'exportacoes']);
+        Route::get('/lai/pedidos', [LaiController::class, 'index']);
+        Route::get('/assistente/propostas', [AssistenteController::class, 'index']);
+        Route::middleware('throttle:30,1')->group(function () use ($codigoDossie, $volume, $protocolo) {
+            Route::post('/dossies/{codigo}/volumes/{numero}/controle-imagem', [GestaoController::class, 'controleImagem'])->where($volume);
+            Route::post('/dossies/{codigo}/volumes/{numero}/tarja', [LaiController::class, 'gerarTarja'])->where($volume);
+            Route::post('/dossies/{codigo}/emprestimos', [CustodiaController::class, 'emprestar'])->where('codigo', $codigoDossie);
+            Route::post('/dossies/{codigo}/devolucao', [CustodiaController::class, 'devolver'])->where('codigo', $codigoDossie);
+            Route::post('/dossies/{codigo}/congelamento', [CustodiaController::class, 'congelar'])->where('codigo', $codigoDossie);
+            Route::post('/dossies/{codigo}/congelamento/liberar', [CustodiaController::class, 'liberar'])->where('codigo', $codigoDossie);
+            Route::post('/caixas/{codigo}/movimentacoes', [CustodiaController::class, 'movimentarCaixa'])->where('codigo', '[A-Za-z0-9-]{2,40}');
+            Route::post('/lotes/{codigo}/amostragem', [GestaoController::class, 'sortearAmostra'])->where('codigo', '[A-Za-z0-9-]{2,20}');
+            Route::post('/amostragens/{id}/decisao', [GestaoController::class, 'decidirAmostra'])->whereNumber('id');
+            Route::post('/gestao/alertas/gerar', [GestaoController::class, 'gerarAlertas']);
+            Route::post('/lai/pedidos', [LaiController::class, 'registrar']);
+            Route::post('/lai/pedidos/{protocolo}/prorrogacao', [LaiController::class, 'prorrogar'])->where('protocolo', $protocolo);
+            Route::post('/lai/pedidos/{protocolo}/resposta', [LaiController::class, 'responder'])->where('protocolo', $protocolo);
+            Route::post('/lai/versoes/{id}/publicacao', [LaiController::class, 'publicar'])->whereNumber('id');
+            Route::post('/assistente/propostas', [AssistenteController::class, 'propor']);
+            Route::post('/assistente/propostas/{id}/decisao', [AssistenteController::class, 'decidir'])->whereNumber('id');
+        });
+        Route::middleware('throttle:6,1')->group(function () {
+            Route::post('/gestao/exportacoes', [GestaoController::class, 'exportar']);
+            Route::post('/gestao/exportacoes/{id}/relatorio-devolucao', [GestaoController::class, 'relatorioDevolucao'])->whereNumber('id');
         });
     });
 });

@@ -127,4 +127,27 @@ return [
         'disco' => env('ACERVIUM_DISCO_ACERVO', 'local'),
     ],
 
+    /*
+    | Exportação BagIt e devolução do acervo (seção 12). O pacote fica no próprio servidor.
+    */
+    'exportacao' => [
+        'disco' => env('ACERVIUM_DISCO_EXPORTACAO', 'local'),
+    ],
+
+    /*
+    | Estações de escaneamento sem internet (seção 13, item 12; worker/estacao). Cada estação tem o próprio
+    | segredo HMAC (comando acervium:estacao-criar). Tamanho máximo de um arquivo enviado, em KB.
+    */
+    'estacao' => [
+        'max_kb' => (int) env('ACERVIUM_ESTACAO_MAX_KB', 512000),
+    ],
+
+    /*
+    | Assistente de IA (seção 13, item 14): desligado por padrão (seção 15). Mesmo ligado, só propõe; um
+    | servidor aprova cada ação, e sigilosos e saúde nunca são enviados (App\Support\Soberania).
+    */
+    'assistente' => [
+        'provedor' => env('ACERVIUM_ASSISTENTE', 'desligado'),
+    ],
+
 ];

@@ -34,7 +34,9 @@ class CabecalhosSeguranca
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');
         $resposta->headers->set('X-Frame-Options', 'DENY');
         $resposta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $resposta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        // A câmera só é liberada na página de leitura do QR da caixa (/campo), e só para o próprio site.
+        $camera = $request->path() === 'campo' ? 'camera=(self)' : 'camera=()';
+        $resposta->headers->set('Permissions-Policy', $camera.', microphone=(), geolocation=(), payment=()');
         $resposta->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $resposta->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 

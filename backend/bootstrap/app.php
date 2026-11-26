@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo('/entrar?motivo=sessao');
+
+        // A estação de escaneamento não tem sessão: autentica cada envio pela assinatura HMAC (seção 13, item 12).
+        $middleware->validateCsrfTokens(except: ['api/estacao/recebimentos']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
