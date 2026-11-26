@@ -10,6 +10,7 @@ Regras que o código garante (e os testes conferem):
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 OPCOES_BASE = ["--output-type", "pdfa-2", "--rotate-pages", "--optimize", "1"]
@@ -19,7 +20,14 @@ PROIBIDAS = {
     "--clean-final": "limpa a imagem final e altera o original",
     "--jbig2-lossy": "compressão com perda",
     "--pdfa-image-compression": "pode converter para JPEG com perda",
+    # Opções que carregam código ou arquivos de fora (revisão de segurança, Fase 4).
+    "--plugin": "carrega código Python",
+    "--tesseract-config": "lê arquivo de configuração arbitrário",
+    "--user-words": "lê arquivo arbitrário",
+    "--user-patterns": "lê arquivo arbitrário",
 }
+
+IDIOMA = re.compile(r"^[a-z]{3}(\+[a-z]{3})*$")
 
 
 class OpcaoProibida(ValueError):
@@ -41,6 +49,12 @@ def montar(entrada: Path, saida: Path, sidecar: Path, idioma: str = "por", extra
     """Comando base por volume. `extras` passa pela mesma validação."""
     extras = list(extras or [])
     validar_opcoes(extras)
-    comando = ["ocrmypdf", "-l", idioma, *OPCOES_BASE, "--sidecar", str(sidecar), *extras, str(entrada), str(saida)]
+    if not IDIOMA.match(idioma):
+        raise OpcaoProibida("Idioma inválido: use códigos de 3 letras, como por ou por+eng.")
+    for caminho in (entrada, saida, sidecar):
+        if str(caminho).startswith("-"):
+            raise OpcaoProibida("Caminho não pode começar com hífen.")
+    # "--" encerra as opções: entrada e saída nunca são lidas como opção do ocrmypdf.
+    comando = ["ocrmypdf", "-l", idioma, *OPCOES_BASE, "--sidecar", str(sidecar), *extras, "--", str(entrada), str(saida)]
     validar_opcoes(comando)
     return comando

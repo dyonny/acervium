@@ -974,7 +974,7 @@ function crumbsHTML(){const p=[];if(EX.sec)p.push(['sec',CURTO[EX.sec]]);if(EX.c
 const tipoOf=d=>TIPOS[d.ti];
 function rowHTML(d,idx){const s=EX.sel.has(d.i);return `<div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="vr ${idx===EX.act?'act':''}" data-idx="${idx}" style="position:absolute;left:0;right:0;top:${idx*52}px">
  <span class="ck" data-ck="${idx}" aria-hidden="true">${s?'✓':''}</span><span class="tipo" style="--tc:${tipoOf(d).c}" aria-hidden="true">${tipoOf(d).k}</span>
- <span class="ti"><b>${esc(d.t)}</b><small><span class="mono">${d.id}</span> · <span class="mono">${d.cx}</span> · ${esc(CURTO[d.sec])}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
+ <span class="ti"><b>${esc(d.t)}</b><small><span class="mono">${esc(d.id)}</span> · <span class="mono">${esc(d.cx)}</span> · ${esc(CURTO[d.sec])}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
 function cardHTML(d,idx,x,y,w){const s=EX.sel.has(d.i);const t=tipoOf(d);return `<div class="gcard" style="left:${x}px;top:${y}px;width:${w}px;height:236px"><div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="gc ${idx===EX.act?'act':''}" data-idx="${idx}">
  <div class="thumb"><span class="band" style="background:${t.c}"></span><i style="width:70%;margin:6px auto 10px"></i>${'<i></i>'.repeat(7)}${d.st==='cert'?'<span class="ms" aria-hidden="true">✓</span>':''}<span class="ck gck" data-ck="${idx}" aria-hidden="true" style="background:${s?'var(--acc)':'var(--surf)'};color:#fff">${s?'✓':''}</span></div>
  <div><b>${esc(d.t)}</b><small>${d.ano} · ${d.pg} p. · ${esc(d.tipo)}</small></div></div></div>`}
@@ -1179,7 +1179,7 @@ V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{i
  const dec=v.ate-v.de+1,diverg=v.st!=='capturado'&&v.lidas!==dec;
  const pAtual=g?v.pecas.findIndex(pc=>g.folha>=pc[1]&&g.folha<=pc[2]):-1;
  const [stc,stn]=ST_VOL[v.st];
- return ph('Processo '+p.numero,p.assunto+'. Interessado: '+p.interessado+'.',`<a class="btn" href="#processos">Todos os processos</a>`)+
+ return ph(esc('Processo '+p.numero),esc(p.assunto+'. Interessado: '+p.interessado+'.'),`<a class="btn" href="#processos">Todos os processos</a>`)+
  `<p class="proc-cam">Acervo › ${esc(SIGLA[p.sec])} · ${esc(CURTO[p.sec])} › ${esc(t.cls)} › Processo ${esc(p.numero)} ${sigTag(p.sig)}</p>
  <div class="proc">
   <aside class="proc-lado" aria-label="Volumes e peças">

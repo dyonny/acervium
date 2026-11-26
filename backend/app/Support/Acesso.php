@@ -55,11 +55,20 @@ class Acesso
      */
     public static function aplicarDossies(Builder $consulta, User $usuario, string $prefixo = ''): Builder
     {
+        // Instalação com mais de um órgão: o usuário só vê dossiês do próprio órgão.
+        if ($usuario->orgao_id !== null) {
+            $consulta->where($prefixo.'orgao_id', $usuario->orgao_id);
+        }
+
         return self::escopo($consulta, $usuario, $prefixo.'sigilo', $prefixo.'fundo_id');
     }
 
     public static function podeDossie(User $usuario, Dossie $dossie): bool
     {
+        if ($usuario->orgao_id !== null && $dossie->orgao_id !== $usuario->orgao_id) {
+            return false;
+        }
+
         return self::permite($usuario, $dossie->sigilo, $dossie->fundo_id);
     }
 

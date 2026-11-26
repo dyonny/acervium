@@ -41,7 +41,8 @@ def verificar(token: str, chave: bytes) -> dict:
         corpo = base64.urlsafe_b64decode(partes[1] + "=" * (-len(partes[1]) % 4))
     except (ValueError, base64.binascii.Error) as erro:  # type: ignore[attr-defined]
         raise QrInvalido("Conteúdo do QR ilegível.") from erro
-    if not hmac.compare_digest(_assinatura(corpo, chave), partes[2]):
+    # Compara em bytes: assinatura com caractere não ASCII é recusada, não derruba a leitura.
+    if not hmac.compare_digest(_assinatura(corpo, chave).encode("ascii"), partes[2].encode("utf-8", "replace")):
         raise QrInvalido("Assinatura do QR inválida: folha forjada ou de outro órgão.")
     try:
         payload = json.loads(corpo.decode("utf-8"))

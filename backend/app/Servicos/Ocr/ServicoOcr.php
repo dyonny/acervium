@@ -7,15 +7,22 @@ use App\Models\Auditoria;
 use App\Models\Pagina;
 use App\Models\Volume;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Pede o OCR de um volume e registra o texto devolvido pelo worker (seção 7, passo 7; seção 8).
  * O texto vai por página (a busca aponta a folha). O volume registra motor, idioma e data, para a
  * auditoria saber como o texto foi gerado. Volume certificado não recebe OCR novo (D4).
+ *
+ * Segurança (revisão da Fase 4): pedido e resultado são assinados com HMAC (AssinaturaOcr); só se aceita
+ * resultado assinado e de um pedido feito por este servidor; o volume é travado durante a gravação.
  */
 class ServicoOcr
 {
+    private const PENDENTE = 'acervium:ocr:pendente:';
+
     public function __construct(private FilaOcr $fila)
     {
     }
@@ -30,14 +37,15 @@ class ServicoOcr
             throw new RegraArquivistica('O volume ainda não tem o PDF capturado.');
         }
 
-        $pedido = [
+        $pedido = $this->assinatura()->assinarPedido([
             'versao' => 1,
             'volume_id' => $volume->id,
             'entrada' => $volume->caminho_objeto,
             'saida' => rtrim((string) config('acervium.ocr.pasta_saida'), '/\\').'/volume-'.$volume->id.'-pdfa.pdf',
             'idioma' => config('acervium.ocr.idioma', 'por'),
             'total_paginas' => $volume->paginas()->whereNotNull('ordem_no_pdf')->count() ?: null,
-        ];
+        ]);
+        Cache::put(self::PENDENTE.$volume->id, true, Carbon::now()->addDays(7));
         $this->fila->enviarPedido($pedido);
 
         return $pedido;
@@ -50,15 +58,19 @@ class ServicoOcr
      */
     public function registrar(array $resultado): Volume
     {
-        $volume = Volume::query()->findOrFail((int) ($resultado['volume_id'] ?? 0));
-        if ($volume->certificado()) {
-            throw new RegraArquivistica('Volume certificado não recebe OCR novo.');
+        if (! $this->assinatura()->resultadoValido($resultado)) {
+            throw new RegraArquivistica('Resultado de OCR sem assinatura válida.');
+        }
+        $volumeId = (int) ($resultado['volume_id'] ?? 0);
+        if (! Cache::has(self::PENDENTE.$volumeId)) {
+            throw new RegraArquivistica('Resultado de OCR sem pedido em andamento para este volume.');
         }
 
         if (! ($resultado['ok'] ?? false)) {
-            Auditoria::registrar(null, 'ocr.resultado', 'volume:'.$volume->id, ['ok' => false, 'erro' => mb_substr((string) ($resultado['erro'] ?? 'erro desconhecido'), 0, 300)]);
+            Cache::forget(self::PENDENTE.$volumeId);
+            Auditoria::registrar(null, 'ocr.resultado', 'volume:'.$volumeId, ['ok' => false, 'erro' => mb_substr((string) ($resultado['erro'] ?? 'erro desconhecido'), 0, 300)]);
 
-            return $volume;
+            return Volume::query()->findOrFail($volumeId);
         }
 
         $paginas = $resultado['paginas'] ?? null;
@@ -66,8 +78,15 @@ class ServicoOcr
             throw new RegraArquivistica('Resultado de OCR sem páginas.');
         }
 
-        DB::transaction(function () use ($volume, $paginas, $resultado) {
+        $volume = DB::transaction(function () use ($volumeId, $paginas, $resultado) {
+            $volume = Volume::query()->lockForUpdate()->findOrFail($volumeId);
+            if ($volume->certificado()) {
+                throw new RegraArquivistica('Volume certificado não recebe OCR novo.');
+            }
             foreach ($paginas as $p) {
+                if (! is_array($p)) {
+                    continue;
+                }
                 $ordem = (int) ($p['ordem_no_pdf'] ?? 0);
                 $confianca = isset($p['confianca']) && is_numeric($p['confianca']) ? max(0, min(1, (float) $p['confianca'])) : null;
                 Pagina::query()->where('volume_id', $volume->id)->where('ordem_no_pdf', $ordem)
@@ -76,11 +95,14 @@ class ServicoOcr
             $volume->update([
                 'ocr_motor' => mb_substr((string) ($resultado['motor'] ?? 'desconhecido'), 0, 120),
                 'ocr_idioma' => mb_substr((string) ($resultado['idioma'] ?? 'por'), 0, 20),
-                'ocr_em' => isset($resultado['processado_em']) ? Carbon::parse($resultado['processado_em']) : now(),
+                'ocr_em' => $this->data($resultado['processado_em'] ?? null),
                 'status' => $volume->status === 'capturado' ? 'em_conferencia' : $volume->status,
             ]);
+
+            return $volume;
         });
-        Auditoria::registrar(null, 'ocr.resultado', 'volume:'.$volume->id, ['ok' => true, 'paginas' => count($paginas), 'motor' => $resultado['motor'] ?? null]);
+        Cache::forget(self::PENDENTE.$volumeId);
+        Auditoria::registrar(null, 'ocr.resultado', 'volume:'.$volumeId, ['ok' => true, 'paginas' => count($paginas), 'motor' => $resultado['motor'] ?? null]);
 
         return $volume->refresh();
     }
@@ -89,15 +111,41 @@ class ServicoOcr
     public function processarResultados(int $limite = 500): int
     {
         $feitos = 0;
-        while ($feitos < $limite && ($resultado = $this->fila->proximoResultado()) !== null) {
+        while ($feitos < $limite) {
+            try {
+                $resultado = $this->fila->proximoResultado();
+            } catch (Throwable $e) {
+                Auditoria::registrar(null, 'ocr.resultado', null, ['ok' => false, 'erro' => 'Mensagem ilegível na fila: '.mb_substr($e->getMessage(), 0, 200)]);
+                $feitos++;
+
+                continue;
+            }
+            if ($resultado === null) {
+                break;
+            }
             try {
                 $this->registrar($resultado);
-            } catch (RegraArquivistica) {
-                // Resultado para volume certificado ou malformado: ignora e segue; fica fora das páginas.
+            } catch (Throwable $e) {
+                // Recusado (assinatura, volume certificado, formato): fica registrado e o lote segue.
+                Auditoria::registrar(null, 'ocr.resultado', 'volume:'.(int) ($resultado['volume_id'] ?? 0), ['ok' => false, 'erro' => 'Resultado recusado: '.mb_substr($e->getMessage(), 0, 200)]);
             }
             $feitos++;
         }
 
         return $feitos;
+    }
+
+    private function assinatura(): AssinaturaOcr
+    {
+        return new AssinaturaOcr((string) config('acervium.ocr.chave'));
+    }
+
+    private function data(mixed $valor): Carbon
+    {
+        try {
+            return is_string($valor) ? Carbon::parse($valor) : Carbon::now();
+        } catch (Throwable) {
+            return Carbon::now();
+        }
     }
 }

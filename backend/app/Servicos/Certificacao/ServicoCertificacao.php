@@ -31,13 +31,19 @@ class ServicoCertificacao
     public function justificar(Volume $volume, User $usuario, string $motivo, ?string $ip = null): Volume
     {
         $motivo = trim($motivo);
-        if ($volume->certificado()) {
-            throw new RegraArquivistica('Volume certificado não muda.');
-        }
         if (mb_strlen($motivo) < 10) {
             throw new RegraArquivistica('Descreva a diferença de folhas com pelo menos 10 caracteres.');
         }
-        $volume->update(['justificativa_contagem' => $motivo, 'justificado_por' => $usuario->id]);
+        // Trava o volume: entre a leitura e a gravação ele não pode ter sido certificado.
+        $volume = DB::transaction(function () use ($volume, $usuario, $motivo) {
+            $volume = Volume::query()->lockForUpdate()->findOrFail($volume->id);
+            if ($volume->certificado()) {
+                throw new RegraArquivistica('Volume certificado não muda.');
+            }
+            $volume->update(['justificativa_contagem' => $motivo, 'justificado_por' => $usuario->id]);
+
+            return $volume;
+        });
         Auditoria::registrar($usuario->id, 'volume.justificado', 'volume:'.$volume->id, [
             'declaradas' => $volume->folhas_declaradas, 'lidas' => $volume->folhas_lidas, 'motivo' => $motivo,
         ], $ip);
@@ -64,7 +70,12 @@ class ServicoCertificacao
                 throw new RegraArquivistica('O PDF/A do volume não foi encontrado no armazenamento.');
             }
 
-            $hash = hash('sha256', $disco->get($volume->caminho_objeto));
+            // Hash em fluxo: volume grande não precisa caber na memória do PHP.
+            $fluxo = $disco->readStream($volume->caminho_objeto);
+            $contexto = hash_init('sha256');
+            hash_update_stream($contexto, $fluxo);
+            fclose($fluxo);
+            $hash = hash_final($contexto);
             $assinatura = $this->assinador->assinar($hash);
             $carimbo = $this->carimbo->carimbar($hash);
             $assinatura['carimbo'] = ['token' => $carimbo['token'], 'autoridade' => $carimbo['autoridade']];

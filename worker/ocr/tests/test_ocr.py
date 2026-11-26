@@ -104,6 +104,61 @@ class WorkerTest(unittest.TestCase):
         self.assertIn("Versão", r["erro"])
 
 
+class SegurancaTest(unittest.TestCase):
+    """Achados da revisão de segurança da Fase 4."""
+
+    CHAVE = b"chave-ocr-de-teste-123"
+    PEDIDO = {"volume_id": 7, "entrada": "/dados/bruto/7.pdf", "saida": "/dados/pdfa/7.pdf", "idioma": "por"}
+    # Mesmos vetores do teste PHP (tests/Unit/AssinaturaOcrTest.php).
+    ASSINATURA_PEDIDO = "542bae28d3e100bc65177ec9dcc7544447f19247b74b0b03c0de595d562228dc"
+    ASSINATURA_RESULTADO = "8bc347935e2904bd368fc8f065749181df127f93c96a0f72214998a484c781b8"
+
+    def test_vetores_compartilhados_com_o_laravel(self):
+        from acervium_ocr.autenticidade import assinar_pedido, assinar_resultado
+        self.assertEqual(assinar_pedido(self.PEDIDO, self.CHAVE)["assinatura"], self.ASSINATURA_PEDIDO)
+        resultado = {"volume_id": 7, "ok": True, "paginas": [{"texto": "Folha um"}, {"texto": "Folha dois"}]}
+        self.assertEqual(assinar_resultado(resultado, self.CHAVE)["assinatura"], self.ASSINATURA_RESULTADO)
+
+    def test_injecao_de_opcao_e_recusada(self):
+        for entrada in ("--plugin=/tmp/x.py", "-x"):
+            with self.subTest(entrada=entrada), self.assertRaises(comando.OpcaoProibida):
+                comando.montar(Path(entrada), Path("s.pdf"), Path("v.txt"))
+        for extra in (["--plugin", "x.py"], ["--tesseract-config", "c"], ["--user-words", "w"]):
+            with self.subTest(extra=extra), self.assertRaises(comando.OpcaoProibida):
+                comando.montar(Path("e.pdf"), Path("s.pdf"), Path("v.txt"), extras=extra)
+        with self.assertRaises(comando.OpcaoProibida):
+            comando.montar(Path("e.pdf"), Path("s.pdf"), Path("v.txt"), idioma="por; rm")
+        c = comando.montar(Path("e.pdf"), Path("s.pdf"), Path("v.txt"))
+        self.assertEqual(c[-3:], ["--", "e.pdf", "s.pdf"], "-- separa opções dos caminhos")
+
+    def test_pedido_sem_assinatura_ou_fora_das_pastas_e_recusado(self):
+        from acervium_ocr.autenticidade import assinar_pedido
+        provedor = SimpleNamespace(processar=lambda *a: self.fail("não devia processar"))
+        with tempfile.TemporaryDirectory() as pasta:
+            bruto, pdfa = Path(pasta, "bruto"), Path(pasta, "pdfa")
+            bruto.mkdir(), pdfa.mkdir()
+            raizes = (bruto, pdfa)
+            base = {"versao": 1, "volume_id": 7, "entrada": str(bruto / "7.pdf"), "saida": str(pdfa / "7.pdf"), "idioma": "por"}
+
+            sem_assinatura = processar_pedido(base, provedor, self.CHAVE, raizes)
+            self.assertFalse(sem_assinatura["ok"])
+            self.assertIn("assinatura", sem_assinatura["erro"])
+            self.assertIn("assinatura", sem_assinatura, "Até a falha sai assinada.")
+
+            fora = assinar_pedido({**base, "entrada": str(Path(pasta) / "outro.pdf")}, self.CHAVE)
+            self.assertIn("fora da pasta", processar_pedido(fora, provedor, self.CHAVE, raizes)["erro"])
+
+            (pdfa / "7.pdf").write_bytes(b"%PDF certificado")
+            existente = assinar_pedido(base, self.CHAVE)
+            self.assertIn("não é sobrescrito", processar_pedido(existente, provedor, self.CHAVE, raizes)["erro"])
+            self.assertEqual((pdfa / "7.pdf").read_bytes(), b"%PDF certificado")
+
+    def test_qr_com_assinatura_nao_ascii_e_recusado_sem_erro(self):
+        token = qr.assinar({"t": "cx"}, b"chave-de-teste")
+        with self.assertRaises(qr.QrInvalido):
+            qr.verificar(token[:-2] + "çã", b"chave-de-teste")
+
+
 @unittest.skipUnless(shutil.which("ocrmypdf") and shutil.which("tesseract"), "OCRmyPDF/Tesseract não instalados nesta máquina")
 class IntegracaoOcrmypdfTest(unittest.TestCase):
     def test_pdf_gerado_no_teste_vira_pdfa_com_texto_por_pagina(self):

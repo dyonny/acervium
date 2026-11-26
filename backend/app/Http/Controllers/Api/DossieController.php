@@ -63,8 +63,13 @@ class DossieController extends Controller
             'ano' => ['nullable', 'integer', 'between:1800,2100'],
         ]);
         $fundoId = ! empty($dados['secretaria']) ? Fundo::query()->where('sigla', $dados['secretaria'])->value('id') : null;
+        if (! empty($dados['secretaria']) && $fundoId === null) {
+            return response()->json(['message' => 'Secretaria desconhecida.', 'errors' => ['secretaria' => ['Secretaria desconhecida.']]], 422);
+        }
         $resultado = $busca->buscar($request->user(), $dados['q'], ['secretaria' => $fundoId, 'ano' => $dados['ano'] ?? null]);
-        Auditoria::registrar($request->user()->id, 'busca.folhas', null, ['termo' => mb_substr($dados['q'], 0, 120), 'total' => $resultado['total']], $request->ip(), $request->userAgent());
+        // Números do termo (CPF, RG) são mascarados na trilha de auditoria.
+        $termo = preg_replace('/\d/', '#', mb_substr($dados['q'], 0, 120));
+        Auditoria::registrar($request->user()->id, 'busca.folhas', null, ['termo' => $termo, 'total' => $resultado['total']], $request->ip(), $request->userAgent());
 
         return response()->json($resultado);
     }

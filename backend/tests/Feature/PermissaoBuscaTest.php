@@ -65,6 +65,17 @@ class PermissaoBuscaTest extends TestCase
         $this->assertSame(1, Auditoria::query()->where('acao', 'dossie.nao_encontrado')->count());
     }
 
+    public function test_usuario_de_outro_orgao_nao_ve_nada_nem_publico(): void
+    {
+        $outro = \App\Models\Orgao::query()->create(['nome' => 'Câmara Municipal de Teste', 'sigla' => 'CMT', 'uf' => 'MA', 'tipo' => 'camara']);
+        $admin = $this->usuario('admin');
+        $admin->update(['orgao_id' => $outro->id]);
+
+        $this->actingAs($admin)->getJson('/api/dossies')->assertOk()->assertJsonPath('dossies', []);
+        $this->actingAs($admin)->getJson('/api/busca/folhas?q=alvará')->assertOk()->assertJsonPath('total', 0);
+        $this->actingAs($admin)->getJson('/api/dossies/PA-0458-2019')->assertNotFound();
+    }
+
     public function test_dossie_mostra_volumes_com_os_13_metadados_e_a_contagem(): void
     {
         $dados = $this->actingAs($this->usuario('gestora'))->getJson('/api/dossies/PA-0458-2019')->assertOk()->json();

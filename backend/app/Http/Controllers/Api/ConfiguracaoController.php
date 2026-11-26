@@ -29,7 +29,7 @@ class ConfiguracaoController extends Controller
     public function atualizar(Request $request): JsonResponse
     {
         $usuario = $request->user();
-        abort_unless(in_array($usuario->perfil, self::PERFIS_QUE_ALTERAM, true), 403);
+        abort_unless($usuario->ativo && in_array($usuario->perfil, self::PERFIS_QUE_ALTERAM, true), 403);
 
         $dados = $request->validate([
             'organization_model' => ['sometimes', Rule::in(ConfiguracaoOrgao::MODELOS)],

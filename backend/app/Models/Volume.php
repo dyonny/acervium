@@ -36,7 +36,8 @@ class Volume extends Model
 
     protected $table = 'volumes';
 
-    protected $guarded = [];
+    /** Hash, assinatura e carimbo só entram pela certificação (forceFill), nunca por atribuição em massa. */
+    protected $guarded = ['hash_sha256', 'assinatura_info', 'carimbo_tempo', 'certificado_em'];
 
     protected $casts = [
         'assinatura_info' => 'array',

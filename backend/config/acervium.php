@@ -100,6 +100,8 @@ return [
         'fila_pedidos' => env('ACERVIUM_OCR_FILA_PEDIDOS', 'acervium:ocr:pedidos'),
         'fila_resultados' => env('ACERVIUM_OCR_FILA_RESULTADOS', 'acervium:ocr:resultados'),
         'idioma' => 'por',
+        // HMAC de pedido e resultado (mesma chave no worker). Obrigatória para pedir OCR.
+        'chave' => env('ACERVIUM_OCR_CHAVE'),
         'pasta_saida' => env('ACERVIUM_OCR_PASTA_SAIDA', storage_path('app/pdfa')),
     ],
 
