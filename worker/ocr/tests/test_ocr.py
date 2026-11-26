@@ -1,0 +1,120 @@
+"""Testes do worker de OCR: regras do comando, texto por página, provedores, QR assinado e laço de pedidos.
+
+O teste de integração roda o OCRmyPDF de verdade sobre um PDF gerado aqui; ele é pulado quando o
+OCRmyPDF/Tesseract não estão instalados (ex.: estação Windows de desenvolvimento).
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from acervium_ocr import comando, qr
+from acervium_ocr.provedores import ModuloDesligado, OcrmypdfTesseract, PaddleOcrVl
+from acervium_ocr.texto import paginas_do_sidecar
+from acervium_ocr.worker import processar_pedido
+
+from .pdf_exemplo import gerar
+
+
+class ComandoTest(unittest.TestCase):
+    def test_comando_base_segue_a_secao_8(self):
+        c = comando.montar(Path("entrada.pdf"), Path("saida.pdf"), Path("volume.txt"))
+        self.assertEqual(c[:3], ["ocrmypdf", "-l", "por"])
+        for esperado in ["--output-type", "pdfa-2", "--rotate-pages", "--sidecar"]:
+            self.assertIn(esperado, c)
+        self.assertEqual(c[c.index("--optimize") + 1], "1")
+        self.assertEqual(c[-2:], ["entrada.pdf", "saida.pdf"])
+
+    def test_opcoes_que_alteram_a_imagem_ou_tem_perda_sao_recusadas(self):
+        for proibida in (["--deskew"], ["--clean-final"], ["--jbig2-lossy"], ["--optimize", "3"], ["-O", "2"], ["--optimize=2"]):
+            with self.subTest(proibida=proibida), self.assertRaises(comando.OpcaoProibida):
+                comando.montar(Path("e.pdf"), Path("s.pdf"), Path("v.txt"), extras=proibida)
+
+
+class TextoTest(unittest.TestCase):
+    def test_sidecar_vira_uma_entrada_por_pagina(self):
+        self.assertEqual(paginas_do_sidecar("Folha 1\n\fFolha 2\f\fFolha 4\n\f"), ["Folha 1", "Folha 2", "", "Folha 4"])
+
+    def test_completa_paginas_sem_texto_ate_o_total_do_pdf(self):
+        self.assertEqual(paginas_do_sidecar("A\fB\f", total_paginas=4), ["A", "B", "", ""])
+
+    def test_recusa_sidecar_com_mais_paginas_que_o_pdf(self):
+        with self.assertRaises(ValueError):
+            paginas_do_sidecar("A\fB\fC\f", total_paginas=2)
+
+
+class ProvedoresTest(unittest.TestCase):
+    def test_provedor_padrao_le_o_sidecar_e_registra_o_motor(self):
+        def executar_falso(cmd, **_):
+            Path(cmd[cmd.index("--sidecar") + 1]).write_text("Contrato nº 14/2014\fMedições da obra\f", encoding="utf-8")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        r = OcrmypdfTesseract(executar=executar_falso).processar(Path("e.pdf"), Path("s.pdf"), total_paginas=2)
+        self.assertEqual(r.paginas, ["Contrato nº 14/2014", "Medições da obra"])
+        self.assertEqual(r.idioma, "por")
+        self.assertIn("OCRmyPDF", r.motor)
+
+    def test_erro_do_ocrmypdf_vira_excecao_com_a_mensagem(self):
+        falha = lambda cmd, **_: SimpleNamespace(returncode=6, stdout="", stderr="arquivo corrompido")  # noqa: E731
+        with self.assertRaisesRegex(RuntimeError, "arquivo corrompido"):
+            OcrmypdfTesseract(executar=falha).processar(Path("e.pdf"), Path("s.pdf"))
+
+    def test_paddle_e_opcional_e_vem_desligado(self):
+        with self.assertRaises(ModuloDesligado):
+            PaddleOcrVl().processar(Path("e.pdf"), Path("s.pdf"))
+
+
+class QrTest(unittest.TestCase):
+    CHAVE = b"chave-de-teste"
+    PAYLOAD = {"t": "cx", "id": "CX-A001-ROS"}
+    # Mesmo vetor do teste PHP (tests/Unit/QrAssinadoTest.php): os dois lados precisam gerar o mesmo token.
+    TOKEN = "acv1.eyJ0IjoiY3giLCJpZCI6IkNYLUEwMDEtUk9TIn0.20395cb844904637"
+
+    def test_assina_e_verifica(self):
+        token = qr.assinar(self.PAYLOAD, self.CHAVE)
+        self.assertEqual(qr.verificar(token, self.CHAVE), self.PAYLOAD)
+
+    def test_vetor_compartilhado_com_o_laravel(self):
+        self.assertEqual(qr.assinar(self.PAYLOAD, self.CHAVE), self.TOKEN)
+
+    def test_qr_forjado_ou_de_outra_chave_e_recusado(self):
+        token = qr.assinar(self.PAYLOAD, self.CHAVE)
+        corpo_alterado = qr.assinar({"t": "cx", "id": "CX-Z999-ROS"}, self.CHAVE).split(".")[1]
+        forjado = ".".join([token.split(".")[0], corpo_alterado, token.split(".")[2]])
+        for invalido in (forjado, qr.assinar(self.PAYLOAD, b"outra-chave"), "acv1.xxx", "qualquer coisa"):
+            with self.subTest(invalido=invalido), self.assertRaises(qr.QrInvalido):
+                qr.verificar(invalido, self.CHAVE)
+
+
+class WorkerTest(unittest.TestCase):
+    def test_pedido_vira_resultado_com_uma_entrada_por_pagina(self):
+        provedor = SimpleNamespace(processar=lambda e, s, i, t: SimpleNamespace(motor="teste", idioma=i, paginas=["a", "b"], saida=str(s), confiancas=[None, None], processado_em="2026-11-26T10:00:00+00:00"))
+        r = processar_pedido({"versao": 1, "volume_id": 7, "entrada": "e.pdf", "saida": "s.pdf", "idioma": "por"}, provedor)
+        self.assertTrue(r["ok"])
+        self.assertEqual([p["ordem_no_pdf"] for p in r["paginas"]], [1, 2])
+
+    def test_falha_nao_derruba_o_worker(self):
+        r = processar_pedido({"versao": 99, "volume_id": 7})
+        self.assertFalse(r["ok"])
+        self.assertIn("Versão", r["erro"])
+
+
+@unittest.skipUnless(shutil.which("ocrmypdf") and shutil.which("tesseract"), "OCRmyPDF/Tesseract não instalados nesta máquina")
+class IntegracaoOcrmypdfTest(unittest.TestCase):
+    def test_pdf_gerado_no_teste_vira_pdfa_com_texto_por_pagina(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            entrada = gerar(Path(pasta) / "entrada.pdf", ["Processo 0123/2014", "Medicoes da obra"])
+            # O PDF gerado já tem texto: --force-ocr não é usado (ele rasteriza); skip-text mantém o original.
+            executar = lambda cmd, **kw: subprocess.run([*cmd[:-2], "--skip-text", *cmd[-2:]], **kw)  # noqa: E731
+            r = OcrmypdfTesseract(executar=executar).processar(entrada, Path(pasta) / "saida.pdf", total_paginas=2)
+            self.assertTrue((Path(pasta) / "saida.pdf").exists())
+            self.assertEqual(len(r.paginas), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

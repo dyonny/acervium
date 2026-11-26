@@ -14,7 +14,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Fila de OCR: Redis em produção (worker Python), memória em teste.
+        $this->app->singleton(\App\Servicos\Ocr\FilaOcr::class, fn () => config('acervium.ocr.driver') === 'memoria'
+            ? new \App\Servicos\Ocr\FilaOcrMemoria
+            : new \App\Servicos\Ocr\FilaOcrRedis(config('acervium.ocr.fila_pedidos'), config('acervium.ocr.fila_resultados')));
+
+        // Assinador do volume: só o de TESTE nesta rodada; o ICP-Brasil real entra atrás da mesma interface.
+        $this->app->singleton(\App\Servicos\Certificacao\Assinador::class, fn () => new \App\Servicos\Certificacao\AssinadorTeste(
+            config('acervium.certificacao.certificado'),
+            config('acervium.certificacao.chave_privada'),
+            config('acervium.certificacao.senha'),
+        ));
+        $this->app->singleton(\App\Servicos\Certificacao\CarimboTempo::class, \App\Servicos\Certificacao\CarimboTempoTeste::class);
     }
 
     /**

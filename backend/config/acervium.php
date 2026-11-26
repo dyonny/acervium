@@ -90,4 +90,39 @@ return [
         ],
     ],
 
+    /*
+    | OCR (decisão D2; especificação, seção 8): o Laravel publica um pedido por volume numa lista do
+    | Redis e o worker Python (worker/ocr) devolve o texto por página em outra lista. Em teste, a fila
+    | fica em memória. O comando acervium:ocr-resultados registra os resultados nas páginas.
+    */
+    'ocr' => [
+        'driver' => env('ACERVIUM_OCR_DRIVER', 'redis'), // redis | memoria
+        'fila_pedidos' => env('ACERVIUM_OCR_FILA_PEDIDOS', 'acervium:ocr:pedidos'),
+        'fila_resultados' => env('ACERVIUM_OCR_FILA_RESULTADOS', 'acervium:ocr:resultados'),
+        'idioma' => 'por',
+        'pasta_saida' => env('ACERVIUM_OCR_PASTA_SAIDA', storage_path('app/pdfa')),
+    ],
+
+    /*
+    | QR das capas e separadores (seção 6): JSON curto assinado com HMAC-SHA256. A chave fica só no
+    | .env do servidor (ACERVIUM_QR_CHAVE) e é a mesma configurada no worker. Sem chave, nada é assinado.
+    */
+    'qr' => [
+        'chave' => env('ACERVIUM_QR_CHAVE'),
+    ],
+
+    /*
+    | Certificação (seção 7, passo 10): hash SHA-256, assinatura e carimbo do tempo por volume.
+    | Nesta rodada só existe o assinador de TESTE (certificado gerado na hora ou apontado no .env);
+    | certificado ICP-Brasil real e carimbo real ficam fora do escopo (especificação, seção 15).
+    | Nunca commitar certificado nem senha: caminhos e senha vêm do .env.
+    */
+    'certificacao' => [
+        'assinador' => env('ACERVIUM_ASSINADOR', 'teste'),
+        'certificado' => env('ACERVIUM_CERT_ARQUIVO'),
+        'chave_privada' => env('ACERVIUM_CERT_CHAVE'),
+        'senha' => env('ACERVIUM_CERT_SENHA'),
+        'disco' => env('ACERVIUM_DISCO_ACERVO', 'local'),
+    ],
+
 ];
