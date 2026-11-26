@@ -14,6 +14,8 @@ php artisan tinker --execute="
 \$contas = [];
 for (\$i = 1; \$i <= 5; \$i++) { \$contas[] = ['e2e-consulta-'.\$i.'@teste.exemplo.gov.br', 'consulta']; }
 \$contas[] = ['e2e-admin@teste.exemplo.gov.br', 'admin'];
+// Gestoras dos testes do protótipo: uma conta por teste e projeto, para não esbarrar no limite de 5 logins por minuto.
+for (\$i = 1; \$i <= 4; \$i++) { \$contas[] = ['e2e-gestora-'.\$i.'@teste.exemplo.gov.br', 'gestora']; }
 foreach (\$contas as [\$email, \$perfil]) {
     App\Models\User::updateOrCreate(['email' => \$email], [
         'name' => 'E2E '.\$perfil,

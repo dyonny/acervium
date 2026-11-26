@@ -237,6 +237,19 @@ td.r{font-family:var(--mono);font-size:14px}
 .tn .nm{flex:1;line-height:1.3}
 .tn .sg{font-family:var(--mono);font-size:11px;color:var(--mut);flex:none;align-self:baseline}
 .tn[aria-current=true] .sg{color:inherit}
+.tn[aria-pressed=true]{background:var(--acc-soft);color:var(--acc-txt);font-weight:700}
+.tn[aria-pressed=true] .sg{color:inherit}
+.modelos{display:flex;flex-direction:column;gap:8px}
+.modelo{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.modelo:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.niveis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.niveis li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;background:var(--surf)}
+.niveis li[draggable=true]{cursor:grab}
+.niveis li.arrastando{opacity:.5}
+.niveis .pega{color:var(--mut);font-family:var(--mono);letter-spacing:-2px}
+fieldset[disabled] .niveis li{opacity:.6;cursor:default}
+.org-modelo{font-size:13px;color:var(--mut)}
+.views[hidden],.hist[hidden]{display:none}
 .tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
 .tn.sub,.tn.sub2{border-radius:0 4px 4px 0}
 .tn.sub2{padding-left:16px;font-size:13.5px;border-inline-start:1px solid var(--line);margin-inline-start:28px;width:calc(100% - 28px);min-height:32px}
@@ -725,7 +738,7 @@ let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira'
 let LAI=[{p:'LAI-2026-0091',q:'Cópia do contrato de iluminação pública de 2019',d:16,t:20,e:'Localizado, aguardando tarja'},{p:'LAI-2026-0093',q:'Lista de servidores nomeados em 2013',d:8,t:20,e:'Em busca'},{p:'LAI-2026-0089',q:'Planta do loteamento Jardim Esperança',d:27,t:30,e:'Prorrogado com justificativa'},{p:'LAI-2026-0085',q:'Despesas com combustível em 2025',d:20,t:20,e:'Respondido'},{p:'LAI-2026-0081',q:'Prontuário médico de servidor',d:20,t:20,e:'Negado: informação pessoal (art. 31)',rec:1}];
 let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Justiça — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
 /* Registro de auditoria (simulação). Cada linha: [quando, quem, ação, alvo, IP]. As ações são as opções do filtro. */
-const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação'];
+const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação','Mudança de configuração'];
 const AUD=[['24/11 00:41','Rita Moraes','Certificação','L-0412 · 430 páginas','10.20.4.11'],['23/11 22:15','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 17:08','Ana Pereira','Login','Estação de digitalização 2','10.20.4.23'],['23/11 16:55','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 16:30','João Sousa','Negou acesso','ROS-4D1X-LM8Q · sigiloso','10.20.7.5'],['23/11 15:20','Exportador (SFTP)','Login','Servidor próprio · conta de serviço','10.30.0.2'],['23/11 11:02','Davi Lima','Login','Estação offline da Saúde','10.20.5.14'],['22/11 17:40','Rita Moraes','Exportação','Pacote TCE-2026-14 · 312 documentos','10.20.4.11'],['22/11 09:47','Carlos Mendes','Alteração de sigilo','LE-2026/07 · pedido de revisão de 38 caixas','10.20.4.30'],['22/11 09:12','Márcia Lopes','Negou acesso','LAI-2026-0081 · informação pessoal (art. 31)','10.20.9.2'],['21/11 08:13','Suporte Acervium','Login','Acesso técnico autorizado · chamado 2211','177.45.12.8'],['21/11 08:02','Rita Moraes','Login','Painel do gestor','10.20.4.11'],['20/11 14:26','Paula Reis (TCE-MA)','Login','Pacote TCE-2026-14 · gov.br ouro','187.22.40.9'],['20/11 10:03','Ana Pereira','Visualizou documento','L-0414 · prévia da página 1','10.20.4.23'],['19/11 16:48','Márcia Lopes','Visualizou documento','LAI-2026-0091 · cópia do contrato','10.20.9.2']];
 /* Avisos (Painel e sino). prazo: texto com dias restantes, quando houver. */
 const ALERTAS=()=>[
@@ -781,14 +794,28 @@ function compute(){BASE=VIS.filter(d=>passBase(d));F=EX.year?BASE.filter(d=>d.an
 const count=(arr,f)=>{const m={};arr.forEach(d=>{const k=f(d);m[k]=(m[k]||0)+1});return m};
 /* Conta ignorando níveis da árvore abaixo do informado, para os irmãos continuarem visíveis. */
 function semNivel(campos,fn){const g=campos.map(c=>EX[c]);campos.forEach(c=>EX[c]=null);try{return fn()}finally{campos.forEach((c,i)=>EX[c]=g[i])}}
-function sideHTML(){const anoOk=d=>!EX.year||d.ano===EX.year;
- const bySec=semNivel(['sec','cls','cx'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.sec));
- const clsOf=EX.sec?semNivel(['cls','cx'],()=>count(VIS.filter(d=>d.sec===EX.sec&&passBase(d)&&anoOk(d)),d=>d.cls)):{};
- const cxOf=EX.cls?semNivel(['cx'],()=>{const m={};VIS.forEach(d=>{if(d.sec!==EX.sec||d.cls!==EX.cls||!passBase(d)||!anoOk(d))return;const b=m[d.cx]||(m[d.cx]={n:0,a0:9999,a1:0});b.n++;b.a0=Math.min(b.a0,d.ano);b.a1=Math.max(b.a1,d.ano)});return m}):{};
+/* Navegação do Acervo segundo o modelo do órgão (D1). Caixa não é nível do acervo (D3): o original
+ continua localizável pela caixa física, mas a árvore é Secretaria, Série e Ano. */
+function orgNavHTML(){const anoOk=d=>!EX.year||d.ano===EX.year;
+ if(ORG.modelo==='metadata'){
+  const bySec=semNivel(['sec'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.sec));
+  const byCls=semNivel(['cls'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.cls));
+  return `<h2 class="h3" id="hSec">Secretaria</h2><div role="group" aria-labelledby="hSec">${SECS.filter(s=>bySec[s]||EX.sec===s).map(s=>`<button class="tn" data-fk="msec-${esc(s)}" data-msec="${esc(s)}" aria-pressed="${EX.sec===s}" title="${esc(s)}"><span class="sg">${SIGLA[s]}</span><span class="nm">${esc(CURTO[s])}</span><span class="c">${fmt(bySec[s]||0)}</span></button>`).join('')}</div>
+  <h2 class="h3" id="hCls">Série</h2><div role="group" aria-labelledby="hCls">${Object.keys(byCls).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(c=>`<button class="tn" data-fk="mcls-${esc(c)}" data-mcls="${esc(c)}" aria-pressed="${EX.cls===c}"><span class="nm">${esc(c)}</span><span class="c">${fmt(byCls[c])}</span></button>`).join('')}</div>`}
+ const ordem=ordemArvore(),campos=ordem.map(k=>NIVEIS[k].ex);
+ const docs=semNivel(campos.concat('cx'),()=>VIS.filter(d=>passBase(d)));
+ const algum=campos.some(c=>EX[c]!=null);
+ const classe=['fundo','sub','sub2'];
+ const rotulo=(k,v)=>k==='sec'?`<span class="sg">${SIGLA[v]}</span><span class="nm">${esc(CURTO[v])}</span>`:`<span class="nm">${esc(v)}</span>`;
+ const nivel=(i,ds)=>{if(i>=ordem.length)return '';const k=ordem[i],N_=NIVEIS[k],c=count(ds,N_.get);
+  const vs=Object.keys(c).sort((a,b)=>k==='ano'?b-a:a.localeCompare(b,'pt-BR'));
+  return vs.map(v=>{const sel=EX[N_.ex]!=null&&String(EX[N_.ex])===v;const prox=i+1<ordem.length&&EX[NIVEIS[ordem[i+1]].ex]!=null;
+   return `<button class="tn ${classe[i]}" data-fk="tn-${i}-${esc(v)}" data-tn="${i}|${esc(v)}" aria-current="${sel&&!prox}" aria-expanded="${sel}" title="${esc(k==='sec'?v:N_.n+': '+v)}">${rotulo(k,v)}<span class="c">${fmt(c[v])}</span></button>${sel?nivel(i+1,ds.filter(d=>String(N_.get(d))===v)):''}`}).join('')};
+ return `<h2 class="h3" id="hOrg">${ORG.modelo==='folders'?'Pastas':'Pastas virtuais'}<span class="org-modelo"> · ${ordem.map(k=>NIVEIS[k].n).join(' › ')}</span></h2><div role="group" aria-labelledby="hOrg" class="arvore"><button class="tn" data-fk="tn-all" data-tn="" aria-current="${!algum}">Todo o acervo<span class="c">${fmt(docs.length)}</span></button>${nivel(0,docs)}</div>`}
+function sideHTML(){
  const tC=count(VIS.filter(d=>passBase(d,'tipo')&&(!EX.year||d.ano===EX.year)),d=>d.tipo),sC=count(VIS.filter(d=>passBase(d,'st')&&(!EX.year||d.ano===EX.year)),d=>d.st),gC=count(VIS.filter(d=>passBase(d,'sig')&&(!EX.year||d.ano===EX.year)),d=>d.sig);
- return `<h2 class="h3" id="hOrg">Fundo, série e caixa</h2><div role="group" aria-labelledby="hOrg" class="arvore"><button class="tn" data-fk="sec-all" data-sec="" aria-current="${!EX.sec}">Todo o acervo<span class="c">${fmt(Object.values(bySec).reduce((a,b)=>a+b,0))}</span></button>
- ${SECS.map(s=>`<button class="tn fundo" data-fk="sec-${esc(s)}" data-sec="${esc(s)}" aria-current="${EX.sec===s&&!EX.cls}" aria-expanded="${EX.sec===s}" title="${esc(s)}"><span class="sg">${SIGLA[s]}</span><span class="nm">${esc(CURTO[s])}</span><span class="c">${fmt(bySec[s]||0)}</span></button>${EX.sec===s?Object.entries(clsOf).sort().map(([c,n])=>`<button class="tn sub" data-fk="cls-${esc(c)}" data-cls="${esc(c)}" aria-current="${EX.cls===c&&!EX.cx}" aria-expanded="${EX.cls===c}"><span class="nm">${esc(c)}</span><span class="c">${fmt(n)}</span></button>${EX.cls===c?Object.entries(cxOf).sort().map(([x,b])=>`<button class="tn sub2" data-fk="cx-${esc(x)}" data-cx="${esc(x)}" aria-current="${EX.cx===x}"><span class="nm"><span class="mono">${esc(x)}</span> <span class="hint">${b.a0===b.a1?b.a0:b.a0+'–'+b.a1}</span></span><span class="c">${fmt(b.n)}</span></button>`).join(''):''}`).join(''):''}`).join('')}</div>
- <h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
+ if(ORG.modelo==='folders')return orgNavHTML();
+ return orgNavHTML()+`<h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSt">Situação</h2><div role="group" aria-labelledby="hSt">${STS.map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fs-${k}" data-fs="${k}" ${EX.sts.has(k)?'checked':''}>${n}<span class="c">${fmt(sC[k]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSig">Acesso</h2><div role="group" aria-labelledby="hSig">${SIGS.filter(([k])=>podeNivel(k)).map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fg-${k}" data-fg="${k}" ${EX.sigs.has(k)?'checked':''}>${n}<span class="c">${fmt(gC[k]||0)}</span></label>`).join('')}</div>`}
 const sArr=k=>EX.sort.startsWith(k+'-')?(EX.sort.endsWith('asc')?' ▲':' ▼'):'';
@@ -820,9 +847,9 @@ function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione u
  ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
  <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
 function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
-const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos por fundo, série, caixa, ano e situação. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a><button class="btn sm" id="fsPv" data-fk="fsPv">Tela cheia</button></div>`)+
- `<div class="views" role="group" aria-label="Visões salvas">${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
- <div class="hist" id="hist">${histHTML()}</div>
+const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos '+({folders:'pelas pastas Secretaria › Série › Ano',metadata:'por filtros de secretaria, série, tipo, ano e situação',hybrid:'por pastas virtuais e filtros'})[ORG.modelo]+'. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a><button class="btn sm" id="fsPv" data-fk="fsPv">Tela cheia</button></div>`)+
+ `<p class="org-modelo">Organização: <b>${NOME_MODELO[ORG.modelo]}</b>${telaPermitida('configuracoes')?' · <a href="#configuracoes" data-fk="orgLink">mudar em Configurações</a>':''}</p><div class="views" role="group" aria-label="Visões salvas"${ORG.modelo==='folders'?' hidden':''}>${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
+ <div class="hist" id="hist"${ORG.modelo==='folders'?' hidden':''}>${histHTML()}</div>
  <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
  <section class="res" aria-label="Resultados"><div class="tb"><button class="btn sm ftoggle" data-fk="ftog" id="ftog" aria-expanded="${EX.side}" aria-controls="side">Filtros</button>
   <div class="fq"><label for="exq" class="sr">Filtrar por título, identificador ou caixa</label><input id="exq" placeholder="Filtrar por título, identificador ou caixa" value="${esc(EX.q)}" autocomplete="off"></div>
@@ -1069,11 +1096,56 @@ V.relatorios=()=>ph('Relatórios','Números para a gestão, a comissão de avali
  `<div class="grid g3">${[['Produção da digitalização','Páginas por dia, por operador e custo por página'],['Temporalidade','O que vence, o que foi eliminado e o que foi recolhido'],['LAI','Pedidos, prazos cumpridos e atrasos'],['Conformidade','Checklist e-ARQ Brasil e Decreto 10.278 por documento'],['Transição de mandato','Inventário oficial do acervo para a nova gestão'],['Acesso a dados pessoais','Quem viu dados sensíveis e por quê']].map((r,i)=>`<div class="box"><h2>${r[0]}</h2><p class="hint">${r[1]}</p><button class="btn sm" data-soon data-fk="rel-${i}">Gerar relatório</button></div>`).join('')}</div>`;
 
 /* ----- configurações ----- */
-let cfgTab='armazenamento';
-const TABS=[['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
+let cfgTab='organizacao';
+const TABS=[['organizacao','Organização do acervo'],['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
 V.configuracoes=()=>ph('Configurações','Defina onde os documentos ficam guardados, conecte outros sistemas e gerencie o acesso pela API.')+
  `<div class="tabs" role="tablist" aria-label="Seções das configurações">${TABS.map(t=>`<button role="tab" id="tab-${t[0]}" aria-controls="cfg" aria-selected="${cfgTab===t[0]}" tabindex="${cfgTab===t[0]?0:-1}" data-fk="tab-${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cfg" role="tabpanel" aria-labelledby="tab-${cfgTab}" tabindex="0">${CFG[cfgTab]()}</div>`;
 const CFG={};
+/* ---- Organização do acervo (especificação, seção 3.1 e 3.2; decisão D1) ----
+ Laravel: configuração por órgão com organization_model = folders | metadata | hybrid (padrão hybrid).
+ Trocar de modelo não move arquivo: os documentos guardam metadados e as pastas são só uma visão. */
+const ORG={modelo:'hybrid',ordem:['sec','cls','ano']};
+let ORGD=null; /* rascunho da aba, salvo só em "Salvar organização" */
+const MODELOS=[
+ ['folders','Por pastas','Árvore fixa Secretaria › Série › Ano › Processo. Para prefeituras pequenas e equipes acostumadas a pastas.','o documento aparece num lugar só.'],
+ ['metadata','Por metadados','Filtros e buscas por secretaria, série, tipo, ano, situação e acesso. Para procuradoria, controle interno e auditoria.','não há árvore de pastas.'],
+ ['hybrid','Híbrido (recomendado)','Pastas virtuais geradas dos metadados, mais filtros e visões salvas. O mesmo documento aparece em várias visões, sem cópia.','']];
+const NOME_MODELO=Object.fromEntries(MODELOS.map(m=>[m[0],m[1].replace(' (recomendado)','')]));
+const NIVEIS={
+ sec:{n:'Secretaria',ex:'sec',get:d=>d.sec,val:v=>v},
+ cls:{n:'Série',ex:'cls',get:d=>d.cls,val:v=>v},
+ ano:{n:'Ano',ex:'year',get:d=>d.ano,val:v=>+v}};
+const ordemArvore=()=>ORG.modelo==='folders'?['sec','cls','ano']:ORG.ordem;
+CFG.organizacao=()=>{const d=ORGD||(ORGD={modelo:ORG.modelo,ordem:ORG.ordem.slice()});const hib=d.modelo==='hybrid';
+ const ordem=d.modelo==='folders'?['sec','cls','ano']:d.ordem;
+ return `<div class="answer"><b>Trocar de modelo não move nenhum arquivo.</b> Por baixo, o Acervium guarda sempre os metadados de cada documento. As pastas são só uma forma de ver o mesmo acervo.</div>
+ <form class="grid" id="orgF" style="max-width:760px;margin-top:16px" novalidate>
+  <fieldset class="etapa-form"><legend>Modelo de organização</legend>
+   <div class="modelos" role="radiogroup" aria-label="Modelo de organização">${MODELOS.map(([k,n,ds,lim])=>`<label class="opcao opcao-scanner modelo"><input type="radio" name="orgm" value="${k}" data-fk="orgm-${k}" ${d.modelo===k?'checked':''}> <span><b>${n}</b><span class="hint">${ds}${lim?' Limite: '+lim:''}</span></span></label>`).join('')}</div>
+  </fieldset>
+  <fieldset class="etapa-form" ${hib?'':'disabled'}><legend>Ordem das pastas virtuais</legend>
+   <p class="hint">${hib?'Arraste os níveis ou use as setas. A árvore do Acervo segue esta ordem.':d.modelo==='folders'?'No modelo por pastas a ordem é fixa: Secretaria › Série › Ano.':'No modelo por metadados não há pastas; esta ordem volta a valer se você escolher o híbrido.'}</p>
+   <ol class="niveis" id="orgNiv">${ordem.map((k,i)=>`<li draggable="${hib}" data-niv="${k}"><span class="pega" aria-hidden="true">⋮⋮</span><b>${i+1}. ${NIVEIS[k].n}</b><span class="sp"></span><button type="button" class="btn sm" data-fk="nivup-${k}" data-nivup="${k}" ${i===0?'disabled':''} aria-label="Subir ${NIVEIS[k].n}">↑</button><button type="button" class="btn sm" data-fk="nivdn-${k}" data-nivdn="${k}" ${i===ordem.length-1?'disabled':''} aria-label="Descer ${NIVEIS[k].n}">↓</button></li>`).join('')}</ol>
+   <p class="hint" id="orgPrev">Caminho no Acervo: Acervo › ${d.modelo==='metadata'?'(sem pastas)':ordem.map(k=>NIVEIS[k].n).join(' › ')+' › Processo'}</p>
+  </fieldset>
+  <div id="orgMsg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" data-fk="orgDesc" data-orgdesc="1">Descartar mudanças</button><span class="sp"></span><button class="btn p" data-fk="orgSalvar">Salvar organização</button></div>
+ </form>`};
+function moveNivel(k,passo){const o=ORGD.ordem,i=o.indexOf(k),j=i+passo;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render()}
+function salvarOrganizacao(){const d=ORGD;if(!d)return;const antes=NOME_MODELO[ORG.modelo]+' ('+ORG.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
+ const depois=NOME_MODELO[d.modelo]+' ('+d.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
+ if(antes===depois){toast('Nada mudou na organização do acervo.');return}
+ ORG.modelo=d.modelo;ORG.ordem=d.ordem.slice();ORGD=null;
+ Object.assign(EX,{sec:null,cls:null,cx:null,year:null,vw:null});
+ const agora=new Date(),p=n=>String(n).padStart(2,'0');
+ AUD.unshift([p(agora.getDate())+'/'+p(agora.getMonth()+1)+' '+p(agora.getHours())+':'+p(agora.getMinutes()),SESS().nome,'Mudança de configuração','Organização do acervo: '+antes+' → '+depois,'10.20.4.11']);
+ render();toast('Organização salva: '+NOME_MODELO[ORG.modelo]+'. Nenhum arquivo foi movido.')}
+function ligaArrastoNiveis(){const ol=$('#orgNiv');if(!ol||!ORGD||ORGD.modelo!=='hybrid')return;let arr=null;
+ ol.querySelectorAll('li').forEach(li=>{
+  li.addEventListener('dragstart',e=>{arr=li.dataset.niv;li.classList.add('arrastando');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',arr)});
+  li.addEventListener('dragend',()=>li.classList.remove('arrastando'));
+  li.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
+  li.addEventListener('drop',e=>{e.preventDefault();const alvo=li.dataset.niv;if(!arr||arr===alvo)return;const o=ORGD.ordem;o.splice(o.indexOf(arr),1);o.splice(o.indexOf(alvo),0,arr);arr=null;render()})})}
 CFG.geral=()=>`<div class="box" style="max-width:640px"><form class="grid" id="geralF"><label class="f">Nome do órgão<input class="i" value="Prefeitura Municipal de Rosário – MA"></label><label class="f">CNPJ<input class="i" value="00.000.000/0001-00" inputmode="numeric"></label><label class="f">E-mail de captura<input class="i" value="arquivo@rosario.ma.gov.br" type="email"></label><div><button class="btn p">Salvar alterações</button></div></form></div>`;
 CFG.armazenamento=()=>`<div class="answer"><b>Como as cópias funcionam</b><br>O destino <b>principal</b> guarda a cópia oficial e precisa ter <abbr title="Write Once, Read Many: grava uma vez, não permite alterar nem apagar até o prazo">bloqueio contra exclusão</abbr>, como exige o Decreto 10.278. <b>Réplicas</b> são cópias de segurança no Brasil, também bloqueadas. <b>Exportação</b> leva só documentos públicos para serviços da prefeitura, como Google Drive.</div>
  <div class="list">${PROV.map(p=>`<div class="prov"><div class="lg" style="background:${p.c}" aria-hidden="true">${p.ab}</div><div><b>${esc(p.n)}</b> ${p.on?'<span class="tag ok">Conectado</span>':'<span class="tag">Não conectado</span>'}<p>${esc(p.d)}</p><div class="chips">${p.br?'<span class="tag ok">Dados no Brasil</span>':'<span class="tag warn">Dados podem sair do Brasil</span>'}${p.worm?'<span class="tag ok">Bloqueio contra exclusão</span>':'<span class="tag warn">Sem bloqueio contra exclusão</span>'}</div></div>
@@ -1303,7 +1375,7 @@ const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatóri
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
 MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';
-const AFTER={acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+const AFTER={configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
 function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
@@ -1320,6 +1392,12 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(t.getAttribute('role')==='option'&&D.idx!==undefined){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
+ if(D.tn!==undefined){const ordem=ordemArvore();if(D.tn===''){ordem.forEach(k=>EX[NIVEIS[k].ex]=null)}else{const [is,...rs]=D.tn.split('|'),i=+is,v=rs.join('|');ordem.forEach((k,j)=>{if(j===i)EX[NIVEIS[k].ex]=NIVEIS[k].val(v);else if(j>i)EX[NIVEIS[k].ex]=null})}EX.cx=null;EX.vw=null;exRefresh(true);return}
+ if(D.msec!==undefined){EX.sec=EX.sec===D.msec?null:D.msec;EX.vw=null;exRefresh(true);return}
+ if(D.mcls!==undefined){EX.cls=EX.cls===D.mcls?null:D.mcls;EX.vw=null;exRefresh(true);return}
+ if(D.nivup!==undefined){moveNivel(D.nivup,-1);return}
+ if(D.nivdn!==undefined){moveNivel(D.nivdn,1);return}
+ if(D.orgdesc!==undefined){ORGD=null;render();toast('Mudanças descartadas.');return}
  if(D.sec!==undefined){EX.sec=D.sec||null;EX.cls=null;EX.cx=null;EX.vw=null;exRefresh(true);return}
  if(D.cls!==undefined){EX.cls=D.cls;EX.cx=null;EX.vw=null;exRefresh(true);return}
  if(D.cx!==undefined){EX.cx=D.cx;EX.vw=null;exRefresh(true);return}
@@ -1380,6 +1458,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
   case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(t.name==='orgm'&&ORGD){ORGD.modelo=t.value;render();return}
  if(t.id==='audAc'){AUD_F=t.value;$('#audOut').innerHTML=audTabela();return}
  if(D.ft!==undefined){t.checked?EX.tipos.add(D.ft):EX.tipos.delete(D.ft);EX.vw=null;exRefresh(true);return}
  if(D.fs!==undefined){t.checked?EX.sts.add(D.fs):EX.sts.delete(D.fs);EX.vw=null;exRefresh(true);return}
@@ -1391,7 +1470,8 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.class
 document.addEventListener('submit',e=>{const id=e.target.id;
  if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;render();$('#bq').focus()}
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;salvaBusca(lastQ);qFecha();if(location.hash==='#busca')render();else location.hash='busca'}
- if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}});
+ if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
+ if(id==='orgF'){e.preventDefault();salvarOrganizacao()}});
 /* Sem escolha salva, segue o sistema; o botão dia/noite grava claro ou escuro. */
 const temaEfetivo=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function aplicarTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;$('#dianoite').setAttribute('aria-pressed',temaEfetivo()==='dark')}
