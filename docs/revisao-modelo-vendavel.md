@@ -82,6 +82,31 @@ Foram feitas três revisões, uma de cada vez, com agentes do ECC: segurança (s
 - Capas: re-render a cada `change` de texto; QR com rótulo genérico; `aria-live` na pré-visualização inteira; `h3` sem `h2`.
 - `aria-current` em volumes, onde o certo é `aria-pressed`; legenda "* obrigatório" no topo dos formulários; aviso de rascunho ao trocar o modelo.
 
+## 4. Segurança das seções 12 e 13
+
+Feita depois da implementação das seções 12 e 13, com o security-reviewer. Não houve achado crítico: foram 2 altos, 7 médios, 9 baixos e 2 informativos. As correções estão no commit "Seções 12 e 13: correções da revisão de segurança".
+
+### Corrigido
+
+| Sev. | Achado | Correção |
+|---|---|---|
+| Alto | A tarja falhava aberta: um byte inválido do OCR fazia a expressão de RG e CID falhar, e o texto seguia sem tarja | O texto é saneado antes. Se a expressão ainda falhar, a versão pública não é gerada (falha fechada). Há teste com byte inválido. |
+| Alto | Gestora presa a uma secretaria gerava o BagIt e o boletim do órgão inteiro, com sigilosos de outras secretarias | A gestão do contrato vale só para quem responde pelo órgão inteiro (sem secretaria); os demais recebem 403 |
+| Médio | Upload da estação: recusas de quem não se autenticou enchiam a auditoria, que é imutável | Só estação conhecida e com assinatura válida vai à auditoria; o resto vai ao log. Limite de corpo documentado para o proxy e o PHP. |
+| Médio | Tarja deixava passar CPF com quebra de linha, telefone com espaço, +55, cartão do SUS sem espaço e CID solto | Padrões ampliados. CID solto é tarjado em dossiê com dado de saúde. |
+| Médio | Portal aceitava processo restrito ou com dado de saúde, e não havia como retirar uma publicação | Só processo público e sem dado de saúde, conferido também na hora de mostrar. A retirada fica auditada e não apaga a versão. |
+| Médio | Relatório de devolução regravado a cada chamada, sem auditoria, e montado com o acervo do dia | Gravado uma vez, auditado e montado a partir do próprio pacote |
+| Médio | Caixa sem órgão visível e movimentável por qualquer órgão | Negada. Usuário de secretaria só vê as caixas dela. |
+| Médio | Consulta via quem retirou o original e o histórico de empréstimos | Só gestora, admin e operador veem isso |
+| Médio | Duplicatas sem teto no grupo de imagem | Teto de 50 páginas por faixa |
+| Baixo | Mensagens diferentes revelavam quais estações existem; tipo do arquivo conferido só pela extensão; `|` nos campos da linha assinada; HTTPS da estação conferido por prefixo; nome do arquivo sem escape no multipart; `/api/relacoes` sem perfil e com parte do identificador na trilha; nome de quem retirou na trilha; movimentação registrada como leitura; propostas do assistente de dossiês que o usuário não vê; quebra de linha no `bag-info.txt` | Corrigidos um a um, com teste onde cabe |
+
+### Pendente
+
+- Com acervo grande, o BagIt e as duplicatas devem rodar em fila (job), e as duplicatas devem ler em blocos.
+- O QR continua com assinatura de 64 bits e sem validade, porque o formato é o mesmo das capas.
+- A tarja não reconhece nomes, endereços nem datas de nascimento. A revisão humana antes de publicar é obrigatória.
+
 ## Observação
 
 As revisões leram o código; nenhuma rodou leitor de tela, navegador nem testes de carga. Os testes automatizados cobrem as regras do backend e o fluxo do protótipo. A suíte do navegador (Playwright) foi rodada de novo depois das correções de acessibilidade: 42 de 42 testes passaram, no computador e no celular.
