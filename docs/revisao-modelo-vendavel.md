@@ -84,4 +84,4 @@ Foram feitas três revisões, uma de cada vez, com agentes do ECC: segurança (s
 
 ## Observação
 
-As revisões leram o código; nenhuma rodou leitor de tela, navegador nem testes de carga. Os testes automatizados cobrem as regras do backend e o fluxo do protótipo. A suíte do navegador (Playwright) precisa ser rodada de novo depois das correções de acessibilidade, porque o servidor local estava parado quando elas foram aplicadas.
+As revisões leram o código; nenhuma rodou leitor de tela, navegador nem testes de carga. Os testes automatizados cobrem as regras do backend e o fluxo do protótipo. A suíte do navegador (Playwright) foi rodada de novo depois das correções de acessibilidade: 42 de 42 testes passaram, no computador e no celular.
