@@ -1,0 +1,63 @@
+// Ajustes de visual e de comportamento pedidos na revisão das telas:
+// - Gestão e Pedidos LAI usam a largura do conteúdo, como a Auditoria (não a caixa estreita do login);
+// - Usuários: Editar e Enviar link de senha como ícones lado a lado, com nome acessível;
+// - Protótipo: menu Acervo na ordem Acervo, Acervo físico, Processos;
+// - Protótipo: a tela cheia do Acervo continua ao abrir o documento e ao voltar.
+const { test, expect } = require('@playwright/test');
+const { gestora, exigirSenha, vigiarConsole, entrar } = require('./apoio');
+
+const ADMIN = process.env.E2E_EMAIL_ADMIN || 'e2e-admin@teste.exemplo.gov.br';
+
+test.beforeAll(() => exigirSenha());
+
+test('Gestão e LAI na largura do conteúdo; Usuários com ícones lado a lado', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'celular', 'Largura e ícones conferidos no computador; no celular a casca já ocupa a tela.');
+  await entrar(page, ADMIN);
+  for (const rota of ['/gestao', '/lai']) {
+    await page.goto(rota);
+    const principal = await page.locator('main').boundingBox();
+    const bloco = await page.locator('.painel').first().boundingBox();
+    expect(bloco.width, `${rota}: o bloco ocupa a largura do conteúdo`).toBeGreaterThan(principal.width * 0.95);
+  }
+
+  await page.goto('/usuarios');
+  const linha = page.locator('tbody tr').first();
+  const editar = linha.getByRole('link', { name: /^Editar / });
+  const link = linha.getByRole('button', { name: /^Enviar link de senha para / });
+  await expect(editar).toBeVisible();
+  await expect(link).toBeVisible();
+  await expect(editar).toHaveAttribute('title', 'Editar');
+  const a = await editar.boundingBox();
+  const b = await link.boundingBox();
+  expect(Math.abs(a.y - b.y), 'os dois ícones ficam na mesma linha').toBeLessThan(4);
+  expect(b.x).toBeGreaterThan(a.x);
+});
+
+test('protótipo: ordem do menu Acervo e tela cheia mantida ao abrir o documento', async ({ page }, testInfo) => {
+  const erros = vigiarConsole(page);
+  await entrar(page, gestora(testInfo, 10));
+  await page.goto('/prototipo#acervo');
+  const nomes = await page.locator('#nav a').evaluateAll((as) => as.map((a) => a.textContent.trim()));
+  const i = nomes.indexOf('Acervo');
+  expect(nomes.slice(i, i + 3)).toEqual(['Acervo', 'Acervo físico', 'Processos']);
+
+  await page.getByRole('button', { name: 'Tela cheia' }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id)).toBe('view');
+  await expect(page.getByRole('button', { name: 'Sair da tela cheia' })).toBeVisible();
+
+  // Computador: escolhe na lista e clica em Abrir documento na prévia. Celular (sem prévia): Enter no item.
+  const item = page.getByRole('listbox', { name: /^Documentos/ }).getByRole('option').first();
+  await item.click();
+  if (testInfo.project.name === 'celular') await item.press('Enter');
+  else await page.getByRole('button', { name: 'Abrir documento' }).click();
+  await expect(page).toHaveURL(/#documento$/);
+  await expect(page.getByRole('button', { name: 'Verificar autenticidade' })).toBeVisible();
+  expect(await page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id), 'continua em tela cheia no documento').toBe('view');
+
+  await page.getByRole('link', { name: 'Voltar ao acervo' }).click();
+  expect(await page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id), 'continua em tela cheia ao voltar').toBe('view');
+  await page.getByRole('button', { name: 'Sair da tela cheia' }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+  await expect(page.getByRole('button', { name: 'Tela cheia' })).toBeVisible();
+  expect(erros).toEqual([]);
+});

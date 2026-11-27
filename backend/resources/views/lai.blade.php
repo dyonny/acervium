@@ -11,7 +11,7 @@
     </p>
     <p id="aviso" class="ajuda" role="status" aria-live="polite"></p>
 
-    <section class="cartao" aria-labelledby="t-pedidos">
+    <section class="painel" aria-labelledby="t-pedidos">
         <h2 id="t-pedidos">Pedidos</h2>
         <div class="tabela-rolavel">
             <table class="tabela">
@@ -22,7 +22,7 @@
         </div>
     </section>
 
-    <section class="cartao" id="painel-acao" aria-labelledby="t-acao" hidden>
+    <section class="painel" id="painel-acao" aria-labelledby="t-acao" hidden>
         <h2 id="t-acao" tabindex="-1"></h2>
         <form id="form-prorrogar" hidden>
             <div class="campo">
@@ -55,7 +55,7 @@
         </form>
     </section>
 
-    <section class="cartao" aria-labelledby="t-novo">
+    <section class="painel" aria-labelledby="t-novo">
         <h2 id="t-novo">Registrar pedido</h2>
         <form id="form-novo">
             <div class="campo">

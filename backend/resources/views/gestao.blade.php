@@ -8,7 +8,7 @@
     <p class="ajuda">Prazos, medição mensal, produtividade, duplicatas e exportação do acervo. Tudo o que é feito aqui vai para a trilha de auditoria.</p>
     <p id="aviso" class="ajuda" role="status" aria-live="polite"></p>
 
-    <section class="cartao" aria-labelledby="t-alertas">
+    <section class="painel" aria-labelledby="t-alertas">
         <h2 id="t-alertas">Alertas de prazo</h2>
         <p class="ajuda">Prazo de guarda cumprido ou a vencer em 90 dias, pedidos LAI a 5 dias do prazo ou vencidos e originais não devolvidos. São atualizados todo dia às 6h.</p>
         <button type="button" id="gerar-alertas" class="botao secundario">Atualizar agora</button>
@@ -21,7 +21,7 @@
         </div>
     </section>
 
-    <section class="cartao" aria-labelledby="t-medicao">
+    <section class="painel" aria-labelledby="t-medicao">
         <h2 id="t-medicao">Boletim de medição</h2>
         <p class="ajuda">Páginas certificadas no mês (verso em branco sem imagem não conta), por secretaria, lote e modo de separação.</p>
         <form id="form-medicao" class="filtros" aria-label="Competência do boletim">
@@ -42,7 +42,7 @@
         </div>
     </section>
 
-    <section class="cartao" aria-labelledby="t-produtividade">
+    <section class="painel" aria-labelledby="t-produtividade">
         <h2 id="t-produtividade">Produtividade</h2>
         <form id="form-produtividade" class="filtros" aria-label="Período da produtividade">
             <div class="campo"><label for="de">De</label><input id="de" name="de" type="date" value="{{ $de }}" required></div>
@@ -65,7 +65,7 @@
         </div>
     </section>
 
-    <section class="cartao" aria-labelledby="t-estacoes">
+    <section class="painel" aria-labelledby="t-estacoes">
         <h2 id="t-estacoes" tabindex="-1">Arquivos das estações</h2>
         <p class="ajuda">Arquivos que as estações de escaneamento enviaram e que ainda não foram ligados a um volume. Ao ligar, o arquivo segue para o OCR. Nada é sobrescrito.</p>
         <div class="tabela-rolavel">
@@ -77,7 +77,7 @@
         </div>
     </section>
 
-    <section class="cartao" aria-labelledby="t-duplicatas">
+    <section class="painel" aria-labelledby="t-duplicatas">
         <h2 id="t-duplicatas">Duplicatas</h2>
         <p class="ajuda">Páginas parecidas pela imagem ou com o mesmo texto. O sistema só aponta; quem decide é a conferência, e nada é apagado.</p>
         <button type="button" id="procurar-duplicatas" class="botao secundario">Procurar duplicatas</button>
@@ -90,7 +90,7 @@
         </div>
     </section>
 
-    <section class="cartao" aria-labelledby="t-exportacao">
+    <section class="painel" aria-labelledby="t-exportacao">
         <h2 id="t-exportacao">Exportação e devolução do acervo</h2>
         <p class="ajuda">Pacote BagIt com o PDF/A de cada volume e os metadados em JSON e XML, gravado no próprio servidor. A devolução gera também o relatório assinado que comprova a entrega.</p>
         <div class="acoes">

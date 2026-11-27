@@ -244,3 +244,37 @@ input[aria-invalid="true"] { border-color: var(--cor-erro); }
 .em-linha { display: inline; margin-left: 12px; }
 .em-linha .botao { font-size: 13px; padding: 4px 10px; min-height: 32px; }
 .entrada-aviso { background: #eef4ff; border-left: 4px solid #0a5cff; color: #0b1f5c; font-size: 14px; padding: 10px 12px; border-radius: 8px; margin: 12px 0; }
+
+/* Seções 12 e 13: blocos das telas internas (Gestão, Pedidos LAI) na largura do conteúdo, como a Auditoria. */
+.painel {
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    padding: 20px 24px;
+    margin: 0 0 20px;
+}
+.painel > h2 { margin-bottom: 4px; }
+.painel .tabela { margin-top: 12px; }
+.painel .tabela tbody tr { cursor: default; }
+.painel textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--cor-borda); border-radius: 6px; width: 100%; max-width: 720px; }
+.painel .em-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 0; }
+.painel .em-linha input { min-height: 32px; padding: 4px 8px; }
+
+/* Ações da lista de usuários: ícones lado a lado, com nome acessível e dica ao passar o mouse. */
+.icones { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.icones form { display: inline; margin: 0; }
+.icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    background: var(--cor-cartao);
+    color: var(--cor-marca);
+    cursor: pointer;
+}
+.icone:hover { border-color: var(--cor-marca); background: color-mix(in srgb, var(--cor-marca) 8%, transparent); }
+.icone svg { width: 18px; height: 18px; }

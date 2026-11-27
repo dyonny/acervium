@@ -54,7 +54,7 @@ a{color:var(--acc-txt)}
 abbr{text-decoration:underline dotted;cursor:help}
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
 .app.menu-off{grid-template-columns:minmax(0,1fr)}.app.menu-off>aside{display:none}
-.ex:fullscreen{height:100vh;overflow:auto;padding:16px;background:var(--surf);grid-template-columns:272px minmax(0,1fr) 300px}
+#view:fullscreen{overflow:auto;padding:16px;background:var(--surf);max-width:none}#view:fullscreen .note,#view:fullscreen .ph>div>p{display:none}#view:fullscreen .ph{margin-bottom:10px}@media(min-width:1101px){#view:fullscreen .ex{grid-template-columns:272px minmax(0,1fr) 300px}#view:fullscreen .pv{display:block}}
 .menu-ico{padding:6px;line-height:0;background:none;border:1px solid transparent;border-radius:6px;color:inherit;cursor:pointer}
 .menu-ico:hover,.menu-ico:focus-visible{border-color:var(--line)}
 .app>aside{position:relative}
@@ -440,7 +440,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .side,.pv,.res{height:calc(100vh - 92px - var(--demo-h))}
 .res{display:flex;flex-direction:column}
 .res .vl{flex:1 1 auto;min-height:0;height:auto}
-.ex:fullscreen .side,.ex:fullscreen .pv,.ex:fullscreen .res{height:calc(100vh - 32px)}
+#view:fullscreen .ex .side,#view:fullscreen .ex .pv,#view:fullscreen .ex .res{height:calc(100vh - 100px)}
 @media(max-width:900px){.side,.pv,.res{height:auto;max-height:none}.res .vl{flex:none;height:max(440px,calc(100vh - 430px))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -996,7 +996,7 @@ function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione u
  ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
  <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
 function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
-const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos '+({folders:'pelas pastas Secretaria › Série › Ano',metadata:'por filtros de secretaria, série, tipo, ano e situação',hybrid:'por pastas virtuais e filtros'})[ORG.modelo]+'. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a>${telaPermitida('digitalizacao')?'<button class="btn p" id="capturar2" data-fk="capturar2">Capturar</button>':''}<button class="btn sm" id="fsPv" data-fk="fsPv">Tela cheia</button></div>`)+
+const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos '+({folders:'pelas pastas Secretaria › Série › Ano',metadata:'por filtros de secretaria, série, tipo, ano e situação',hybrid:'por pastas virtuais e filtros'})[ORG.modelo]+'. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a>${telaPermitida('digitalizacao')?'<button class="btn p" id="capturar2" data-fk="capturar2">Capturar</button>':''}<button class="btn sm" id="fsPv" data-fk="fsPv" aria-pressed="${telaCheia()}">${telaCheia()?'Sair da tela cheia':'Tela cheia'}</button></div>`)+
  `<p class="org-modelo">Organização: <b>${NOME_MODELO[ORG.modelo]}</b>${telaPermitida('configuracoes')?' · <a href="#configuracoes" data-fk="orgLink">mudar em Configurações</a>':''}</p><div class="views" role="group" aria-label="Visões salvas"${ORG.modelo==='folders'?' hidden':''}>${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
  <div class="hist" id="hist"${ORG.modelo==='folders'?' hidden':''}>${histHTML()}</div>
  <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
@@ -1025,9 +1025,12 @@ function toggleSel(idx){const d=F[idx];if(!d)return;EX.sel.has(d.i)?EX.sel.delet
 /* Guarda só o identificador: cada exibição pede o documento de novo ao servidor, que reaplica a policy. */
 let curId=null;
 function openDoc(idx){if(F[idx])curId=F[idx].id;location.hash='documento'}
-function fsPv(){const el=$('.ex');if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}
+/* Tela cheia do Acervo: vale para a área de conteúdo, então continua ao abrir o documento e ao voltar ao acervo. */
+const telaCheia=()=>document.fullscreenElement?.id==='view';
+function fsPv(){const el=$('#view');if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}
  if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Este navegador não permitiu a tela cheia.'))}
-document.addEventListener('keydown',e=>{const fs=document.fullscreenElement;if(!fs||!fs.classList.contains('ex'))return;if(e.target.closest&&e.target.closest('#vl'))return;
+document.addEventListener('fullscreenchange',()=>{if(curRoute==='acervo'||curRoute==='documento')render();toast(telaCheia()?'Tela cheia. Esc ou o botão Sair da tela cheia volta ao normal.':'Saiu da tela cheia.')});
+document.addEventListener('keydown',e=>{if(!telaCheia()||curRoute!=='acervo')return;if(e.target.closest&&e.target.closest('#vl'))return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const a=Math.min(Math.max(EX.act+(e.key==='ArrowRight'?1:-1),0),F.length-1);setAct(a,true)}});
 function setMenu(off){const app=document.querySelector('.app');if(app)app.classList.toggle('menu-off',off);
  const t=$('#menuTog'),s=$('#menuShow');if(t)t.setAttribute('aria-expanded',String(!off));if(s)s.hidden=!off;
@@ -1331,7 +1334,7 @@ function confCertificar(){const {it}=confItem();if(!it)return;
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
- return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a><button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button><button class="btn" id="imprimir" data-fk="imprimir">Imprimir ficha</button></div>`)+
+ return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a>${telaCheia()?'<button class="btn sm" id="fsPv" data-fk="fsPv" aria-pressed="true">Sair da tela cheia</button>':''}<button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button><button class="btn" id="imprimir" data-fk="imprimir">Imprimir ficha</button></div>`)+
  `<div class="doc"><div><div class="paper scan" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, '+selo:''}. CPF tarjado na versão pública.">
   <div class="hd">PREFEITURA MUNICIPAL DE ROSÁRIO – MA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
   ${[92,100,86,97,64,100,91,78,100,55].map((w,i)=>`<div class="ln" style="width:${w}%"></div>${i===3?'<div style="font-size:11px;color:var(--mut)">Responsável: CPF <span class="pii"></span></div>':''}`).join('')}
@@ -1816,7 +1819,7 @@ QS.addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)qEsco
 
 /* =================== navegação =================== */
 const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
- ['Acervo',[['acervo','Acervo','files'],['processos','Processos','folder'],['fisico','Acervo físico','box']]],
+ ['Acervo',[['acervo','Acervo','files'],['fisico','Acervo físico','box'],['processos','Processos','folder']]],
  ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['conferencia','Conferência','shield'],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
  ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
@@ -1829,6 +1832,7 @@ let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
 let ROTA=[];
 function render(){const [h,...rArgs]=location.hash.slice(1).split('/');ROTA=rArgs.map(x=>{try{return decodeURIComponent(x)}catch(_){return x}});const k=Object.hasOwn(V,h)&&telaPermitida(h)?h:'painel';const changed=k!==curRoute;curRoute=k;
+ if(telaCheia()&&k!=='acervo'&&k!=='documento')document.exitFullscreen().catch(()=>{});
  keepFocus(()=>{$('#nav').innerHTML=navHTML(k);$('#view').innerHTML=V[k]()+'<p class="note">Demonstração: documentos, pessoas, CPFs e números de contrato são fictícios, e as conexões são simuladas.</p>';AFTER[k]&&AFTER[k]()});
  document.title=(TITLES[k]||'Acervium')+' — Acervium';
  const cur=$('#nav [aria-current]');if(cur&&window.innerWidth<=900)cur.scrollIntoView({block:'nearest',inline:'center'});
