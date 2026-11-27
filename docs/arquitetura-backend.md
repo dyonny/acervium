@@ -39,6 +39,27 @@ Todas as tabelas são novas (migração `2026_11_26_000005`), e nada antigo é a
 | 13.13 Celular lê o QR da caixa | Página `/campo` (câmera com `BarcodeDetector` ou código digitado). A API confere a assinatura do QR e registra a movimentação. | `campo.blade.php`, `public/js/campo.js`, `GET /api/caixas/qr` |
 | 13.14 Assistente de IA | Desligado por padrão. Ligado, recebe só metadados de dossiês que podem sair e propõe ações de uma lista fechada (congelar, liberar, incluir na listagem da CPAD). Nada roda sem aprovação de gestora ou admin. | `Servicos\Assistente` |
 
+### Multi-órgão e painel da plataforma
+
+Cada órgão é um cliente. Cada cliente só vê o que é dele: documentos antigos, dossiês, busca, usuários, configuração e auditoria. Não existe mais "primeiro órgão" como padrão. A regra fica em `App\Support\OrgaoAtual` e no middleware `orgao`.
+
+| Item | O que faz | Onde |
+|---|---|---|
+| Equipe da plataforma | Perfil `plataforma`, sem órgão. Entra com senha e código do aplicativo autenticador (TOTP, RFC 6238), e cada código vale uma vez. Não acessa as telas dos clientes nem o conteúdo dos documentos. | `AuthController::confirmarCodigo`, `App\Support\Totp`, `acervium:plataforma-usuario` |
+| Painel `/plataforma` | Lista de clientes com alertas. A ficha de cada cliente tem as abas Cadastro (com contatos), Contrato e plano (com aditivos), Módulos, Implantação (8 etapas e documentos), Preservação digital, Uso e Encerramento. | `PlataformaController`, `Servicos\Plataforma\*`, views `plataforma/*` |
+| Planos e módulos | Planos Essencial, Profissional e Completo. O módulo vem do plano do contrato vigente e pode ser ligado ou desligado só para um cliente. Módulo desligado some do menu e é bloqueado no servidor (`modulo:portal_lai`, `estacao`, `campo`, `exportacao`). A IA só liga se o plano incluir. | `App\Support\Modulos`, `ExigeModulo` |
+| Preservação digital | O espaço usado é medido pelo sistema todo dia, com crescimento por mês e a data em que acaba. A integridade de cada PDF/A é verificada toda semana pelo SHA-256. Os locais de armazenamento (principal, réplica e cópia fria) são cadastrados sem credenciais. | `Preservacao`, `acervium:medir-armazenamento`, `acervium:verificar-integridade` |
+| Alertas da plataforma | Contrato a vencer em 90 dias, armazenamento acima de 80% ou 90%, franquia de páginas ou de usuários ultrapassada, integridade com falha, local fora do ar, falta de réplica, estação sem contato, etapa da implantação atrasada e prazo de eliminação depois da devolução. Franquia passada avisa, mas não bloqueia. | `PainelPlataforma::resumo` |
+| Encerramento | A devolução só é registrada se já houver pacote de devolução. Ela define o prazo de 90 dias para eliminar os dados (contrato de operador, LGPD). Nada é apagado automaticamente. | `Clientes::registrarDevolucao` |
+| Meu contrato | O admin do cliente vê plano, vigência, franquias, uso, módulos, preservação e implantação, só para leitura. | `/meu-contrato` |
+| Auditoria | Toda mudança feita pela plataforma vai para a trilha do próprio cliente, e cada registro guarda o órgão. | `Auditoria::registrar(..., orgaoId:)` |
+
+**Ainda não feito:**
+- Subdomínio por cliente: o campo existe, mas o acesso ainda é pelo mesmo endereço.
+- Acesso de suporte autorizado pelo cliente.
+- Perfis diferentes dentro da equipe, como comercial e técnico.
+- Faturamento.
+
 ## Rotas novas (sessão autenticada, prefixo `/api`)
 
 | Método | Caminho | Quem |
@@ -68,10 +89,10 @@ Todas as tabelas são novas (migração `2026_11_26_000005`), e nada antigo é a
 ## Como testar
 
 ```sh
-cd backend && php artisan test                                   # PHPUnit (159 testes)
+cd backend && php artisan test                                   # PHPUnit (173 testes)
 cd worker/ocr && python -m unittest discover -s tests -t .        # worker de OCR (o teste com OCRmyPDF real é pulado sem ele)
 cd worker/estacao && python -m unittest discover -s tests -t .    # estação sem internet
-cd e2e && E2E_SENHA=... E2E_QR_CHAVE=... npx playwright test      # 50 testes (precisa do servidor, do acervo de demonstração e de e2e/preparar-usuarios.sh)
+cd e2e && E2E_SENHA=... E2E_QR_CHAVE=... npx playwright test      # 56 testes (precisa do servidor, do acervo de demonstração e de e2e/preparar-usuarios.sh)
 ```
 
 Os testes das seções 12 e 13 ficam em `CapturaGestaoTest`, `GestaoContratoTest`, `CustodiaTest`, `LaiTest`, `AssistenteTest` e `EstacaoTest`. A assinatura da estação usa o mesmo vetor no PHP e no Python.
