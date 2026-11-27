@@ -1,7 +1,7 @@
 // Ajustes de visual e de comportamento pedidos na revisão das telas:
 // - Gestão e Pedidos LAI usam a largura do conteúdo, como a Auditoria (não a caixa estreita do login);
 // - Usuários: Editar e Enviar link de senha como ícones lado a lado, com nome acessível;
-// - Protótipo: menu Acervo na ordem Acervo, Acervo físico, Processos;
+// - Protótipo: menu Acervo com Acervo e Acervo físico; Processos é aba dentro do Acervo;
 // - Protótipo: a tela cheia do Acervo continua ao abrir o documento e ao voltar.
 const { test, expect } = require('@playwright/test');
 const { gestora, exigirSenha, vigiarConsole, entrar } = require('./apoio');
@@ -33,13 +33,25 @@ test('Gestão e LAI na largura do conteúdo; Usuários com ícones lado a lado',
   expect(b.x).toBeGreaterThan(a.x);
 });
 
-test('protótipo: ordem do menu Acervo e tela cheia mantida ao abrir o documento', async ({ page }, testInfo) => {
+test('protótipo: menu Acervo, abas Documentos e Processos, e tela cheia mantida ao abrir o documento', async ({ page }, testInfo) => {
   const erros = vigiarConsole(page);
   await entrar(page, gestora(testInfo, 10));
   await page.goto('/prototipo#acervo');
   const nomes = await page.locator('#nav a').evaluateAll((as) => as.map((a) => a.textContent.trim()));
   const i = nomes.indexOf('Acervo');
-  expect(nomes.slice(i, i + 3)).toEqual(['Acervo', 'Acervo físico', 'Processos']);
+  expect(nomes.slice(i, i + 2)).toEqual(['Acervo', 'Acervo físico']);
+  expect(nomes).not.toContain('Processos');
+
+  // Abas dentro do Acervo: Documentos e Processos; o menu continua marcando Acervo.
+  const abas = page.getByRole('navigation', { name: 'O que ver no acervo' });
+  await expect(abas.getByRole('link', { name: 'Documentos' })).toHaveAttribute('aria-current', 'page');
+  await abas.getByRole('link', { name: 'Processos' }).click();
+  await expect(page).toHaveURL(/#processos$/);
+  await expect(abas.getByRole('link', { name: 'Processos' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#nav a[aria-current="page"]')).toHaveText('Acervo');
+  await expect(page.getByRole('table')).toContainText('processo');
+  await abas.getByRole('link', { name: 'Documentos' }).click();
+  await expect(page).toHaveURL(/#acervo$/);
 
   await page.getByRole('button', { name: 'Tela cheia' }).click();
   await expect.poll(() => page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id)).toBe('view');

@@ -94,6 +94,7 @@ nav h2:first-child{border-top:0;padding-top:0}
 nav a{display:flex;align-items:center;gap:10px;color:#FEFEFE;text-decoration:none;padding:6px 10px;border-radius:4px;font-size:15px;min-height:36px}
 nav a:hover{background:rgb(255 255 255/.09)}
 nav a[aria-current=page]{background:var(--nav-act);color:#FEFEFE;font-weight:700;box-shadow:inset 3px 0 0 var(--sky2)}
+.abas{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}.abas a{display:block;padding:10px 16px;min-height:44px;color:var(--mut);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;background:none;box-shadow:none}.abas a:hover{color:var(--ink)}.abas a[aria-current=page]{color:var(--ink);background:none;border-bottom-color:var(--acc-txt);box-shadow:none}
 nav a .n{margin-left:auto;font-family:var(--mono);font-size:12px;background:var(--sky2);color:var(--navy);border-radius:3px;padding:0 6px;font-weight:500}
 nav svg{width:18px;height:18px;flex:none}
 main{padding:0 0 60px;outline:none}
@@ -996,8 +997,10 @@ function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione u
  ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
  <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
 function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
+/* Abas do Acervo (Documentos | Processos): o usuário procura um papel do arquivo sem precisar saber de antemão se é processo. */
+const abasAcervo=cur=>`<nav class="abas" aria-label="O que ver no acervo">${[['acervo','Documentos'],['processos','Processos']].filter(([k])=>telaPermitida(k)).map(([k,n])=>`<a href="#${k}" data-fk="aba-${k}"${k===cur?' aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
 const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos '+({folders:'pelas pastas Secretaria › Série › Ano',metadata:'por filtros de secretaria, série, tipo, ano e situação',hybrid:'por pastas virtuais e filtros'})[ORG.modelo]+'. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a>${telaPermitida('digitalizacao')?'<button class="btn p" id="capturar2" data-fk="capturar2">Capturar</button>':''}<button class="btn sm" id="fsPv" data-fk="fsPv" aria-pressed="${telaCheia()}">${telaCheia()?'Sair da tela cheia':'Tela cheia'}</button></div>`)+
- `<p class="org-modelo">Organização: <b>${NOME_MODELO[ORG.modelo]}</b>${telaPermitida('configuracoes')?' · <a href="#configuracoes" data-fk="orgLink">mudar em Configurações</a>':''}</p><div class="views" role="group" aria-label="Visões salvas"${ORG.modelo==='folders'?' hidden':''}>${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
+ abasAcervo('acervo')+`<p class="org-modelo">Organização: <b>${NOME_MODELO[ORG.modelo]}</b>${telaPermitida('configuracoes')?' · <a href="#configuracoes" data-fk="orgLink">mudar em Configurações</a>':''}</p><div class="views" role="group" aria-label="Visões salvas"${ORG.modelo==='folders'?' hidden':''}>${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
  <div class="hist" id="hist"${ORG.modelo==='folders'?' hidden':''}>${histHTML()}</div>
  <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
  <section class="res" aria-label="Resultados"><div class="tb"><button class="btn sm ftoggle" data-fk="ftog" id="ftog" aria-expanded="${EX.side}" aria-controls="side">Filtros</button>
@@ -1174,7 +1177,7 @@ const metaVolume=(p,v,t)=>[
  ['Classe',t.cls],['Data de produção do original',String(p.ano)],['Destinação prevista',t.dest],
  ['Gênero',v.pecas.some(x=>x[3]==='planta')?'Textual e cartográfico':'Textual'],['Prazo de guarda',t.prazo]];
 V.processos=()=>{const L=SERVIDOR.processos();
- return ph('Processos','Processos e dossiês com volumes, peças e folhas. Cada volume é um PDF/A assinado e imutável; documento novo entra por juntada.')+
+ return ph('Acervo','Processos e dossiês com volumes, peças e folhas. Cada volume é um PDF/A assinado e imutável; documento novo entra por juntada.')+abasAcervo('processos')+
  (L.length?`<div class="box"><table class="stack"><caption>${fmt(L.length)} ${L.length>1?'processos liberados':'processo liberado'} para o seu perfil</caption><thead><tr><th>Processo</th><th>Assunto</th><th>Interessado</th><th>Secretaria</th><th class="r">Volumes</th><th class="r">Folhas</th><th>Situação</th><th>Acesso</th></tr></thead><tbody>${L.map(p=>`<tr><td><a href="#processo/${encodeURIComponent(p.id)}" data-fk="proc-${esc(p.id)}" data-termo="">Processo ${esc(p.numero)}</a></td><td>${esc(p.assunto)}</td><td>${esc(p.interessado)}</td><td>${esc(CURTO[p.sec])}</td><td class="r">${p.vols}</td><td class="r">${fmt(p.folhas)}</td><td>${p.st==='certificado'?'<span class="tag ok">Certificado</span>':'<span class="tag blue">Em andamento</span>'}</td><td>${sigTag(p.sig)}</td></tr>`).join('')}</tbody></table></div>`
  :'<div class="box"><div class="empty">Seu perfil não tem processos liberados.</div></div>')};
 V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{id,vol:1,i:0,chave:''})}
@@ -1819,15 +1822,15 @@ QS.addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)qEsco
 
 /* =================== navegação =================== */
 const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
- ['Acervo',[['acervo','Acervo','files'],['fisico','Acervo físico','box'],['processos','Processos','folder']]],
+ ['Acervo',[['acervo','Acervo','files'],['fisico','Acervo físico','box']]],
  ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['conferencia','Conferência','shield'],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
  ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
-MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';
+MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';TITLES.processos='Processos';
 const AFTER={conferencia:confLigar,capas:()=>{capaAssinar()},processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
-function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')||(cur==='processo'&&k==='processos')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
+function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||((cur==='documento'||cur==='processos'||cur==='processo')&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
 let ROTA=[];
