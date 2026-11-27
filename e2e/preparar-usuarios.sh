@@ -30,5 +30,16 @@ foreach (\$contas as [\$email, \$perfil]) {
         'ativo' => true,
     ]);
 }
+// Equipe da plataforma (sem órgão), com o segredo do autenticador vindo de E2E_TOTP_SEGREDO.
+// Uma conta por projeto: o código do autenticador só vale uma vez.
+if (getenv('E2E_TOTP_SEGREDO')) {
+    for (\$i = 1; \$i <= 2; \$i++) {
+        \$p = App\Models\User::updateOrCreate(['email' => 'e2e-plataforma-'.\$i.'@teste.exemplo.gov.br'], [
+            'name' => 'E2E plataforma', 'password' => getenv('E2E_SENHA'), 'orgao_id' => null,
+            'perfil' => 'plataforma', 'fundo_id' => null, 'ativo' => true,
+        ]);
+        \$p->forceFill(['totp_secret' => getenv('E2E_TOTP_SEGREDO')])->save();
+    }
+}
 echo 'USUARIOS_E2E_OK';
 " | grep -q USUARIOS_E2E_OK && echo "Usuários de teste prontos."

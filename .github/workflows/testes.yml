@@ -99,7 +99,7 @@ jobs:
           touch database/database.sqlite
           php artisan migrate --force
           # Acervo fictício de demonstração (sem o UsuariosSeeder: os usuários de teste vêm do script abaixo).
-          for s in OrgaoSeeder TiposDocumentaisSeeder EstruturaSeeder ClassesSeeder DossiesSeeder GestaoSeeder; do
+          for s in OrgaoSeeder TiposDocumentaisSeeder EstruturaSeeder ClassesSeeder DossiesSeeder GestaoSeeder PlataformaSeeder; do
             php artisan db:seed --class="$s" --force
           done
           # Chave dos QR desta execução, igual no servidor e no teste da leitura de caixa.
@@ -119,7 +119,11 @@ jobs:
           SENHA="$(openssl rand -hex 12)"
           echo "::add-mask::$SENHA"
           echo "E2E_SENHA=$SENHA" >> "$GITHUB_ENV"
-          bash e2e/preparar-usuarios.sh
+          # Segredo do autenticador das contas da plataforma de teste (gerado nesta execução).
+          TOTP="$(python3 -c 'import base64,os;print(base64.b32encode(os.urandom(20)).decode())')"
+          echo "::add-mask::$TOTP"
+          echo "E2E_TOTP_SEGREDO=$TOTP" >> "$GITHUB_ENV"
+          E2E_SENHA="$SENHA" E2E_TOTP_SEGREDO="$TOTP" bash e2e/preparar-usuarios.sh
 
       - uses: actions/setup-node@v4
         with:
