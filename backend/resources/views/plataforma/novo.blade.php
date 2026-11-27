@@ -1,19 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.plataforma')
 
 @section('titulo', 'Novo cliente')
+@section('cabecalho', 'Novo cliente')
+@section('migalhas')<a href="{{ route('plataforma') }}">Painel</a> › Clientes@endsection
 
 @section('conteudo')
-<section aria-labelledby="titulo-novo">
-    <p><a href="{{ route('plataforma') }}">← Painel da plataforma</a></p>
-    <h1 id="titulo-novo">Novo cliente</h1>
-    <p class="ajuda">O cliente começa "em implantação", com as 8 etapas da implantação criadas. Depois, cadastre o contrato, os contatos e os locais de armazenamento.</p>
-    @if ($errors->any())
-        <div class="erro" role="alert"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
-    @endif
-    <form method="post" action="{{ route('plataforma.clientes.salvar') }}" class="painel">
-        @csrf
+<form method="post" action="{{ route('plataforma.clientes.salvar') }}" class="cartao">
+    @csrf
+    <div class="cartao-cab"><div><h2>Dados do cliente</h2><p>O cliente começa “em implantação”, com as 8 etapas criadas. Depois, cadastre o contrato, os contatos e os locais de armazenamento.</p></div></div>
+    <div class="cartao-corpo">
         @include('plataforma._cadastro', ['orgao' => null])
-        <button type="submit" class="botao">Cadastrar cliente</button>
-    </form>
-</section>
+        <div class="rodape-form"><button type="submit" class="btn btn-primario">Cadastrar cliente</button><a class="btn btn-secundario" href="{{ route('plataforma') }}">Cancelar</a></div>
+    </div>
+</form>
 @endsection
