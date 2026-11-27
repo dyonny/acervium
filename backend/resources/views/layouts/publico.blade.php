@@ -5,27 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Acervium') — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
-    <link rel="stylesheet" href="{{ asset('css/publico.css') }}">
+    <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/plataforma.css') }}">
 </head>
-<body>
-    <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
-    <header class="cabecalho">
-        <a class="marca" href="{{ route('apresentacao') }}">
-            <img src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium" width="123" height="40">
-        </a>
-        <nav class="navegacao-topo" aria-label="Principal">
-            <a href="{{ route('apresentacao') }}">Apresentação</a>
-            <a href="{{ route('transparencia') }}">Portal da transparência</a>
-            <a href="{{ route('termos-lai') }}">Prazos da LAI</a>
-            <a class="botao" href="{{ route('entrar') }}">Entrar</a>
-        </nav>
-    </header>
-    <main id="principal" class="conteudo-publico" tabindex="-1">
-        @yield('conteudo')
-    </main>
-    <footer class="rodape-publico">
-        <p>Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a></p>
-        <p>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital</p>
-    </footer>
+<body class="plt">
+    <a class="pular" href="#principal">Ir para o conteúdo</a>
+    <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    <div class="plt-app">
+        <aside class="plt-lateral" aria-label="Acervium">
+            <a class="plt-marca" href="{{ route('apresentacao') }}">
+                <img src="{{ asset('img/acervium-simbolo.png') }}" alt="" width="40" height="40">
+                <span><b>Acervium</b><small>Acesso público</small></span>
+            </a>
+            <nav class="plt-nav" aria-label="Principal">
+                <h2>Conheça</h2>
+                <a href="{{ route('apresentacao') }}" @if (request()->routeIs('apresentacao')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'inicio']) Apresentação</a>
+                <h2>Acesso à informação</h2>
+                <a href="{{ route('transparencia') }}" @if (request()->routeIs('transparencia*')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'transparencia']) Portal da transparência</a>
+                <a href="{{ route('termos-lai') }}" @if (request()->routeIs('termos-lai')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'lai']) Prazos da LAI</a>
+                <a href="{{ route('privacidade') }}" @if (request()->routeIs('privacidade')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'privacidade']) Privacidade</a>
+            </nav>
+            <div class="pub-entrar">
+                <p>Servidores da prefeitura e equipe da plataforma</p>
+                <a class="btn btn-destaque" href="{{ route('entrar') }}">@include('plataforma._icone', ['i' => 'entrar']) Entrar</a>
+            </div>
+        </aside>
+        <div class="plt-principal">
+            <header class="plt-topo">
+                <div>
+                    @hasSection('migalhas')<p class="migalhas">@yield('migalhas')</p>@endif
+                    @hasSection('cabecalho')
+                        <h1>@yield('cabecalho')</h1>
+                    @else
+                        <h1>@yield('titulo', 'Acervium')</h1>
+                    @endif
+                </div>
+                @hasSection('acoes')<div class="acoes">@yield('acoes')</div>@endif
+            </header>
+            <main id="principal" class="plt-conteudo" tabindex="-1">
+                @yield('conteudo')
+            </main>
+            <footer class="plt-rodape">
+                Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a>
+                <br>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital
+            </footer>
+        </div>
+    </div>
 </body>
 </html>

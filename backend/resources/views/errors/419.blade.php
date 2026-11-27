@@ -2,11 +2,14 @@
 
 @section('titulo', 'Sessão expirada')
 
+@section('cabecalho', 'Sua sessão expirou')
+
 @section('conteudo')
-<section class="cartao" aria-labelledby="erro-titulo">
-    <p class="nota">Sessão expirada</p>
-    <h1 id="erro-titulo">Sua sessão expirou</h1>
+<section class="cartao pub-leitura" aria-label="Detalhes do erro">
+<div class="cartao-corpo">
+    <p class="erro-codigo">Sessão expirada</p>
     <p>Por segurança, o formulário não foi enviado. Entre de novo e tente outra vez.</p>
-    <p class="acoes"><a class="botao" href="{{ route('entrar') }}">Entrar de novo</a></p>
+    <p class="rodape-form"><a class="btn btn-primario" href="{{ route('entrar') }}">Entrar de novo</a></p>
+</div>
 </section>
 @endsection
