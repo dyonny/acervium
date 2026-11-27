@@ -24,6 +24,9 @@ return [
 
     'versao' => '4.0.0',
 
+    // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
+    'papel_plataforma' => 'Equipe da plataforma',
+
     'perfis' => [
         'gestora' => [
             'papel' => 'Gestora de arquivo',
@@ -83,6 +86,19 @@ return [
             'perfis' => ['admin'],
         ],
         [
+            'chave' => 'meu_contrato',
+            'rotulo' => 'Meu contrato',
+            'rota' => 'meu-contrato',
+            'perfis' => ['admin'],
+        ],
+        [
+            // Equipe que opera o Acervium (sem órgão; só este item).
+            'chave' => 'plataforma',
+            'rotulo' => 'Painel da plataforma',
+            'rota' => 'plataforma',
+            'perfis' => ['plataforma'],
+        ],
+        [
             // Gestão do contrato (seções 12 e 13): só para quem responde pelo órgão inteiro (sem secretaria).
             'chave' => 'gestao',
             'rotulo' => 'Gestão',
@@ -95,12 +111,14 @@ return [
             'rotulo' => 'Pedidos LAI',
             'rota' => 'lai',
             'perfis' => ['ouvidoria', 'gestora', 'admin'],
+            'modulo' => 'portal_lai',
         ],
         [
             'chave' => 'campo',
             'rotulo' => 'Leitura de caixa',
             'rota' => 'campo',
             'perfis' => ['gestora', 'operador', 'admin'],
+            'modulo' => 'campo',
         ],
         [
             'chave' => 'prototipo',

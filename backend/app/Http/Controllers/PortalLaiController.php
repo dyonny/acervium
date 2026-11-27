@@ -34,6 +34,8 @@ class PortalLaiController extends Controller
     private function publicadas()
     {
         return VersaoTarjada::query()->with(['volume.dossie.fundo'])->where('publicada', true)
-            ->whereHas('volume.dossie', fn ($q) => $q->where('sigilo', 'publico')->where('contem_dado_saude', false));
+            ->whereHas('volume.dossie', fn ($q) => $q->where('sigilo', 'publico')->where('contem_dado_saude', false)
+                // Só clientes cujo plano inclui o portal (LAI).
+                ->whereIn('orgao_id', \App\Models\Orgao::query()->pluck('id')->filter(fn ($id) => \App\Support\Modulos::ativo($id, 'portal_lai'))->values()));
     }
 }

@@ -16,7 +16,7 @@
         @auth
             <div class="sessao">
                 <span class="usuario">{{ auth()->user()->name }}</span>
-                <span class="papel">{{ config('acervium.perfis.'.auth()->user()->perfil.'.papel', auth()->user()->perfil) }}</span>
+                <span class="papel">{{ auth()->user()->perfil === 'plataforma' ? config('acervium.papel_plataforma') : config('acervium.perfis.'.auth()->user()->perfil.'.papel', auth()->user()->perfil) }}</span>
                 <form method="post" action="{{ route('sair') }}">
                     @csrf
                     <button type="submit" class="botao secundario">Sair</button>

@@ -16,7 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo('/entrar?motivo=sessao');
-        $middleware->alias(['orgao' => \App\Http\Middleware\ExigeOrgao::class]);
+        $middleware->alias([
+            'orgao' => \App\Http\Middleware\ExigeOrgao::class,
+            'plataforma' => \App\Http\Middleware\EhPlataforma::class,
+            'modulo' => \App\Http\Middleware\ExigeModulo::class,
+        ]);
 
         // A estação de escaneamento não tem sessão: autentica cada envio pela assinatura HMAC (seção 13, item 12).
         $middleware->validateCsrfTokens(except: ['api/estacao/recebimentos']);

@@ -47,6 +47,16 @@ class ConfiguracaoController extends Controller
             return response()->json(['message' => 'Módulo de IA desconhecido.', 'errors' => ['modulos_ia' => ['Módulo de IA desconhecido.']]], 422);
         }
 
+        // Ligar módulo de IA exige que o plano do cliente o inclua.
+        $doPlano = ['paddle_ocr_vl' => 'ocr_ia', 'leitura_imagem' => 'ocr_ia', 'classificacao_api' => 'classificacao_ia', 'assistente' => 'assistente'];
+        foreach (array_keys(array_filter($dados['modulos_ia'] ?? [])) as $m) {
+            if (! \App\Support\Modulos::ativo($this->orgaoId($request), $doPlano[$m] ?? $m)) {
+                $msg = 'O plano contratado não inclui: '.(\App\Support\Modulos::CATALOGO[$doPlano[$m] ?? $m] ?? $m).'.';
+
+                return response()->json(['message' => $msg, 'errors' => ['modulos_ia' => [$msg]]], 422);
+            }
+        }
+
         $config = ConfiguracaoOrgao::paraOrgao($this->orgaoId($request));
         $antes = $this->dados($config);
         try {

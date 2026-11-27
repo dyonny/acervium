@@ -43,6 +43,9 @@ class Assistente
     {
         $orgaoId = \App\Support\OrgaoAtual::exigir($usuario);
         $config = ConfiguracaoOrgao::paraOrgao($orgaoId);
+        if (! \App\Support\Modulos::ativo($orgaoId, 'assistente')) {
+            throw new RegraArquivistica('O plano contratado não inclui o assistente de IA.');
+        }
         if (! (($config->modulos_ia ?? [])['assistente'] ?? false)) {
             throw new RegraArquivistica('O assistente de IA está desligado neste órgão.');
         }

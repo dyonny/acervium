@@ -31,7 +31,7 @@ class MenuTest extends TestCase
 
     public function test_admin_recebe_todos_os_itens(): void
     {
-        $this->assertSame(['acervo', 'auditoria', 'usuarios', 'gestao', 'lai', 'campo', 'prototipo'], $this->chaves(Menu::para($this->usuario('admin'), 'x')));
+        $this->assertSame(['acervo', 'auditoria', 'usuarios', 'meu_contrato', 'gestao', 'lai', 'campo', 'prototipo'], $this->chaves(Menu::para($this->usuario('admin'), 'x')));
     }
 
     public function test_perfis_comuns_recebem_so_o_acervo(): void

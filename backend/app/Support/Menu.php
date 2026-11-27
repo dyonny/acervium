@@ -59,11 +59,13 @@ class Menu
         return false;
     }
 
-    /** Perfil na lista e, se o item pedir "orgao_inteiro", usuário sem secretaria (mesma regra do servidor). */
+    /** Perfil na lista; "orgao_inteiro" exige usuário sem secretaria; "modulo" exige o módulo no plano do cliente. */
     private static function alcanca(User $usuario, array $item): bool
     {
         return in_array($usuario->perfil, $item['perfis'], true)
-            && (! ($item['orgao_inteiro'] ?? false) || $usuario->fundo_id === null);
+            && (! ($item['orgao_inteiro'] ?? false) || $usuario->fundo_id === null)
+            // Módulo fora do plano do cliente: o item some (o servidor também bloqueia).
+            && (! isset($item['modulo']) || $usuario->orgao_id === null || Modulos::ativo($usuario->orgao_id, $item['modulo']));
     }
 
     private static function normalizar(?string $caminho): string

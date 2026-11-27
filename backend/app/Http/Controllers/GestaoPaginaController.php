@@ -20,6 +20,16 @@ class GestaoPaginaController extends Controller
         return view('gestao', ['competencia' => now()->format('Y-m'), 'de' => now()->subDays(30)->toDateString(), 'ate' => now()->toDateString()]);
     }
 
+    /** Meu contrato: o admin do cliente vê plano, vigência, franquias, uso e preservação (só leitura). */
+    public function meuContrato(Request $request, \App\Servicos\Plataforma\PainelPlataforma $painel): View
+    {
+        $u = $request->user();
+        abort_unless($u->ativo && $u->perfil === 'admin', 403);
+        $orgao = \App\Models\Orgao::query()->with(['locais', 'etapas'])->findOrFail(\App\Support\OrgaoAtual::exigir($u));
+
+        return view('meu-contrato', ['orgao' => $orgao, 'contrato' => $orgao->contratoVigente(), 'resumo' => $painel->resumo($orgao)]);
+    }
+
     /** Pedidos LAI: ouvidoria, gestora e admin. */
     public function lai(Request $request): View
     {

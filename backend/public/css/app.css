@@ -278,3 +278,31 @@ input[aria-invalid="true"] { border-color: var(--cor-erro); }
 }
 .icone:hover { border-color: var(--cor-marca); background: color-mix(in srgb, var(--cor-marca) 8%, transparent); }
 .icone svg { width: 18px; height: 18px; }
+
+/* Painel da plataforma e Meu contrato */
+.numeros { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; margin: 16px 0; }
+.numero { background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: 12px 16px; min-width: 130px; }
+.numero b { display: block; font-size: 1.6rem; }
+.numero span { color: var(--cor-ajuda); font-size: 14px; }
+.numero.critico { border-color: #b3261e; }
+.selo { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #eef1f5; color: #2b3445; margin-right: 4px; }
+.selo.ok { background: #e3f4e8; color: #1d5c32; }
+.selo.atencao { background: #fff1d6; color: #6b4700; }
+.selo.critico { background: #fde4e2; color: #8c1d18; }
+.lista-alertas { list-style: none; padding: 0; margin: 0; }
+.lista-alertas li { padding: 8px 0; border-bottom: 1px solid var(--cor-borda); }
+.lista-modulos { list-style: none; padding: 0; }
+.lista-modulos li { padding: 4px 0; }
+.grade2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+.ficha2 { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 12px; }
+.ficha2 dt { font-weight: 600; color: var(--cor-ajuda); }
+.ficha2 dd { margin: 0; }
+fieldset { border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: 12px 16px; margin: 0 0 16px; }
+legend { font-weight: 600; padding: 0 6px; }
+.marcar { display: flex; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.marcar input { min-height: auto; }
+.abas { display: flex; gap: 2px; border-bottom: 1px solid var(--cor-borda); margin: 0 0 20px; overflow-x: auto; }
+.abas a { padding: 10px 14px; min-height: 44px; color: var(--cor-ajuda); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.abas a[aria-current="page"] { color: var(--cor-texto); border-bottom-color: var(--cor-marca); }
+.tabela td input { min-height: 34px; padding: 4px 8px; width: 100%; }
+@media (max-width: 720px) { .ficha2 { grid-template-columns: 1fr; } }

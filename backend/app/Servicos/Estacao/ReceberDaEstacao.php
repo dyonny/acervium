@@ -58,6 +58,9 @@ class ReceberDaEstacao
 
             throw new RegraArquivistica('Envio não autenticado: estação ou assinatura inválida.');
         }
+        if (! \App\Support\Modulos::ativo($estacao->orgao_id, 'estacao')) {
+            throw $recusar('O plano do cliente não inclui a estação de escaneamento.');
+        }
         try {
             $momento = Carbon::parse((string) $campos['momento']);
             $capturado = Carbon::parse((string) $campos['capturado_em']);
