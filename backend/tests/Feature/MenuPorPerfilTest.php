@@ -32,8 +32,8 @@ class MenuPorPerfilTest extends TestCase
     /** Trecho do HTML que contém só a navegação principal. */
     private function menuDe(string $html): string
     {
-        $this->assertMatchesRegularExpression('/<nav aria-label="Principal" class="navegacao">.*?<\/nav>/s', $html);
-        preg_match('/<nav aria-label="Principal" class="navegacao">.*?<\/nav>/s', $html, $m);
+        $this->assertMatchesRegularExpression('/<nav aria-label="Principal" class="navegacao[^"]*">.*?<\/nav>/s', $html);
+        preg_match('/<nav aria-label="Principal" class="navegacao[^"]*">.*?<\/nav>/s', $html, $m);
 
         return $m[0];
     }

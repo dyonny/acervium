@@ -15,9 +15,13 @@ test('Gestão e LAI na largura do conteúdo; Usuários com ícones lado a lado',
   await entrar(page, ADMIN);
   for (const rota of ['/gestao', '/lai']) {
     await page.goto(rota);
-    const principal = await page.locator('main').boundingBox();
+    // Área útil do conteúdo: largura do main sem a margem interna (padding) da moldura.
+    const util = await page.locator('main').evaluate((m) => {
+      const s = getComputedStyle(m);
+      return m.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    });
     const bloco = await page.locator('.painel').first().boundingBox();
-    expect(bloco.width, `${rota}: o bloco ocupa a largura do conteúdo`).toBeGreaterThan(principal.width * 0.95);
+    expect(bloco.width, `${rota}: o bloco ocupa a largura do conteúdo`).toBeGreaterThan(util * 0.95);
   }
 
   await page.goto('/usuarios');

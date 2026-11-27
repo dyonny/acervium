@@ -5,47 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Acervium') — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
+    <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/plataforma.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body>
-    <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
-    <header class="topo">
-        <a class="marca" href="{{ route('inicio') }}">
-            <img src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium" width="123" height="40">
-        </a>
-        @auth
-            <div class="sessao">
-                <span class="usuario">{{ auth()->user()->name }}</span>
-                <span class="papel">{{ auth()->user()->perfil === 'plataforma' ? config('acervium.papel_plataforma') : config('acervium.perfis.'.auth()->user()->perfil.'.papel', auth()->user()->perfil) }}</span>
-                <form method="post" action="{{ route('sair') }}">
-                    @csrf
-                    <button type="submit" class="botao secundario">Sair</button>
-                </form>
-            </div>
-        @endauth
-    </header>
-    <div class="casca">
-        @auth
-            @php($itensMenu = \App\Support\Menu::para(auth()->user(), request()->path()))
-            @if (count($itensMenu) > 0)
-                <nav aria-label="Principal" class="navegacao">
-                    <ul>
+<body class="plt cli">
+    <a class="pular" href="#principal">Ir para o conteúdo</a>
+    <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    @php($eu = auth()->user())
+    @php($orgaoAtual = $eu?->orgao_id ? \App\Models\Orgao::query()->find($eu->orgao_id) : null)
+    <div class="plt-app">
+        <aside class="plt-lateral" aria-label="Acervium">
+            <a class="plt-marca" href="{{ route('inicio') }}">
+                <img src="{{ asset('img/acervium-simbolo.png') }}" alt="" width="40" height="40">
+                <span><b>Acervium</b><small>{{ $orgaoAtual?->sigla ?? 'Acervo digital' }}</small></span>
+            </a>
+            @auth
+                @php($itensMenu = \App\Support\Menu::para($eu, request()->path()))
+                @php($icones = ['acervo' => 'acervo', 'auditoria' => 'escudo', 'usuarios' => 'usuarios', 'meu_contrato' => 'contrato', 'plataforma' => 'painel', 'gestao' => 'grafico', 'lai' => 'lai', 'campo' => 'qr', 'prototipo' => 'prototipo'])
+                @if (count($itensMenu) > 0)
+                    <nav aria-label="Principal" class="navegacao plt-nav">
+                        <h2>Menu</h2>
                         @foreach ($itensMenu as $item)
-                            <li>
-                                <a href="{{ $item['url'] }}"@if ($item['atual']) aria-current="page"@endif>{{ $item['rotulo'] }}</a>
-                            </li>
+                            <a href="{{ $item['url'] }}"@if ($item['atual']) aria-current="page"@endif>@include('plataforma._icone', ['i' => $icones[$item['chave']] ?? 'paginas']) {{ $item['rotulo'] }}</a>
                         @endforeach
-                    </ul>
-                </nav>
-            @endif
-        @endauth
-        <main id="principal" tabindex="-1">
-            @yield('conteudo')
-        </main>
+                    </nav>
+                @endif
+                <div class="plt-usuario">
+                    <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($eu->name, 0, 1)) }}</span>
+                    <span><b>{{ \Illuminate\Support\Str::limit($eu->name, 22) }}</b><small>{{ $eu->perfil === 'plataforma' ? config('acervium.papel_plataforma') : config('acervium.perfis.'.$eu->perfil.'.papel', $eu->perfil) }}</small></span>
+                    <form method="post" action="{{ route('sair') }}">@csrf<button type="submit" class="plt-sair">Sair</button></form>
+                </div>
+            @endauth
+        </aside>
+        <div class="plt-principal">
+            <header class="plt-topo cli-topo">
+                <div>
+                    <p class="migalhas">Acervium · @yield('titulo', 'Acervo')</p>
+                    <p class="cli-orgao">{{ $orgaoAtual?->nome ?? 'Acervium' }}</p>
+                </div>
+            </header>
+            <main id="principal" class="plt-conteudo" tabindex="-1">
+                @yield('conteudo')
+            </main>
+            <footer class="plt-rodape">
+                Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a>
+                <br>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital
+            </footer>
+        </div>
     </div>
-    <footer class="rodape">
-        <p>Acervium versão {{ config('acervium.versao') }} · <a href="{{ route('apresentacao') }}">Apresentação</a> · <a href="{{ route('privacidade') }}">Privacidade</a> · <a href="{{ route('termos-lai') }}">Termos da LAI</a></p>
-        <p>Acervium © 2026 - Desenvolvido por WeZ | Agência Digital</p>
-    </footer>
 </body>
 </html>

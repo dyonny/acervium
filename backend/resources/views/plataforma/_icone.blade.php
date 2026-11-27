@@ -21,5 +21,9 @@
     @case('busca')<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>@break
     @case('voltar')<path d="m15 18-6-6 6-6"/>@break
     @case('avancar')<path d="m9 18 6-6-6-6"/>@break
+    @case('acervo')<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>@break
+    @case('grafico')<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>@break
+    @case('qr')<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17 21h4v-4"/>@break
+    @case('prototipo')<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/>@break
 @endswitch
 </svg>

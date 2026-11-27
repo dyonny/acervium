@@ -313,3 +313,5 @@ body.plt {
 @media (max-width: 900px) { .pub-entrar { margin-top: 8px; padding-top: 10px; } .pub-entrar p { display: none; } .lista-lei li { grid-template-columns: 1fr; gap: 4px; } }
 @media (max-width: 560px) { .pub-heroi { grid-template-columns: 1fr; padding: 22px; } .pub-heroi img { display: none; } .pub-heroi h2 { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+[hidden] { display: none !important; }
