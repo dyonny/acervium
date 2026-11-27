@@ -41,7 +41,7 @@ class Assistente
     /** @return list<AcaoProposta> */
     public function propor(User $usuario, string $pedido): array
     {
-        $orgaoId = $usuario->orgao_id ?? \App\Models\Orgao::query()->value('id');
+        $orgaoId = \App\Support\OrgaoAtual::exigir($usuario);
         $config = ConfiguracaoOrgao::paraOrgao($orgaoId);
         if (! (($config->modulos_ia ?? [])['assistente'] ?? false)) {
             throw new RegraArquivistica('O assistente de IA está desligado neste órgão.');

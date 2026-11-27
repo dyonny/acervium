@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Auditoria;
 use App\Models\Fundo;
-use App\Models\Orgao;
 use App\Models\User;
 use App\Support\Menu;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +25,7 @@ class UsuarioGestaoController extends Controller
 
         return view('usuarios.formulario', [
             'usuario' => new User(['perfil' => 'consulta', 'ativo' => true]),
-            'fundos' => Fundo::query()->orderBy('nome_curto')->get(['id', 'nome_curto']),
+            'fundos' => Fundo::query()->where('orgao_id', $this->orgao($request))->orderBy('nome_curto')->get(['id', 'nome_curto']),
             'perfis' => array_keys(config('acervium.perfis')),
             'modo' => 'criar',
         ]);
@@ -41,7 +40,7 @@ class UsuarioGestaoController extends Controller
             'name' => $dados['name'],
             'email' => $dados['email'],
             'password' => Str::password(32),
-            'orgao_id' => Orgao::query()->where('sigla', 'ROS')->value('id') ?? Orgao::query()->value('id'),
+            'orgao_id' => $this->orgao($request),
             'perfil' => $dados['perfil'],
             'fundo_id' => $dados['fundo_id'],
             'ativo' => $dados['ativo'],
@@ -61,11 +60,11 @@ class UsuarioGestaoController extends Controller
 
     public function editar(Request $request, User $usuario): View
     {
-        $this->autorizar($request);
+        $this->autorizar($request, $usuario);
 
         return view('usuarios.formulario', [
             'usuario' => $usuario,
-            'fundos' => Fundo::query()->orderBy('nome_curto')->get(['id', 'nome_curto']),
+            'fundos' => Fundo::query()->where('orgao_id', $this->orgao($request))->orderBy('nome_curto')->get(['id', 'nome_curto']),
             'perfis' => array_keys(config('acervium.perfis')),
             'modo' => 'editar',
         ]);
@@ -73,7 +72,7 @@ class UsuarioGestaoController extends Controller
 
     public function atualizar(Request $request, User $usuario): RedirectResponse
     {
-        $this->autorizar($request);
+        $this->autorizar($request, $usuario);
         $dados = $this->validar($request, $usuario);
 
         $admin = $request->user();
@@ -111,7 +110,7 @@ class UsuarioGestaoController extends Controller
     /** Reenvia o link para criar ou trocar a senha (primeiro acesso ou esqueci a senha pelo admin). */
     public function reenviarLink(Request $request, User $usuario): RedirectResponse
     {
-        $this->autorizar($request);
+        $this->autorizar($request, $usuario);
 
         Password::sendResetLink(['email' => $usuario->email]);
         Auditoria::registrar($request->user()->id, 'usuario.link_enviado', 'usuario:'.$usuario->id, [], $request->ip(), $request->userAgent());
@@ -119,9 +118,16 @@ class UsuarioGestaoController extends Controller
         return redirect()->route('usuarios')->with('status', 'Link enviado para o e-mail do usuário.');
     }
 
-    private function autorizar(Request $request): void
+    /** Admin do cliente; o usuário alvo, quando há, precisa ser do mesmo órgão (senão, 404). */
+    private function autorizar(Request $request, ?User $alvo = null): void
     {
         abort_unless(Menu::permite($request->user(), 'usuarios'), 403);
+        abort_if($alvo !== null && $alvo->orgao_id !== $this->orgao($request), 404);
+    }
+
+    private function orgao(Request $request): int
+    {
+        return \App\Support\OrgaoAtual::exigir($request->user());
     }
 
     /** @return array<string, mixed> */
@@ -131,7 +137,7 @@ class UsuarioGestaoController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => [$usuario ? 'nullable' : 'required', 'string', 'email', 'max:190', 'unique:users,email'.($usuario ? ','.$usuario->id : '')],
             'perfil' => ['required', 'in:'.implode(',', array_keys(config('acervium.perfis')))],
-            'fundo_id' => ['nullable', 'integer', 'exists:fundos,id'],
+            'fundo_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('fundos', 'id')->where('orgao_id', $this->orgao($request))],
             'ativo' => ['sometimes', 'boolean'],
         ]);
 

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\Concerns;
 
 use App\Http\Controllers\Api\DossieController;
 use App\Models\Dossie;
-use App\Models\Orgao;
 use App\Models\Volume;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,10 +16,7 @@ trait LocalizaDossie
 {
     protected function orgaoDo(Request $request): int
     {
-        $id = $request->user()->orgao_id ?? Orgao::query()->value('id');
-        abort_if($id === null, 404);
-
-        return (int) $id;
+        return \App\Support\OrgaoAtual::exigir($request->user());
     }
 
     /** @param list<string> $perfis */

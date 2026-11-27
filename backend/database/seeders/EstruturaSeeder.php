@@ -68,6 +68,8 @@ class EstruturaSeeder extends Seeder
                         ['codigo' => sprintf('%s-%s-%03d', $fundo->sigla, $codigoTipo, $n)],
                         [
                             'serie_id' => $serie->id,
+                            'orgao_id' => $orgao->id,
+                            'fundo_id' => $fundo->id,
                             'deposito' => $n === 1 ? 'Depósito Central' : 'Depósito Anexo',
                             'estante' => 'E'.(($n - 1) % 4 + 1),
                             'prateleira' => 'P'.$n,

@@ -32,6 +32,9 @@ class Auditoria extends Model
 
     protected $table = 'auditoria';
 
+    /** Atributo da requisição com o órgão do usuário logado (definido pelo middleware ExigeOrgao). */
+    public const ATRIBUTO_ORGAO = 'acervium.orgao';
+
     public $timestamps = false;
 
     protected $guarded = [];
@@ -58,15 +61,20 @@ class Auditoria extends Model
      *
      * @param  array<string, mixed>  $detalhes
      */
-    public static function registrar(?int $usuarioId, string $acao, ?string $alvo = null, array $detalhes = [], ?string $ip = null, ?string $userAgent = null): self
+    public static function registrar(?int $usuarioId, string $acao, ?string $alvo = null, array $detalhes = [], ?string $ip = null, ?string $userAgent = null, ?int $orgaoId = null): self
     {
-        return DB::transaction(function () use ($usuarioId, $acao, $alvo, $detalhes, $ip, $userAgent) {
+        return DB::transaction(function () use ($usuarioId, $acao, $alvo, $detalhes, $ip, $userAgent, $orgaoId) {
             $ultimo = self::query()->lockForUpdate()->orderByDesc('id')->first();
             $anterior = $ultimo?->hash;
             $momento = Carbon::now()->startOfSecond();
 
+            // Órgão do registro: o informado (serviço sem usuário, como estação e alertas), senão o do usuário,
+            // senão o da requisição. Nada fica guardado entre requisições.
+            $orgaoId ??= $usuarioId !== null ? User::query()->whereKey($usuarioId)->value('orgao_id') : null;
+            $orgaoId ??= app()->bound('request') ? request()->attributes->get(self::ATRIBUTO_ORGAO) : null;
             $registro = new self([
                 'usuario_id' => $usuarioId,
+                'orgao_id' => $orgaoId,
                 'acao' => $acao,
                 'alvo' => $alvo,
                 'ip' => $ip,

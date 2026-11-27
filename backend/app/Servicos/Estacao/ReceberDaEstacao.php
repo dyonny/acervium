@@ -48,7 +48,7 @@ class ReceberDaEstacao
         // Só envio de estação conhecida e com assinatura válida vai para a trilha (imutável); o resto vai para o log,
         // para ninguém de fora encher a auditoria. A resposta é a mesma nos dois casos (não revela quais estações existem).
         $recusar = function (string $motivo) use ($campos, $ip, &$estacao) {
-            Auditoria::registrar(null, 'estacao.recusado', 'estacao:'.$estacao->codigo, ['motivo' => $motivo, 'id_local' => mb_substr((string) ($campos['id_local'] ?? ''), 0, 64)], $ip);
+            Auditoria::registrar(null, 'estacao.recusado', 'estacao:'.$estacao->codigo, ['motivo' => $motivo, 'id_local' => mb_substr((string) ($campos['id_local'] ?? ''), 0, 64)], $ip, orgaoId: $estacao->orgao_id);
 
             return new RegraArquivistica($motivo);
         };
@@ -104,7 +104,7 @@ class ReceberDaEstacao
         $estacao->update(['ultimo_contato_em' => Carbon::now()]);
         Auditoria::registrar(null, 'estacao.recebido', 'estacao:'.$estacao->codigo, [
             'id_local' => $recebimento->id_local, 'lote' => $recebimento->lote_codigo, 'sha256' => $recebimento->sha256, 'bytes' => $recebimento->bytes,
-        ], $ip);
+        ], $ip, orgaoId: $estacao->orgao_id);
 
         return ['recebimento' => $recebimento, 'novo' => true];
     }

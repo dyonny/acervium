@@ -118,7 +118,7 @@ class CustodiaTest extends TestCase
         $this->assertSame(1, Auditoria::query()->where('acao', 'caixa.movimentada')->count());
 
         // Caixa de cadastro antigo, sem órgão, não é de ninguém; operador de outra secretaria não vê a caixa.
-        $semOrgao = Caixa::query()->whereNull('orgao_id')->firstOrFail();
+        $semOrgao = Caixa::query()->create(['codigo' => 'CX-ANTIGA-001', 'serie_id' => \App\Models\Serie::query()->value('id'), 'deposito' => 'Depósito antigo', 'estante' => 'E1', 'prateleira' => 'P1']);
         $this->actingAs($operador)->getJson('/api/caixas/qr?token='.urlencode(QrAssinado::assinar(['t' => 'cx', 'id' => $semOrgao->codigo], 'chave-de-teste')))->assertNotFound();
         $this->actingAs($operador)->postJson('/api/caixas/'.$semOrgao->codigo.'/movimentacoes', ['tipo' => 'saida_para_digitalizacao'])->assertNotFound();
         $this->actingAs($this->usuario('operador', 'SEFIN'))->getJson('/api/caixas/qr?token='.urlencode($token))->assertNotFound();

@@ -41,12 +41,26 @@ class Acesso
     /** Escopo de consulta: aplicado antes de paginar, nunca depois. */
     public static function aplicar(Builder $consulta, User $usuario): Builder
     {
+        self::doOrgao($consulta, $usuario, '');
+
         return self::escopo($consulta, $usuario, 'nivel_acesso');
     }
 
     public static function pode(User $usuario, Documento $documento): bool
     {
-        return self::permite($usuario, $documento->nivel_acesso, $documento->fundo_id);
+        return $usuario->orgao_id !== null && $documento->orgao_id === $usuario->orgao_id
+            && self::permite($usuario, $documento->nivel_acesso, $documento->fundo_id);
+    }
+
+    /** Multi-órgão: só o que é do órgão do usuário; sem órgão, nada. */
+    private static function doOrgao(Builder $consulta, User $usuario, string $prefixo): void
+    {
+        if ($usuario->orgao_id === null) {
+            $consulta->whereRaw('1 = 0');
+
+            return;
+        }
+        $consulta->where($prefixo.'orgao_id', $usuario->orgao_id);
     }
 
     /**
@@ -55,17 +69,15 @@ class Acesso
      */
     public static function aplicarDossies(Builder $consulta, User $usuario, string $prefixo = ''): Builder
     {
-        // Instalação com mais de um órgão: o usuário só vê dossiês do próprio órgão.
-        if ($usuario->orgao_id !== null) {
-            $consulta->where($prefixo.'orgao_id', $usuario->orgao_id);
-        }
+        // Multi-órgão: o usuário só vê dossiês do próprio órgão.
+        self::doOrgao($consulta, $usuario, $prefixo);
 
         return self::escopo($consulta, $usuario, $prefixo.'sigilo', $prefixo.'fundo_id');
     }
 
     public static function podeDossie(User $usuario, Dossie $dossie): bool
     {
-        if ($usuario->orgao_id !== null && $dossie->orgao_id !== $usuario->orgao_id) {
+        if ($usuario->orgao_id === null || $dossie->orgao_id !== $usuario->orgao_id) {
             return false;
         }
 

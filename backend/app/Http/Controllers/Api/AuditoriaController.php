@@ -24,7 +24,8 @@ class AuditoriaController extends Controller
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $consulta = Auditoria::query()->with('usuario:id,name');
+        // Cada cliente lê só a sua trilha.
+        $consulta = Auditoria::query()->with('usuario:id,name')->where('orgao_id', \App\Support\OrgaoAtual::exigir($request->user()));
 
         if (! empty($dados['acao'])) {
             $consulta->where('acao', $dados['acao']);

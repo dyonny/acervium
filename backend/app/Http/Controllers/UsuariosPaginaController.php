@@ -17,6 +17,7 @@ class UsuariosPaginaController extends Controller
         // Colunas explícitas: a senha (hash) nunca sai do banco nesta tela.
         $usuarios = User::query()
             ->with('fundo:id,nome_curto')
+            ->where('orgao_id', \App\Support\OrgaoAtual::exigir($request->user()))
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'perfil', 'fundo_id', 'ativo']);
 

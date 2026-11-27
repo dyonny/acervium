@@ -33,7 +33,7 @@ class DossieController extends Controller
     {
         $usuario = $request->user();
         $dossie = Dossie::query()->with(['fundo:id,sigla,nome_curto', 'classe', 'volumes.pecas'])->where('codigo', $codigo)
-            ->when($usuario->orgao_id !== null, fn ($q) => $q->where('orgao_id', $usuario->orgao_id))->first();
+            ->where('orgao_id', \App\Support\OrgaoAtual::exigir($usuario))->first();
 
         if (! $dossie || Gate::forUser($usuario)->denies('view', $dossie)) {
             Auditoria::registrar($usuario->id, $dossie ? 'dossie.negado' : 'dossie.nao_encontrado', 'dossie:'.$codigo, [], $request->ip(), $request->userAgent());
@@ -65,7 +65,7 @@ class DossieController extends Controller
             'ano' => ['nullable', 'integer', 'between:1800,2100'],
         ]);
         $fundoId = ! empty($dados['secretaria']) ? Fundo::query()->where('sigla', $dados['secretaria'])
-            ->when($request->user()->orgao_id !== null, fn ($q) => $q->where('orgao_id', $request->user()->orgao_id))->value('id') : null;
+            ->where('orgao_id', \App\Support\OrgaoAtual::exigir($request->user()))->value('id') : null;
         if (! empty($dados['secretaria']) && $fundoId === null) {
             return response()->json(['message' => 'Secretaria desconhecida.', 'errors' => ['secretaria' => ['Secretaria desconhecida.']]], 422);
         }

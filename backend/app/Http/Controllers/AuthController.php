@@ -42,7 +42,7 @@ class AuthController extends Controller
         // Bloqueio por e-mail: vale para cadastrado e não cadastrado, então não revela quem tem conta.
         if (RateLimiter::tooManyAttempts($chave, self::MAX_FALHAS)) {
             $minutos = (int) ceil(RateLimiter::availableIn($chave) / 60);
-            Auditoria::registrar(null, 'login.bloqueado_por_falhas', null, [], $ip, $agente);
+            Auditoria::registrar(null, 'login.bloqueado_por_falhas', null, [], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
 
             throw ValidationException::withMessages([
                 'email' => "Conta temporariamente bloqueada por excesso de tentativas. Tente de novo em {$minutos} min.",
@@ -51,7 +51,8 @@ class AuthController extends Controller
 
         if (! Auth::attempt(['email' => $dados['email'], 'password' => $dados['password']])) {
             RateLimiter::hit($chave, self::JANELA_BLOQUEIO);
-            Auditoria::registrar(null, 'login.falha', null, ['email_informado' => mb_substr($dados['email'], 0, 190)], $ip, $agente);
+            // E-mail de usuário conhecido: a falha vai para a trilha do órgão dele (o admin vê tentativas contra as contas).
+            Auditoria::registrar(null, 'login.falha', null, ['email_informado' => mb_substr($dados['email'], 0, 190)], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
 
             // Mensagem genérica: não revela se o e-mail existe.
             throw ValidationException::withMessages(['email' => 'Usuário ou senha inválidos.']);

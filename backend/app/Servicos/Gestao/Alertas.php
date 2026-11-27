@@ -72,7 +72,7 @@ class Alertas
         foreach ($vigentes as [$tipo]) {
             $porTipo[$tipo]++;
         }
-        Auditoria::registrar(null, 'alertas.gerados', 'orgao:'.$orgaoId, $porTipo);
+        Auditoria::registrar(null, 'alertas.gerados', 'orgao:'.$orgaoId, $porTipo, orgaoId: $orgaoId);
 
         return $porTipo;
     }

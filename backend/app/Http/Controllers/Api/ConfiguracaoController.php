@@ -74,10 +74,7 @@ class ConfiguracaoController extends Controller
 
     private function orgaoId(Request $request): int
     {
-        $id = $request->user()->orgao_id ?? Orgao::query()->value('id');
-        abort_if($id === null, 404);
-
-        return (int) $id;
+        return \App\Support\OrgaoAtual::exigir($request->user());
     }
 
     /** @return array<string, mixed> */

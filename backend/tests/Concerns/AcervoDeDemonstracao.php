@@ -31,6 +31,8 @@ trait AcervoDeDemonstracao
     {
         $fundoId = $siglaFundo ? Fundo::query()->where('sigla', $siglaFundo)->value('id') : null;
 
-        return User::factory()->create(['perfil' => $perfil, 'fundo_id' => $fundoId, 'ativo' => true]);
+        $orgaoId = \App\Models\Orgao::query()->where('sigla', 'ROS')->value('id');
+
+        return User::factory()->create(['perfil' => $perfil, 'fundo_id' => $fundoId, 'orgao_id' => $orgaoId, 'ativo' => true]);
     }
 }
