@@ -129,10 +129,12 @@ class EstacaoTest extends TestCase
 
     public function test_comando_cadastra_estacao_e_mostra_o_segredo_uma_vez(): void
     {
-        $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SAUDE-01', 'nome' => 'Estação da Saúde'])
+        $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SAUDE-01', 'nome' => 'Estação da Saúde', '--orgao' => 'ROS'])
             ->expectsOutputToContain('ACERVIUM_ESTACAO_CHAVE=')->assertSuccessful();
         $this->assertSame(64, strlen(Estacao::query()->where('codigo', 'EST-SAUDE-01')->first()->chave));
-        $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SAUDE-01', 'nome' => 'Repetida'])->assertFailed();
+        $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SAUDE-01', 'nome' => 'Repetida', '--orgao' => 'ROS'])->assertFailed();
+        // Sem órgão informado não há padrão (misturaria clientes).
+        $this->artisan('acervium:estacao-criar', ['codigo' => 'EST-SEM-ORGAO', 'nome' => 'Sem órgão'])->assertFailed();
         $this->artisan('acervium:estacao-criar', ['codigo' => 'com espaço', 'nome' => 'Inválida'])->assertFailed();
     }
 }

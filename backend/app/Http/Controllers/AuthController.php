@@ -50,7 +50,9 @@ class AuthController extends Controller
         // Bloqueio por e-mail: vale para cadastrado e não cadastrado, então não revela quem tem conta.
         if (RateLimiter::tooManyAttempts($chave, self::MAX_FALHAS)) {
             $minutos = (int) ceil(RateLimiter::availableIn($chave) / 60);
-            Auditoria::registrar(null, 'login.bloqueado_por_falhas', null, [], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
+            if (Cache::add('auditoria:login-bloqueado:'.sha1(mb_strtolower($dados['email'])), true, self::JANELA_BLOQUEIO)) {
+                Auditoria::registrar(null, 'login.bloqueado_por_falhas', null, [], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
+            }
 
             throw ValidationException::withMessages([
                 'email' => "Conta temporariamente bloqueada por excesso de tentativas. Tente de novo em {$minutos} min.",
@@ -60,7 +62,10 @@ class AuthController extends Controller
         if (! Auth::attempt(['email' => $dados['email'], 'password' => $dados['password']])) {
             RateLimiter::hit($chave, self::JANELA_BLOQUEIO);
             // E-mail de usuário conhecido: a falha vai para a trilha do órgão dele (o admin vê tentativas contra as contas).
-            Auditoria::registrar(null, 'login.falha', null, ['email_informado' => mb_substr($dados['email'], 0, 190)], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
+            // Um registro por minuto por e-mail: tentativas em massa não enchem a trilha (que não se apaga).
+            if (Cache::add('auditoria:login-falha:'.sha1(mb_strtolower($dados['email'])), true, 60)) {
+                Auditoria::registrar(null, 'login.falha', null, ['email_informado' => mb_substr($dados['email'], 0, 190)], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
+            }
 
             // Mensagem genérica: não revela se o e-mail existe.
             throw ValidationException::withMessages(['email' => 'Usuário ou senha inválidos.']);
@@ -139,7 +144,7 @@ class AuthController extends Controller
         $request->session()->forget(self::SESSAO_PENDENTE);
         Auth::login($usuario);
         $request->session()->regenerate();
-        $request->session()->put(EhPlataforma::SESSAO_SEGUNDO_FATOR, true);
+        $request->session()->put(EhPlataforma::SESSAO_SEGUNDO_FATOR, ['id' => $usuario->id, 'em' => time()]);
         Auditoria::registrar($usuario->id, 'login.ok', null, ['segundo_fator' => true], $request->ip(), $request->userAgent());
 
         return redirect()->route('plataforma');

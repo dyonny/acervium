@@ -29,7 +29,8 @@ class Auditoria extends Model
         'lai.tarja', 'lai.publicada', 'lai.despublicada',
         // Painel da plataforma: o que a equipe da plataforma muda no cliente aparece na trilha do cliente.
         'plataforma.cliente_criado', 'plataforma.cliente_alterado', 'plataforma.contrato', 'plataforma.modulos', 'plataforma.implantacao',
-        'plataforma.preservacao', 'plataforma.encerramento', 'plataforma.integridade', 'plataforma.medicao', 'devolucao.relatorio', 'caixa.movimentada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'estacao.vinculado', 'caixa.lida',
+        'plataforma.preservacao', 'plataforma.encerramento', 'plataforma.integridade', 'plataforma.medicao',
+        'plataforma.usuario_criado', 'plataforma.segundo_fator_renovado', 'devolucao.relatorio', 'caixa.movimentada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'estacao.vinculado', 'caixa.lida',
         'assistente.proposta', 'assistente.decidida', 'devolucao', 'medicao.boletim', 'produtividade.consultada', 'duplicatas.consultadas',
     ];
 
@@ -37,6 +38,9 @@ class Auditoria extends Model
 
     /** Atributo da requisição com o órgão do usuário logado (definido pelo middleware ExigeOrgao). */
     public const ATRIBUTO_ORGAO = 'acervium.orgao';
+
+    /** Versão do cálculo do hash usada nos registros novos (ver calcularHash). */
+    public const VERSAO_HASH = 2;
 
     public $timestamps = false;
 
@@ -78,6 +82,7 @@ class Auditoria extends Model
             $registro = new self([
                 'usuario_id' => $usuarioId,
                 'orgao_id' => $orgaoId,
+                'versao_hash' => self::VERSAO_HASH,
                 'acao' => $acao,
                 'alvo' => $alvo,
                 'ip' => $ip,
@@ -118,6 +123,11 @@ class Auditoria extends Model
             json_encode($r->detalhes ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             $r->registrado_em->format('Y-m-d H:i:s'),
         ]);
+        // Versão 2 do hash (registros novos): o órgão entra no hash, então trocar ou apagar o órgão de um
+        // evento (escondê-lo de um cliente ou atribuí-lo a outro) quebra a cadeia. Versão 1: registros antigos.
+        if ((int) ($r->versao_hash ?? 1) >= 2) {
+            $corpo .= '|o'.($r->orgao_id ?? '');
+        }
 
         return hash('sha256', $corpo);
     }

@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
  */
 class CriarEstacao extends Command
 {
-    protected $signature = 'acervium:estacao-criar {codigo : identificador curto, ex.: EST-SAUDE-01} {nome : nome legível} {--orgao= : sigla do órgão (padrão: o primeiro)}';
+    protected $signature = 'acervium:estacao-criar {codigo : identificador curto, ex.: EST-SAUDE-01} {nome : nome legível} {--orgao= : sigla do órgão (obrigatória)}';
 
     protected $description = 'Cadastra uma estação de escaneamento e mostra o segredo dela uma única vez';
 
@@ -29,9 +29,10 @@ class CriarEstacao extends Command
 
             return self::FAILURE;
         }
-        $orgao = $this->option('orgao') ? Orgao::query()->where('sigla', $this->option('orgao'))->first() : Orgao::query()->orderBy('id')->first();
+        // Sem padrão: estação no órgão errado misturaria clientes.
+        $orgao = $this->option('orgao') ? Orgao::query()->where('sigla', $this->option('orgao'))->first() : null;
         if (! $orgao) {
-            $this->error('Órgão não encontrado.');
+            $this->error('Informe o órgão com --orgao=SIGLA (sigla existente).');
 
             return self::FAILURE;
         }

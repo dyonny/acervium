@@ -16,6 +16,9 @@ class OrgaoAtual
 {
     public const PERFIL_PLATAFORMA = 'plataforma';
 
+    /** Cliente nestas situações não usa o sistema (em encerramento ainda entra, para gerar a devolução). */
+    public const SITUACOES_SEM_ACESSO = ['suspenso', 'encerrado'];
+
     public static function ehPlataforma(?User $usuario): bool
     {
         return $usuario !== null && $usuario->perfil === self::PERFIL_PLATAFORMA;
@@ -25,6 +28,8 @@ class OrgaoAtual
     public static function exigir(?User $usuario): int
     {
         abort_if($usuario === null || ! $usuario->ativo || self::ehPlataforma($usuario) || $usuario->orgao_id === null, 403, 'Usuário sem órgão vinculado.');
+        $situacao = \App\Models\Orgao::query()->whereKey($usuario->orgao_id)->value('situacao');
+        abort_if(in_array($situacao, self::SITUACOES_SEM_ACESSO, true), 403, 'O acesso deste órgão está suspenso ou encerrado. Fale com a equipe do Acervium.');
 
         return (int) $usuario->orgao_id;
     }

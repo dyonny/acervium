@@ -44,7 +44,7 @@ class PlataformaTest extends TestCase
 
     private function naPlataforma(): self
     {
-        return $this->actingAs($this->equipe)->withSession([EhPlataforma::SESSAO_SEGUNDO_FATOR => true]);
+        return $this->actingAs($this->equipe)->withSession([EhPlataforma::SESSAO_SEGUNDO_FATOR => ['id' => $this->equipe->id, 'em' => time()]]);
     }
 
     private function ros(): Orgao
@@ -170,6 +170,30 @@ class PlataformaTest extends TestCase
         $ros->refresh();
         $this->assertSame('encerramento', $ros->situacao);
         $this->assertSame(now()->addDays(90)->toDateString(), $ros->eliminar_dados_ate->toDateString());
+    }
+
+    public function test_trilha_do_cliente_mostra_a_equipe_sem_nome_nem_ip_e_endereco_sem_credencial(): void
+    {
+        $ros = $this->ros();
+        $this->naPlataforma()->post('/plataforma/clientes/'.$ros->id.'/contatos', ['papel' => 'responsavel_tecnico', 'nome' => 'Técnico fictício'])->assertRedirect();
+        $itens = $this->actingAs($this->usuario('gestora'))->getJson('/api/auditoria')->assertOk()->json('itens');
+        $daPlataforma = collect($itens)->firstWhere('acao', 'plataforma.cliente_alterado');
+        $this->assertSame('Equipe da plataforma', $daPlataforma['usuario']);
+        $this->assertNull($daPlataforma['ip']);
+
+        foreach (['https://usuario:senha@host/bucket', 's3://AKIA@bucket', 'bucket token=x'] as $endereco) {
+            $this->naPlataforma()->post('/plataforma/clientes/'.$ros->id.'/locais', ['papel' => 'replica', 'provedor' => 'X', 'regiao' => 'Y', 'situacao' => 'ok', 'endereco' => $endereco])
+                ->assertSessionHasErrors('endereco');
+        }
+        $this->naPlataforma()->post('/plataforma/clientes/'.$ros->id.'/locais', ['papel' => 'replica', 'provedor' => 'X', 'regiao' => 'Y', 'situacao' => 'ok', 'endereco' => 's3://acervium-ros/replica'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_sinal_do_segundo_fator_e_do_proprio_usuario_e_expira(): void
+    {
+        $outro = User::factory()->create(['perfil' => 'plataforma', 'orgao_id' => null, 'ativo' => true]);
+        $this->actingAs($this->equipe)->withSession([EhPlataforma::SESSAO_SEGUNDO_FATOR => ['id' => $outro->id, 'em' => time()]])->get('/plataforma')->assertRedirect('/entrar');
+        $this->actingAs($this->equipe)->withSession([EhPlataforma::SESSAO_SEGUNDO_FATOR => ['id' => $this->equipe->id, 'em' => time() - 9 * 3600]])->get('/plataforma')->assertRedirect('/entrar');
     }
 
     public function test_meu_contrato_mostra_ao_admin_do_cliente_e_so_a_ele(): void

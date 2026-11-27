@@ -64,6 +64,20 @@ class MultiOrgaoTest extends TestCase
             ->assertSessionHasErrors('fundo_id');
     }
 
+    public function test_secretarias_do_acervo_e_cliente_suspenso(): void
+    {
+        \App\Models\Fundo::query()->create(['orgao_id' => $this->outro->id, 'nome' => 'Secretaria da Câmara Fictícia', 'sigla' => 'SCF', 'nome_curto' => 'Secretaria da Câmara']);
+        $this->actingAs($this->usuario('consulta'))->get('/')->assertOk()->assertSee('Finanças e Tributação')->assertDontSee('Secretaria da Câmara');
+
+        // Cliente suspenso ou encerrado não entra; em encerramento ainda entra (para gerar a devolução).
+        $adminOutro = $this->deOutroOrgao('admin');
+        $this->outro->update(['situacao' => 'suspenso']);
+        $this->actingAs($adminOutro)->get('/')->assertForbidden();
+        $this->actingAs($adminOutro)->getJson('/api/dossies')->assertForbidden();
+        $this->outro->update(['situacao' => 'encerramento']);
+        $this->actingAs($adminOutro)->get('/')->assertOk();
+    }
+
     public function test_sem_orgao_nao_entra_e_plataforma_vai_para_o_painel_dela(): void
     {
         $semOrgao = User::factory()->create(['perfil' => 'gestora', 'orgao_id' => null, 'ativo' => true]);

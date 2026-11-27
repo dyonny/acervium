@@ -85,9 +85,12 @@ class ConfiguracaoOrgao extends Model
         return $this->belongsTo(Orgao::class);
     }
 
+    /** Módulo de IA ligado na configuração E incluído no plano do cliente agora (plano rebaixado desliga). */
     public function moduloLigado(string $modulo): bool
     {
-        return (bool) (($this->modulos_ia ?? [])[$modulo] ?? false);
+        $doPlano = ['paddle_ocr_vl' => 'ocr_ia', 'leitura_imagem' => 'ocr_ia', 'classificacao_api' => 'classificacao_ia', 'assistente' => 'assistente'][$modulo] ?? $modulo;
+
+        return (bool) (($this->modulos_ia ?? [])[$modulo] ?? false) && \App\Support\Modulos::ativo($this->orgao_id, $doPlano);
     }
 
     /** Níveis da árvore do Acervo conforme o modelo: fixos em pastas, nenhum em metadados, configuráveis no híbrido. */

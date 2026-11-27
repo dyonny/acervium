@@ -20,7 +20,7 @@ class Preservacao
 {
     public const GB = 1073741824;
 
-    public function medir(Orgao $orgao): MedicaoArmazenamento
+    public function medir(Orgao $orgao, ?int $usuarioId = null, ?string $ip = null): MedicaoArmazenamento
     {
         $disco = Storage::disk(config('acervium.certificacao.disco', 'local'));
         $local = Storage::disk('local');
@@ -46,12 +46,12 @@ class Preservacao
                 }
             });
         $m = MedicaoArmazenamento::query()->create(['orgao_id' => $orgao->id, 'medido_em' => Carbon::now(), 'bytes' => $bytes, 'arquivos' => $arquivos]);
-        Auditoria::registrar(null, 'plataforma.medicao', 'orgao:'.$orgao->sigla, ['bytes' => $bytes, 'arquivos' => $arquivos], orgaoId: $orgao->id);
+        Auditoria::registrar($usuarioId, 'plataforma.medicao', 'orgao:'.$orgao->sigla, ['bytes' => $bytes, 'arquivos' => $arquivos], $ip, orgaoId: $orgao->id);
 
         return $m;
     }
 
-    public function verificarIntegridade(Orgao $orgao, int $limiteFalhasDetalhadas = 50): VerificacaoIntegridade
+    public function verificarIntegridade(Orgao $orgao, int $limiteFalhasDetalhadas = 50, ?int $usuarioId = null, ?string $ip = null): VerificacaoIntegridade
     {
         $disco = Storage::disk(config('acervium.certificacao.disco', 'local'));
         $v = VerificacaoIntegridade::query()->create(['orgao_id' => $orgao->id, 'iniciada_em' => Carbon::now()]);
@@ -84,7 +84,7 @@ class Preservacao
                 }
             });
         $v->update(['concluida_em' => Carbon::now(), 'conferidos' => $conferidos, 'falhas' => $falhas, 'ausentes' => $ausentes, 'detalhes' => $detalhes ?: null]);
-        Auditoria::registrar(null, 'plataforma.integridade', 'orgao:'.$orgao->sigla, ['conferidos' => $conferidos, 'falhas' => $falhas, 'ausentes' => $ausentes], orgaoId: $orgao->id);
+        Auditoria::registrar($usuarioId, 'plataforma.integridade', 'orgao:'.$orgao->sigla, ['conferidos' => $conferidos, 'falhas' => $falhas, 'ausentes' => $ausentes], $ip, orgaoId: $orgao->id);
 
         return $v;
     }

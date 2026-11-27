@@ -181,7 +181,7 @@ class PlataformaController extends Controller
             'papel' => ['required', Rule::in(array_keys(LocalArmazenamento::PAPEIS))],
             'provedor' => ['required', 'string', 'max:80'], 'regiao' => ['required', 'string', 'max:60'],
             // Só o nome do bucket ou caminho: credencial nunca entra aqui (fica no .env do servidor).
-            'endereco' => ['nullable', 'string', 'max:190', 'not_regex:/(key|secret|senha|password|token)\s*[=:]/i'],
+            'endereco' => ['nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9._\-\/:]+$/', 'not_regex:/(key|secret|senha|password|token)/i'],
             'bloqueio_exclusao' => ['sometimes', 'boolean'], 'capacidade_gb' => ['nullable', 'integer', 'min:1'],
             'situacao' => ['required', Rule::in(array_keys(LocalArmazenamento::SITUACOES))],
             'ultimo_backup_em' => ['nullable', 'date'], 'ultimo_teste_restauracao_em' => ['nullable', 'date'],
@@ -191,17 +191,17 @@ class PlataformaController extends Controller
         return $this->feito(fn () => $this->clientes->local($orgao, $dados['papel'], $dados, $request->user()), $orgao, 'preservacao', 'Local de armazenamento salvo.');
     }
 
-    public function medir(Orgao $orgao): RedirectResponse
+    public function medir(Request $request, Orgao $orgao): RedirectResponse
     {
-        $m = $this->preservacao->medir($orgao);
+        $m = $this->preservacao->medir($orgao, $request->user()->id, $request->ip());
 
         return redirect()->route('plataforma.cliente', [$orgao, 'aba' => 'preservacao'])
             ->with('status', 'Medição feita: '.$m->arquivos.' arquivo(s), '.number_format($m->bytes / 1048576, 1, ',', '.').' MB.');
     }
 
-    public function integridade(Orgao $orgao): RedirectResponse
+    public function integridade(Request $request, Orgao $orgao): RedirectResponse
     {
-        $v = $this->preservacao->verificarIntegridade($orgao);
+        $v = $this->preservacao->verificarIntegridade($orgao, 50, $request->user()->id, $request->ip());
 
         return redirect()->route('plataforma.cliente', [$orgao, 'aba' => 'preservacao'])
             ->with('status', 'Verificação feita: '.$v->conferidos.' conferido(s), '.$v->falhas.' com hash diferente, '.$v->ausentes.' ausente(s).');

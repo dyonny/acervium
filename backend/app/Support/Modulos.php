@@ -21,14 +21,16 @@ class Modulos
         'assistente' => 'Assistente de IA',
     ];
 
-    /** @var array<int, array<string, bool>> cache por órgão, válido durante a requisição */
-    private static array $cache = [];
+    private const ATRIBUTO = 'acervium.modulos';
 
     /** @return array<string, bool> */
     public static function efetivos(Orgao|int $orgao): array
     {
         $id = $orgao instanceof Orgao ? $orgao->id : $orgao;
-        if (! isset(self::$cache[$id])) {
+        // Cache só na requisição HTTP em andamento; fora dela (fila, agendador, testes), calcula de novo.
+        $saco = ! app()->runningInConsole() && app()->bound('request') ? request()->attributes : null;
+        $cache = $saco?->get(self::ATRIBUTO, []) ?? [];
+        if (! isset($cache[$id])) {
             $orgao = $orgao instanceof Orgao ? $orgao : Orgao::query()->find($id);
             $doPlano = $orgao?->contratoVigente()?->plano?->modulos ?? [];
             $base = array_fill_keys(array_keys(self::CATALOGO), false);
@@ -42,10 +44,11 @@ class Modulos
                     $base[$m] = (bool) $ligado;
                 }
             }
-            self::$cache[$id] = $base;
+            $cache[$id] = $base;
+            $saco?->set(self::ATRIBUTO, $cache);
         }
 
-        return self::$cache[$id];
+        return $cache[$id];
     }
 
     public static function ativo(Orgao|int|null $orgao, string $modulo): bool
@@ -56,6 +59,8 @@ class Modulos
     /** Depois de mudar plano, contrato ou exceções. */
     public static function esquecer(): void
     {
-        self::$cache = [];
+        if (app()->bound('request')) {
+            request()->attributes->remove(self::ATRIBUTO);
+        }
     }
 }

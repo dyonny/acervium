@@ -12,7 +12,8 @@ class ExplorarController extends Controller
     public function index(): View
     {
         return view('explorar', [
-            'fundos' => Fundo::query()->orderBy('nome_curto')->get(['sigla', 'nome_curto']),
+            // Só as secretarias do órgão do usuário (multi-órgão).
+            'fundos' => Fundo::query()->where('orgao_id', \App\Support\OrgaoAtual::exigir(auth()->user()))->orderBy('nome_curto')->get(['sigla', 'nome_curto']),
         ]);
     }
 

@@ -89,6 +89,16 @@ class AuditoriaTest extends TestCase
         $this->actingAs($this->gestora)->getJson('/api/auditoria?acao=drop_table')->assertUnprocessable();
     }
 
+    public function test_trocar_o_orgao_de_um_registro_quebra_a_cadeia(): void
+    {
+        $outro = Orgao::create(['nome' => 'Câmara de Teste', 'sigla' => 'CMT2', 'uf' => 'MA']);
+        Auditoria::registrar(null, 'logout', orgaoId: $this->orgao->id);
+        $alvo = Auditoria::registrar(null, 'login.ok', orgaoId: $this->orgao->id);
+        $this->assertNull(Auditoria::verificarCadeia());
+        DB::table('auditoria')->where('id', $alvo->id)->update(['orgao_id' => $outro->id]);
+        $this->assertSame($alvo->id, Auditoria::verificarCadeia(), 'Mudar o órgão (esconder o evento do cliente) é adulteração.');
+    }
+
     public function test_cada_orgao_le_so_a_sua_trilha(): void
     {
         $outro = Orgao::create(['nome' => 'Câmara de Teste', 'sigla' => 'CMT', 'uf' => 'MA']);

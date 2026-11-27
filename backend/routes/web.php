@@ -59,7 +59,7 @@ Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function 
         Route::post('/clientes/{orgao}/documentos', [PlataformaController::class, 'documento'])->name('plataforma.cliente.documento');
         Route::post('/clientes/{orgao}/locais', [PlataformaController::class, 'local'])->name('plataforma.cliente.local');
         Route::post('/clientes/{orgao}/medicao', [PlataformaController::class, 'medir'])->name('plataforma.cliente.medir');
-        Route::post('/clientes/{orgao}/integridade', [PlataformaController::class, 'integridade'])->name('plataforma.cliente.integridade');
+        Route::post('/clientes/{orgao}/integridade', [PlataformaController::class, 'integridade'])->middleware('throttle:3,10')->name('plataforma.cliente.integridade');
         Route::post('/clientes/{orgao}/devolucao', [PlataformaController::class, 'devolucao'])->name('plataforma.cliente.devolucao');
     });
 });
@@ -94,7 +94,7 @@ Route::middleware(['auth', 'orgao'])->group(function () {
         Route::get('/documentos/{codigo}', [DocumentoController::class, 'show'])
             ->where('codigo', '[A-Za-z0-9-]{4,20}');
         Route::get('/auditoria', [AuditoriaController::class, 'index']);
-        Route::get('/auditoria/integridade', [AuditoriaController::class, 'integridade']);
+        Route::get('/auditoria/integridade', [AuditoriaController::class, 'integridade'])->middleware('throttle:6,1');
 
         // Configuração por órgão (especificação, seção 3) e navegação do acervo conforme o modelo (D1).
         Route::get('/configuracao/organizacao', [ConfiguracaoController::class, 'mostrar']);

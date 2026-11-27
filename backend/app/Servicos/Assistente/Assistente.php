@@ -90,6 +90,9 @@ class Assistente
             if ($proposta->situacao !== 'pendente') {
                 throw new RegraArquivistica('Esta proposta já foi decidida.');
             }
+            if ($aprovar && ! \App\Support\Modulos::ativo($proposta->orgao_id, 'assistente')) {
+                throw new RegraArquivistica('O plano contratado não inclui mais o assistente de IA; a proposta não pode ser executada.');
+            }
             $dossie = Dossie::query()->where('orgao_id', $proposta->orgao_id)->where('codigo', $proposta->alvo)->first();
             if (! $dossie || Gate::forUser($usuario)->denies('gerir', $dossie)) {
                 throw new RegraArquivistica('Você não pode decidir ações sobre este dossiê.');

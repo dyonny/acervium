@@ -9,6 +9,12 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")/../backend" && pwd)"
 cd "$DIR"
 
+# Nunca em produção: as contas de teste têm senha e segredo conhecidos.
+if grep -qE '^APP_ENV=production' .env 2>/dev/null || [ "${APP_ENV:-}" = "production" ]; then
+  echo "Recusado: APP_ENV=production. Este script é só para teste." >&2
+  exit 1
+fi
+
 php artisan tinker --execute="
 \$orgao = App\Models\Orgao::query()->firstOrCreate(['sigla' => 'ROS'], ['nome' => 'Prefeitura Municipal de Rosário – MA', 'uf' => 'MA', 'demonstracao' => true]);
 \$contas = [];

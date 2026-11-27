@@ -58,6 +58,9 @@ class ReceberDaEstacao
 
             throw new RegraArquivistica('Envio não autenticado: estação ou assinatura inválida.');
         }
+        if (in_array(\App\Models\Orgao::query()->whereKey($estacao->orgao_id)->value('situacao'), ['suspenso', 'encerramento', 'encerrado'], true)) {
+            throw $recusar('O cliente desta estação está suspenso ou em encerramento: envio recusado.');
+        }
         if (! \App\Support\Modulos::ativo($estacao->orgao_id, 'estacao')) {
             throw $recusar('O plano do cliente não inclui a estação de escaneamento.');
         }

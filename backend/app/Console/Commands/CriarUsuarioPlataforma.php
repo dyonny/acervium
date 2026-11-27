@@ -41,12 +41,18 @@ class CriarUsuarioPlataforma extends Command
                 return self::FAILURE;
             }
             $existente->forceFill(['totp_secret' => $segredo])->save();
+            // Sessões abertas com o segredo antigo deixam de valer.
+            if (config('session.driver') === 'database') {
+                \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $existente->id)->delete();
+            }
+            \App\Models\Auditoria::registrar(null, 'plataforma.segundo_fator_renovado', 'usuario:'.$existente->id, ['via' => 'terminal']);
             $this->info('Segundo fator renovado para '.$email.'.');
         } else {
             $senha = Str::password(20);
             $usuario = User::query()->create(['name' => (string) $this->argument('nome'), 'email' => $email, 'password' => $senha,
                 'orgao_id' => null, 'perfil' => OrgaoAtual::PERFIL_PLATAFORMA, 'fundo_id' => null, 'ativo' => true]);
             $usuario->forceFill(['totp_secret' => $segredo])->save();
+            \App\Models\Auditoria::registrar(null, 'plataforma.usuario_criado', 'usuario:'.$usuario->id, ['via' => 'terminal']);
             $this->info('Usuário da plataforma criado: '.$email);
             $this->line('Senha (só aparece agora): '.$senha);
         }
