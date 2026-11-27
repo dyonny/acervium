@@ -19,7 +19,7 @@ trait AcervoDeDemonstracao
 {
     protected function semearAcervo(): void
     {
-        $this->seed([OrgaoSeeder::class, TiposDocumentaisSeeder::class, EstruturaSeeder::class, ClassesSeeder::class, DossiesSeeder::class, \Database\Seeders\GestaoSeeder::class]);
+        $this->seed([OrgaoSeeder::class, TiposDocumentaisSeeder::class, EstruturaSeeder::class, ClassesSeeder::class, DossiesSeeder::class, \Database\Seeders\GestaoSeeder::class, \Database\Seeders\PlataformaSeeder::class]);
     }
 
     protected function dossie(string $codigo): Dossie

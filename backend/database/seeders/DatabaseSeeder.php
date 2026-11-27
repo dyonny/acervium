@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DocumentosSeeder::class,
             DossiesSeeder::class,
             GestaoSeeder::class,
+            PlataformaSeeder::class,
         ]);
     }
 }

@@ -26,7 +26,10 @@ class Auditoria extends Model
         // Seções 12 e 13: gestão do contrato, custódia do original, LAI, estações e assistente.
         'imagem.controle', 'amostragem.sorteada', 'amostragem.decidida', 'original.retirado', 'original.devolvido',
         'dossie.congelado', 'dossie.liberado', 'relacao.consultada', 'lai.pedido', 'lai.prorrogado', 'lai.respondido',
-        'lai.tarja', 'lai.publicada', 'lai.despublicada', 'devolucao.relatorio', 'caixa.movimentada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'estacao.vinculado', 'caixa.lida',
+        'lai.tarja', 'lai.publicada', 'lai.despublicada',
+        // Painel da plataforma: o que a equipe da plataforma muda no cliente aparece na trilha do cliente.
+        'plataforma.cliente_criado', 'plataforma.cliente_alterado', 'plataforma.contrato', 'plataforma.modulos', 'plataforma.implantacao',
+        'plataforma.preservacao', 'plataforma.encerramento', 'plataforma.integridade', 'plataforma.medicao', 'devolucao.relatorio', 'caixa.movimentada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'estacao.vinculado', 'caixa.lida',
         'assistente.proposta', 'assistente.decidida', 'devolucao', 'medicao.boletim', 'produtividade.consultada', 'duplicatas.consultadas',
     ];
 
