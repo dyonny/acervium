@@ -37,6 +37,21 @@ test('Gestão e LAI na largura do conteúdo; Usuários com ícones lado a lado',
   expect(b.x).toBeGreaterThan(a.x);
 });
 
+test('celular: Usuários e protótipo sem rolagem horizontal', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'celular', 'Só no celular.');
+  const erros = vigiarConsole(page);
+  await entrar(page, ADMIN);
+  // Usuários: o texto oculto dos ícones (.sr, absoluto) escapava da tabela rolável.
+  // Protótipo: a aba de ocultar o menu ficava 13px para fora da tela.
+  for (const rota of ['/usuarios', '/prototipo']) {
+    await page.goto(rota);
+    await page.waitForLoadState('networkidle');
+    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(sobra, `${rota}: sem rolagem horizontal`).toBeLessThanOrEqual(0);
+  }
+  expect(erros).toEqual([]);
+});
+
 test('protótipo: menu Acervo, abas Documentos e Processos, e tela cheia mantida ao abrir o documento', async ({ page }, testInfo) => {
   const erros = vigiarConsole(page);
   await entrar(page, gestora(testInfo, 10));

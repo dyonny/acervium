@@ -164,7 +164,7 @@ body.plt {
 .plano.nenhum { background: var(--acv-critico-fundo); color: var(--acv-critico); }
 
 /* Tabela de dados */
-.tabela-rolavel { overflow-x: auto; }
+.tabela-rolavel { overflow-x: auto; position: relative; }
 .tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .tabela caption { text-align: left; padding: 16px 20px; font-weight: 700; font-size: 16px; border-bottom: 1px solid var(--acv-linha); }
 .tabela th, .tabela td { padding: 12px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--acv-linha); }
