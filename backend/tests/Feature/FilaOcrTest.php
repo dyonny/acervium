@@ -131,4 +131,51 @@ class FilaOcrTest extends TestCase
         $this->expectException(RegraArquivistica::class);
         $this->ocr->registrar($this->resultado($certificado, ['paginas' => [['ordem_no_pdf' => 1, 'texto' => 'adulterado']]]));
     }
+
+    /**
+     * Redis fora do ar não é "mensagem ilegível": o comando roda a cada minuto e gravava 500 registros por
+     * execução na auditoria (que é imutável). Agora falha sem tocar na auditoria e diz que a fila está fora.
+     */
+    public function test_fila_fora_do_ar_falha_sem_encher_a_auditoria(): void
+    {
+        $this->app->instance(FilaOcr::class, new class implements FilaOcr
+        {
+            public function enviarPedido(array $pedido): void {}
+
+            public function proximoResultado(): ?array
+            {
+                throw new \RuntimeException('Connection refused');
+            }
+        });
+
+        $this->artisan('acervium:ocr-resultados')->expectsOutputToContain('Fila de OCR indisponível')->assertFailed();
+        $this->assertSame(0, Auditoria::query()->where('acao', 'ocr.resultado')->count());
+    }
+
+    public function test_mensagem_ilegivel_fica_na_auditoria_e_a_fila_segue(): void
+    {
+        $volume = $this->volumePedido();
+        $this->app->instance(FilaOcr::class, new class($this->resultado($volume)) implements FilaOcr
+        {
+            private int $vez = 0;
+
+            public function __construct(private array $bom) {}
+
+            public function enviarPedido(array $pedido): void {}
+
+            public function proximoResultado(): ?array
+            {
+                return match ($this->vez++) {
+                    0 => throw new \App\Servicos\Ocr\MensagemOcrIlegivel('Syntax error'),
+                    1 => $this->bom,
+                    default => null,
+                };
+            }
+        });
+
+        $this->artisan('acervium:ocr-resultados')->expectsOutputToContain('2 resultado(s)')->assertSuccessful();
+        $erros = Auditoria::query()->where('acao', 'ocr.resultado')->get()->pluck('detalhes.erro')->filter()->values()->all();
+        $this->assertSame(['Mensagem ilegível na fila: Syntax error'], $erros);
+        $this->assertSame('Requerimento de alvará', $volume->paginas()->where('ordem_no_pdf', 1)->value('texto_ocr'));
+    }
 }

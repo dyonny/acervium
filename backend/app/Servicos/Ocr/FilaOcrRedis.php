@@ -18,8 +18,20 @@ class FilaOcrRedis implements FilaOcr
 
     public function proximoResultado(): ?array
     {
+        // Erro de conexão sobe como está; só o conteúdo inválido vira MensagemOcrIlegivel.
         $item = Redis::lpop($this->filaResultados);
+        if (! is_string($item)) {
+            return null;
+        }
+        try {
+            $resultado = json_decode($item, true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new MensagemOcrIlegivel($e->getMessage(), 0, $e);
+        }
+        if (! is_array($resultado)) {
+            throw new MensagemOcrIlegivel('O resultado não é um objeto JSON.');
+        }
 
-        return is_string($item) ? json_decode($item, true, 32, JSON_THROW_ON_ERROR) : null;
+        return $resultado;
     }
 }

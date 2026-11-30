@@ -109,14 +109,17 @@ class ServicoOcr
         return $volume->refresh();
     }
 
-    /** Consome todos os resultados disponíveis. Usado pelo comando agendado acervium:ocr-resultados. */
+    /**
+     * Consome todos os resultados disponíveis. Usado pelo comando agendado acervium:ocr-resultados.
+     * Só mensagem ilegível vai para a auditoria; fila fora do ar sobe como exceção (não é evento do acervo).
+     */
     public function processarResultados(int $limite = 500): int
     {
         $feitos = 0;
         while ($feitos < $limite) {
             try {
                 $resultado = $this->fila->proximoResultado();
-            } catch (Throwable $e) {
+            } catch (MensagemOcrIlegivel $e) {
                 Auditoria::registrar(null, 'ocr.resultado', null, ['ok' => false, 'erro' => 'Mensagem ilegível na fila: '.mb_substr($e->getMessage(), 0, 200)]);
                 $feitos++;
 
