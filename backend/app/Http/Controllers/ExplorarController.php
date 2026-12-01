@@ -24,6 +24,7 @@ class ExplorarController extends Controller
      */
     public function prototipo(): \Symfony\Component\HttpFoundation\Response
     {
+        abort_unless(config('acervium.prototipo'), 404); // desligado em produção (ACERVIUM_PROTOTIPO)
         $usuario = auth()->user();
 
         if (! $usuario || ! $usuario->ativo) {
@@ -83,6 +84,7 @@ class ExplorarController extends Controller
     /** Ativos do protótipo, em lista fechada. Nada além disso é servido. */
     public function prototipoAsset(string $arquivo): Response
     {
+        abort_unless(config('acervium.prototipo'), 404);
         $permitidos = ['acervium-logomarca.png', 'acervium-simbolo.png', 'favicon-32.png', 'favicon-64.png'];
         abort_unless(in_array($arquivo, $permitidos, true), 404);
 

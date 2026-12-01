@@ -24,6 +24,17 @@ return [
 
     'versao' => '4.0.0',
 
+    // Protótipo de design (/prototipo): página com dados simulados e CSP mais frouxa (script e estilo inline).
+    // Ligado em desenvolvimento e teste; desligado em produção, a não ser que ACERVIUM_PROTOTIPO=true.
+    // Vazio = padrão pelo ambiente; "true"/"false" forçam.
+    'prototipo' => (function (): bool {
+        $valor = env('ACERVIUM_PROTOTIPO');
+
+        return $valor === null || $valor === ''
+            ? env('APP_ENV', 'production') !== 'production'
+            : filter_var($valor, FILTER_VALIDATE_BOOLEAN);
+    })(),
+
     // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
     'proposta_email' => env('PROPOSTA_EMAIL'),
 
@@ -127,6 +138,7 @@ return [
             'chave' => 'prototipo',
             'rotulo' => 'Protótipo',
             'caminho' => '/prototipo',
+            'config' => 'acervium.prototipo', // some do menu quando o protótipo está desligado
             'perfis' => ['gestora', 'admin'],
         ],
     ],

@@ -28,7 +28,8 @@ class CabecalhosSeguranca
     {
         $resposta = $next($request);
 
-        $prototipo = str_starts_with($request->path(), 'prototipo');
+        // A CSP mais frouxa só vale com o protótipo ligado (em produção ele fica desligado e responde 404).
+        $prototipo = config('acervium.prototipo') && str_starts_with($request->path(), 'prototipo');
 
         $resposta->headers->set('Content-Security-Policy', $prototipo ? self::CSP_PROTOTIPO : self::CSP_APLICACAO);
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');

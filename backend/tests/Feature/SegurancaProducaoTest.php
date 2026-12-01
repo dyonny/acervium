@@ -44,6 +44,33 @@ class SegurancaProducaoTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_prototipo_desligado_some_e_responde_404_com_csp_estrita(): void
+    {
+        $gestora = $this->usuarioDeOrgao();
+        $gestora->update(['perfil' => 'gestora']);
+        config(['acervium.prototipo' => false]);
+
+        foreach (['/prototipo', '/prototipo/assets/favicon-32.png', '/assets/acervium-simbolo.png'] as $rota) {
+            $this->actingAs($gestora)->get($rota)->assertNotFound();
+        }
+        $csp = $this->actingAs($gestora)->get('/prototipo')->headers->get('Content-Security-Policy');
+        $this->assertStringNotContainsString('unsafe-inline', $csp, 'Desligado, nem a CSP frouxa vale.');
+        $this->assertFalse(\App\Support\Menu::permite($gestora, 'prototipo'));
+        $this->actingAs($gestora)->get('/auditoria')->assertOk()->assertDontSee('href="'.url('/prototipo').'"', false);
+    }
+
+    public function test_prototipo_ligado_continua_como_antes(): void
+    {
+        $gestora = $this->usuarioDeOrgao();
+        $gestora->update(['perfil' => 'gestora']);
+        config(['acervium.prototipo' => true]);
+
+        $this->assertTrue(\App\Support\Menu::permite($gestora, 'prototipo'));
+        $resposta = $this->actingAs($gestora)->get('/prototipo')->assertOk();
+        $this->assertStringContainsString("'unsafe-inline'", $resposta->headers->get('Content-Security-Policy'));
+        $this->get('/prototipo/assets/favicon-32.png')->assertOk();
+    }
+
     /** @return array<string, string> */
     private function pedidoProposta(string $nome): array
     {
