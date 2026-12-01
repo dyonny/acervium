@@ -76,6 +76,8 @@ p { margin: 0 0 14px; max-width: 62ch; }
 .meta { padding: 0 18px 8px; font-size: 13px; color: var(--acv-texto-suave); margin: 0; max-width: none; }
 .results { list-style: none; margin: 0; padding: 0 8px 10px; max-height: 360px; overflow: auto; }
 .results li { padding: 12px 10px; border-top: 1px solid var(--acv-linha); }
+/* A lista rola: recebe foco (Tab) para quem usa teclado. O contorno fica por dentro, porque o cartão corta o que sai dele. */
+.results:focus-visible { outline-offset: -3px; border-radius: var(--acv-raio-s); }
 .results .path { font-size: 12.5px; color: var(--acv-texto-suave); }
 .results .path b { color: var(--acv-azul-600); font-weight: 700; }
 .results .title { font-weight: 700; margin: 2px 0 4px; line-height: 1.35; }
@@ -93,6 +95,9 @@ p { margin: 0 0 14px; max-width: 62ch; }
 @media (max-width: 480px) { .deliver ul { grid-template-columns: 1fr; } }
 
 section.block { padding: 96px 0; }
+/* Desempenho: as seções abaixo da dobra só são montadas (estilo e layout) quando chegam perto da tela.
+   No celular simulado do Lighthouse isso tira a maior parte do trabalho da primeira pintura. */
+section.block, .deliver { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 section.block.sem-topo { padding-top: 0; }
 .head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 48px; }
 .head p { color: var(--acv-texto-suave); }

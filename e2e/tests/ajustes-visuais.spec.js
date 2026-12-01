@@ -45,7 +45,9 @@ test('celular: Usuários e protótipo sem rolagem horizontal', async ({ page }, 
   // Protótipo: a aba de ocultar o menu ficava 13px para fora da tela.
   for (const rota of ['/usuarios', '/prototipo']) {
     await page.goto(rota);
-    await page.waitForLoadState('networkidle');
+    // 'load' e não 'networkidle': o servidor de teste (php -S) atende um pedido por vez e às vezes a rede
+    // não fica parada em 30s. No 'load' os scripts que montam a tela já rodaram.
+    await page.waitForLoadState('load');
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(sobra, `${rota}: sem rolagem horizontal`).toBeLessThanOrEqual(0);
   }

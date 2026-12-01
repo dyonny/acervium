@@ -49,3 +49,8 @@ if (getenv('E2E_TOTP_SEGREDO')) {
 }
 echo 'USUARIOS_E2E_OK';
 " | grep -q USUARIOS_E2E_OK && echo "Usuários de teste prontos."
+
+# Site público: o teste do formulário envia um pedido de verdade e o limite é de 5 por hora por IP.
+# Zera esse limite para 127.0.0.1, para a suíte poder rodar várias vezes seguidas.
+php artisan tinker --execute="Illuminate\Support\Facades\RateLimiter::clear('proposta:'.hash_hmac('sha256', '127.0.0.1', (string) config('app.key'))); echo 'LIMITE_OK';" \
+  | grep -q LIMITE_OK && echo "Limite do formulário de proposta zerado."

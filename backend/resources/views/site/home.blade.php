@@ -21,14 +21,14 @@
         <label for="q">Buscar no texto de todas as páginas</label>
         <div class="qrow"><input id="q" type="search" autocomplete="off" value="merenda escolar"></div>
       </form>
-      <div class="chips" aria-label="Sugestões de busca">
+      <div class="chips" role="group" aria-label="Sugestões de busca">
         <button type="button">licença ambiental</button>
         <button type="button">folha de pagamento 2018</button>
         <button type="button">convênio</button>
         <button type="button">pavimentação</button>
       </div>
       <p class="meta" id="meta" aria-live="polite"></p>
-      <ul class="results" id="results"></ul>
+      <ul class="results" id="results" tabindex="0" aria-label="Resultados da busca de demonstração"></ul>
     </div>
   </div>
 </section>
