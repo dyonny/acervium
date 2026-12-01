@@ -1,0 +1,7 @@
+# Raiz do repositório. Cada pasta (backend/, e2e/, worker/) tem o seu .gitignore.
+
+# Anotações locais com senhas e acessos de teste: nunca no Git (a senha fica no .env ou num cofre).
+Dados.txt
+
+# Cópias de trabalho criadas por ferramentas locais.
+.claude/
