@@ -139,18 +139,74 @@
       <h2>Vamos medir o acervo do seu município.</h2>
       <p class="lead">Conte quem você é e o tamanho aproximado do arquivo. Respondemos com uma proposta e a data para o diagnóstico.</p>
     </div>
-    <form class="cform claro" id="cform">
-      <div><label for="f-nome">Nome</label><input id="f-nome" name="nome" required autocomplete="name"></div>
-      <div><label for="f-cargo">Cargo</label><input id="f-cargo" name="cargo" autocomplete="organization-title"></div>
-      <div><label for="f-orgao">Prefeitura ou órgão</label><input id="f-orgao" name="orgao" required autocomplete="organization"></div>
-      <div><label for="f-uf">Estado</label><select id="f-uf" name="uf"><option value="">Selecione</option></select></div>
-      <div><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
-      <div><label for="f-tel">WhatsApp</label><input id="f-tel" name="tel" type="tel" autocomplete="tel"></div>
-      <div class="full"><label for="f-acervo">Tamanho aproximado do arquivo</label>
-        <select id="f-acervo" name="acervo"><option>Não sei ainda</option><option>Até 100 caixas</option><option>100 a 500 caixas</option><option>500 a 2.000 caixas</option><option>Mais de 2.000 caixas</option></select></div>
-      <div class="full"><label for="f-msg">Mensagem (opcional)</label><textarea id="f-msg" name="msg" rows="3"></textarea></div>
+    {{-- POST /proposta. Com JS, site.js envia sem recarregar e mostra a resposta em #cform-status; sem JS,
+         o servidor volta para /#contato com a confirmação ou os erros abaixo de cada campo. --}}
+    @php($erros = $errors->proposta)
+    <form class="cform claro" id="cform" method="post" action="{{ route('proposta.enviar') }}" novalidate>
+      @csrf
+      <p class="obrigatorios full">Campos com <span aria-hidden="true">*</span><span class="sr">asterisco</span> são obrigatórios.</p>
+      <div>
+        <label for="f-nome">Nome <span aria-hidden="true">*</span></label>
+        <input id="f-nome" name="nome" required maxlength="120" autocomplete="name" value="{{ old('nome') }}" @if ($erros->has('nome')) aria-invalid="true" aria-describedby="erro-nome" @endif>
+        <p class="erro-campo" id="erro-nome" @unless ($erros->has('nome')) hidden @endunless>{{ $erros->first('nome') }}</p>
+      </div>
+      <div>
+        <label for="f-cargo">Cargo</label>
+        <input id="f-cargo" name="cargo" maxlength="120" autocomplete="organization-title" value="{{ old('cargo') }}" @if ($erros->has('cargo')) aria-invalid="true" aria-describedby="erro-cargo" @endif>
+        <p class="erro-campo" id="erro-cargo" @unless ($erros->has('cargo')) hidden @endunless>{{ $erros->first('cargo') }}</p>
+      </div>
+      <div>
+        <label for="f-orgao">Prefeitura ou órgão <span aria-hidden="true">*</span></label>
+        <input id="f-orgao" name="orgao" required maxlength="160" autocomplete="organization" value="{{ old('orgao') }}" @if ($erros->has('orgao')) aria-invalid="true" aria-describedby="erro-orgao" @endif>
+        <p class="erro-campo" id="erro-orgao" @unless ($erros->has('orgao')) hidden @endunless>{{ $erros->first('orgao') }}</p>
+      </div>
+      <div>
+        <label for="f-uf">Estado</label>
+        <select id="f-uf" name="uf" @if ($erros->has('uf')) aria-invalid="true" aria-describedby="erro-uf" @endif>
+          <option value="">Selecione</option>
+          @foreach (\App\Models\PedidoProposta::UFS as $uf)
+            <option @selected(old('uf', 'MA') === $uf)>{{ $uf }}</option>
+          @endforeach
+        </select>
+        <p class="erro-campo" id="erro-uf" @unless ($erros->has('uf')) hidden @endunless>{{ $erros->first('uf') }}</p>
+      </div>
+      <div>
+        <label for="f-email">E-mail <span aria-hidden="true">*</span></label>
+        <input id="f-email" name="email" type="email" required maxlength="190" autocomplete="email" value="{{ old('email') }}" @if ($erros->has('email')) aria-invalid="true" aria-describedby="erro-email" @endif>
+        <p class="erro-campo" id="erro-email" @unless ($erros->has('email')) hidden @endunless>{{ $erros->first('email') }}</p>
+      </div>
+      <div>
+        <label for="f-whatsapp">WhatsApp</label>
+        <input id="f-whatsapp" name="whatsapp" type="tel" maxlength="30" autocomplete="tel" value="{{ old('whatsapp') }}" @if ($erros->has('whatsapp')) aria-invalid="true" aria-describedby="erro-whatsapp" @endif>
+        <p class="erro-campo" id="erro-whatsapp" @unless ($erros->has('whatsapp')) hidden @endunless>{{ $erros->first('whatsapp') }}</p>
+      </div>
+      <div class="full">
+        <label for="f-tamanho">Tamanho aproximado do arquivo</label>
+        <select id="f-tamanho" name="tamanho" @if ($erros->has('tamanho')) aria-invalid="true" aria-describedby="erro-tamanho" @endif>
+          @foreach (\App\Models\PedidoProposta::TAMANHOS as $valor => $rotulo)
+            <option value="{{ $valor }}" @selected(old('tamanho', 'nao_sei') === $valor)>{{ $rotulo }}</option>
+          @endforeach
+        </select>
+        <p class="erro-campo" id="erro-tamanho" @unless ($erros->has('tamanho')) hidden @endunless>{{ $erros->first('tamanho') }}</p>
+      </div>
+      <div class="full">
+        <label for="f-mensagem">Mensagem (opcional)</label>
+        <textarea id="f-mensagem" name="mensagem" rows="3" maxlength="2000" @if ($erros->has('mensagem')) aria-invalid="true" aria-describedby="erro-mensagem" @endif>{{ old('mensagem') }}</textarea>
+        <p class="erro-campo" id="erro-mensagem" @unless ($erros->has('mensagem')) hidden @endunless>{{ $erros->first('mensagem') }}</p>
+      </div>
+      {{-- Armadilha para robôs: fora da tela e fora da ordem do Tab. Pessoas não veem nem preenchem. --}}
+      <div class="armadilha" aria-hidden="true">
+        <label for="f-pagina-web">Página web (deixe em branco)</label>
+        <input id="f-pagina-web" name="pagina_web" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="full consentimento">
+        <input type="checkbox" id="f-consentimento" name="consentimento" value="1" required @checked(old('consentimento')) @if ($erros->has('consentimento')) aria-invalid="true" aria-describedby="erro-consentimento" @endif>
+        <label for="f-consentimento">Concordo que o Acervium use estes dados para responder ao meu pedido de proposta, como explica a <a href="{{ route('privacidade') }}#pedidos-de-proposta">política de privacidade</a>. <span aria-hidden="true">*</span></label>
+        <p class="erro-campo" id="erro-consentimento" @unless ($erros->has('consentimento')) hidden @endunless>{{ $erros->first('consentimento') }}</p>
+      </div>
       <div class="full"><button class="btn btn-main" type="submit">Enviar pedido de proposta</button></div>
-      <p class="note full">O envio abre o seu e-mail com a mensagem pronta para contato@acervium.com.br.</p>
+      <p class="cform-status full" id="cform-status" role="status" aria-live="polite" @if (session('proposta_enviada')) data-tipo="ok" @elseif ($erros->any()) data-tipo="erro" @endif>{{ session('proposta_enviada') ?? ($erros->first('geral') ?: ($erros->any() ? 'Confira os campos destacados.' : '')) }}</p>
+      <p class="note full">Prefere e-mail? Escreva para contato@acervium.com.br.</p>
     </form>
   </div>
 </section>

@@ -24,6 +24,9 @@ return [
 
     'versao' => '4.0.0',
 
+    // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
+    'proposta_email' => env('PROPOSTA_EMAIL'),
+
     // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
     'papel_plataforma' => 'Equipe da plataforma',
 

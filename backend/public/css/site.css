@@ -169,13 +169,28 @@ section.block.sem-topo { padding-top: 0; }
 @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
 .contact h2 { color: #fff; }
 .contact .lead { color: var(--acv-texto-escuro); margin-top: 18px; }
-.cform { background: var(--acv-superficie); color: var(--acv-texto); border-radius: var(--acv-raio-l); padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cform { position: relative; background: var(--acv-superficie); color: var(--acv-texto); border-radius: var(--acv-raio-l); padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .cform .full { grid-column: 1 / -1; }
 .cform label { display: block; font-size: 14px; font-weight: 700; color: var(--acv-texto-2); margin-bottom: 6px; }
 .cform input, .cform select, .cform textarea { width: 100%; font: 16px var(--acv-fonte); padding: 10px 12px; min-height: 44px; border: 1px solid var(--acv-linha-campo); border-radius: var(--acv-raio-s); color: var(--acv-texto); background: var(--acv-superficie); }
 .cform input:focus-visible, .cform select:focus-visible, .cform textarea:focus-visible { border-color: var(--acv-foco-cor); outline-offset: 1px; }
 .cform .btn { width: 100%; }
 .cform .note { font-size: 13px; color: var(--acv-texto-suave); margin: 0; }
+.cform .obrigatorios { font-size: 13px; color: var(--acv-texto-suave); margin: 0; }
+.cform [aria-invalid="true"] { border-color: var(--acv-critico); }
+.erro-campo { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: var(--acv-critico); }
+.consentimento { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; }
+.cform .consentimento input { width: 22px; height: 22px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--acv-azul-600); }
+.cform .consentimento label { font-weight: 400; font-size: 14.5px; line-height: 1.5; margin: 0; }
+.consentimento .erro-campo { grid-column: 2; }
+.cform button[disabled] { opacity: .7; cursor: progress; }
+.cform-status { margin: 0; font-size: 15px; font-weight: 700; color: var(--acv-texto-2); max-width: none; }
+.cform-status:empty { display: none; }
+.cform-status[data-tipo="ok"] { color: var(--acv-ok); background: var(--acv-ok-fundo); border-radius: var(--acv-raio-s); padding: 12px 14px; }
+.cform-status[data-tipo="erro"] { color: var(--acv-critico); background: var(--acv-critico-fundo); border-radius: var(--acv-raio-s); padding: 12px 14px; }
+/* Campo-armadilha para robôs: fora da tela (não usa display:none, que alguns robôs detectam). */
+.armadilha { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) { .cform { grid-template-columns: 1fr; padding: 20px; } }
 
 footer { background: var(--acv-marinho-800); color: var(--acv-texto-escuro-suave); font-size: 14px; }

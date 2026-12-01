@@ -44,11 +44,50 @@ document.querySelectorAll('.chips button').forEach(function(b){b.addEventListene
 document.getElementById('qform').addEventListener('submit',function(e){e.preventDefault();run();});
 run();
 
-var ufs="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(' '),sel=document.getElementById('f-uf');
-ufs.forEach(function(u){var o=document.createElement('option');o.textContent=u;if(u==='MA')o.selected=true;sel.appendChild(o);});
-document.getElementById('cform').addEventListener('submit',function(e){
-  e.preventDefault();var f=e.target,v=function(n){return f.elements[n].value.trim();};
-  var body='Nome: '+v('nome')+'\nCargo: '+v('cargo')+'\nÓrgão: '+v('orgao')+' ('+v('uf')+')\nE-mail: '+v('email')+'\nWhatsApp: '+v('tel')+'\nArquivo: '+v('acervo')+'\n\n'+v('msg');
-  location.href='mailto:contato@acervium.com.br?subject='+encodeURIComponent('Pedido de proposta Acervium: '+v('orgao'))+'&body='+encodeURIComponent(body);
+// Formulário de proposta: POST /proposta sem recarregar. Sem JS, o mesmo formulário funciona pelo envio normal.
+var form=document.getElementById('cform'),situacao=document.getElementById('cform-status'),enviando=false;
+var campos=['nome','cargo','orgao','uf','email','whatsapp','tamanho','mensagem','consentimento'];
+function limparErros(){
+  campos.forEach(function(c){var el=form.elements[c],p=document.getElementById('erro-'+c);
+    if(el){el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');}
+    if(p){p.textContent='';p.hidden=true;}});
+}
+function mostrarErros(erros){
+  var primeiro=null;
+  campos.forEach(function(c){var el=form.elements[c],p=document.getElementById('erro-'+c);
+    if(!erros||!erros[c]||!el||!p)return;
+    p.textContent=erros[c][0];p.hidden=false;el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','erro-'+c);
+    if(!primeiro)primeiro=el;});
+  return primeiro;
+}
+// Conferência rápida antes de enviar (mesmas mensagens do PropostaController). O servidor valida tudo de novo.
+var mensagensLocais={nome:'Preencha o nome.',orgao:'Preencha a prefeitura ou órgão.',email:'Informe um e-mail válido, como nome@prefeitura.gov.br.',consentimento:'Para enviarmos a proposta, marque que concorda com o uso dos seus dados.'};
+function validarLocal(){
+  var erros={},algum=false;
+  campos.forEach(function(c){var el=form.elements[c];
+    if(el&&el.willValidate&&!el.checkValidity()){erros[c]=[mensagensLocais[c]||'Confira este campo.'];algum=true;}});
+  return algum?erros:null;
+}
+function aviso(texto,tipo){situacao.textContent=texto;if(tipo)situacao.setAttribute('data-tipo',tipo);else situacao.removeAttribute('data-tipo');}
+var falhaGeral='Não foi possível enviar agora. Tente de novo em instantes ou escreva para contato@acervium.com.br.';
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(enviando)return;
+  limparErros();
+  var locais=validarLocal();
+  if(locais){var p=mostrarErros(locais);aviso('Confira os campos destacados.','erro');if(p)p.focus();return;}
+  enviando=true;
+  var botao=form.querySelector('button[type="submit"]');botao.disabled=true;botao.setAttribute('aria-busy','true');
+  aviso('Enviando…');
+  fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {r:r,d:d};});})
+    .then(function(x){
+      if(x.r.ok){form.reset();aviso(x.d.mensagem||'Pedido enviado. Respondemos em até 2 dias úteis.','ok');return;}
+      if(x.r.status===422){var p=mostrarErros(x.d.erros);aviso(x.d.mensagem||'Confira os campos destacados.','erro');if(p)p.focus();return;}
+      if(x.r.status===419){aviso('A página ficou aberta por muito tempo. Recarregue a página e envie de novo.','erro');return;}
+      aviso(x.d.mensagem||falhaGeral,'erro');
+    })
+    .catch(function(){aviso(falhaGeral,'erro');})
+    .then(function(){enviando=false;botao.disabled=false;botao.removeAttribute('aria-busy');});
 });
 })();

@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/apresentacao', [PaginasPublicasController::class, 'apresentacao'])->name('apresentacao');
 Route::get('/privacidade', [PaginasPublicasController::class, 'privacidade'])->name('privacidade');
 Route::get('/termos-lai', [PaginasPublicasController::class, 'termosLai'])->name('termos-lai');
+// Formulário de proposta do site público. O limite de 5 por hora por IP fica no controller (só conta envio válido).
+Route::post('/proposta', [\App\Http\Controllers\PropostaController::class, 'enviar'])->middleware('throttle:30,1')->name('proposta.enviar');
 
 // Portal LAI (seção 13, item 10): só versões tarjadas, revisadas e publicadas por um servidor.
 Route::middleware('throttle:60,1')->group(function () {

@@ -44,6 +44,22 @@
         </p></div>
     </section>
 
+    <section class="cartao" id="pedidos-de-proposta" aria-labelledby="proposta">
+        <div class="cartao-cab"><h2 id="proposta">Pedidos de proposta pelo site <span class="plano essencial">RASCUNHO</span></h2></div>
+        <div class="cartao-corpo">
+            <p class="aviso nota" role="note"><span><strong>Rascunho:</strong> texto a ser revisado pela assessoria jurídica da WeZ antes de o site ir ao ar.</span></p>
+            <p>Quando você pede uma proposta pelo formulário do site, a <strong>WeZ Agência Digital</strong> é a controladora desses dados.</p>
+            <ul>
+                <li><strong>O que guardamos:</strong> nome, cargo, prefeitura ou órgão, estado, e-mail, WhatsApp, tamanho aproximado do arquivo, a mensagem e a data em que você concordou com este uso.</li>
+                <li><strong>O que não guardamos:</strong> o endereço IP. Ele é usado só para limitar o número de envios por hora, de forma cifrada, e é descartado em até uma hora.</li>
+                <li><strong>Para que usamos:</strong> responder ao pedido, preparar a proposta e combinar o diagnóstico do acervo. Não usamos para publicidade e não vendemos nem repassamos os dados.</li>
+                <li><strong>Base legal:</strong> o seu consentimento (art. 7º, I, da LGPD) e os procedimentos preliminares a um contrato (art. 7º, V).</li>
+                <li><strong>Por quanto tempo:</strong> <strong>[PRAZO A DEFINIR]</strong> depois da última conversa, ou até você pedir a exclusão.</li>
+                <li><strong>Seus direitos:</strong> você pode pedir acesso, correção ou exclusão dos dados, ou retirar o consentimento, pelo contato do encarregado abaixo.</li>
+            </ul>
+        </div>
+    </section>
+
     <section class="cartao" aria-labelledby="direitos">
         <div class="cartao-cab"><h2 id="direitos">Seus direitos como titular</h2></div>
         <div class="cartao-corpo">
