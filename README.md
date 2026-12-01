@@ -127,6 +127,10 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
 
 **Antes de qualquer exposição na internet**
 - `APP_DEBUG=false`, `APP_URL` com HTTPS, `SESSION_SECURE_COOKIE=true`.
+- Atrás de proxy reverso (nginx, balanceador, Cloudflare): `TRUSTED_PROXIES` com o IP ou a faixa do proxy.
+  Sem isso os limites por IP valem para todos juntos e o HTTPS do proxy não é reconhecido (ver `config/trustedproxy.php`).
+- Protótipo de design: com `APP_ENV=production` ele já fica desligado (`ACERVIUM_PROTOTIPO` força `true`/`false`).
+- No servidor PHP: `expose_php = Off` (esconde a versão do PHP no cabeçalho `X-Powered-By`).
 - Trocar as senhas de demonstração ou desativar os usuários de teste.
 - Hospedagem com backup e monitoramento. Dados reais só no Brasil, conforme `CLAUDE.md`.
 
