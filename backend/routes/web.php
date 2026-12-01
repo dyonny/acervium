@@ -72,8 +72,10 @@ Route::get('/redefinir-senha/{token}', [SenhaController::class, 'redefinirForm']
 Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middleware('throttle:10,1')->name('password.update');
 
 // Aplicação: tudo abaixo exige sessão autenticada
+// Página inicial: visitante vê o site público (landing); servidor conectado vê o Acervo.
+Route::get('/', [ExplorarController::class, 'index'])->middleware(['site.visitante', 'auth', 'orgao'])->name('inicio');
+
 Route::middleware(['auth', 'orgao'])->group(function () {
-    Route::get('/', [ExplorarController::class, 'index'])->name('inicio');
     Route::get('/auditoria', [AuditoriaPaginaController::class, 'index'])->name('auditoria');
     Route::get('/usuarios', [UsuariosPaginaController::class, 'index'])->name('usuarios');
     Route::get('/usuarios/novo', [UsuarioGestaoController::class, 'criar'])->name('usuarios.novo');

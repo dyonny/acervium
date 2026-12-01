@@ -1,37 +1,8 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acervium | Digitalização e arquivo público municipal</title>
-<meta name="description" content="O Acervium digitaliza o acervo em papel da prefeitura, certifica cada página pelo Decreto 10.278/2020 e organiza tudo por secretaria, processo e volume, com busca no texto de cada página.">
-<!-- Prévia estática (Fase 1). Tokens e fontes são os mesmos do sistema; a versão Blade vem na Fase 2. -->
-<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="/fonts/fontes.css">
-<link rel="stylesheet" href="/css/tokens.css">
-<link rel="stylesheet" href="site.css">
-</head>
-<body>
-<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+{{-- Site público (landing) do Acervium, em "/" para quem não está conectado.
+     A busca é de demonstração: 12 documentos fictícios em public/js/site.js, sem acesso ao acervo real. --}}
+@extends('layouts.site')
 
-<header class="top escuro">
-  <div class="wrap">
-    <a class="brand" href="#inicio" aria-label="Acervium, início"><img src="/img/acervium-simbolo.png" alt="" width="34" height="34"><span>Acervium</span></a>
-    <nav aria-label="Seções">
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#organizacao">Organização</a>
-      <a href="#seguranca-juridica">Segurança jurídica</a>
-      <a href="#contratacao">Contratação</a>
-      <a href="#perguntas">Perguntas</a>
-    </nav>
-    <div class="acoes">
-      <a class="btn btn-ghost" href="/entrar">Entrar</a>
-      <a class="btn btn-main" href="#contato">Pedir proposta</a>
-    </div>
-  </div>
-</header>
-
-<main id="conteudo">
+@section('conteudo')
 <section class="hero escuro" id="inicio">
   <div class="wrap">
     <div>
@@ -183,14 +154,4 @@
     </form>
   </div>
 </section>
-</main>
-
-<footer class="escuro">
-  <div class="wrap">
-    <span>Acervium, Sistema de Digitalização e Arquivo Público Municipal</span>
-    <span>Um produto da <a href="https://wez.com.br">WeZ | Agência Digital</a></span>
-  </div>
-</footer>
-<script src="site.js" defer></script>
-</body>
-</html>
+@endsection

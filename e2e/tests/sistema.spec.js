@@ -28,7 +28,7 @@ test.beforeAll(() => {
 
 test.describe('Entrada e segurança da tela de login', () => {
   test('visitante é levado ao login com aviso de sessão', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/auditoria'); // "/" mostra o site público ao visitante
     await expect(page).toHaveURL(/\/entrar\?motivo=sessao/);
     await expect(page.getByText('Sua sessão expirou')).toBeVisible();
   });
@@ -92,7 +92,7 @@ test.describe('Perfis e menu', () => {
     await entrar(page, consulta(), SENHA);
     await page.getByRole('button', { name: 'Sair' }).click();
     await expect(page).toHaveURL(/\/entrar$/);
-    await page.goto('/');
+    await page.goto('/auditoria'); // "/" mostra o site público ao visitante
     await expect(page).toHaveURL(/\/entrar\?motivo=sessao/);
   });
 });

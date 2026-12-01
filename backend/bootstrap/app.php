@@ -18,9 +18,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/entrar?motivo=sessao');
         $middleware->alias([
             'orgao' => \App\Http\Middleware\ExigeOrgao::class,
+            'site.visitante' => \App\Http\Middleware\MostrarSiteAoVisitante::class,
             'plataforma' => \App\Http\Middleware\EhPlataforma::class,
             'modulo' => \App\Http\Middleware\ExigeModulo::class,
         ]);
+
+        // Em "/", o site do visitante precisa rodar antes de "auth" (senão o visitante iria direto ao login).
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Http\Middleware\MostrarSiteAoVisitante::class,
+        );
+        // Os cabeçalhos de segurança (CSP) envolvem o site também: entram antes dele na ordem.
+        $middleware->prependToPriorityList(
+            before: \App\Http\Middleware\MostrarSiteAoVisitante::class,
+            prepend: \App\Http\Middleware\CabecalhosSeguranca::class,
+        );
 
         // A estação de escaneamento não tem sessão: autentica cada envio pela assinatura HMAC (seção 13, item 12).
         $middleware->validateCsrfTokens(except: ['api/estacao/recebimentos']);

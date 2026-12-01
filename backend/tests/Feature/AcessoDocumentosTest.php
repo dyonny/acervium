@@ -207,7 +207,7 @@ class AcessoDocumentosTest extends TestCase
     public function test_api_exige_sessao(): void
     {
         $this->getJson('/api/documentos')->assertUnauthorized();
-        $this->get('/')->assertRedirect('/entrar?motivo=sessao');
+        $this->get('/auditoria')->assertRedirect('/entrar?motivo=sessao'); // "/" mostra o site ao visitante
     }
 
     public function test_busca_por_titulo_e_literal_e_nao_aceita_curinga(): void

@@ -53,7 +53,7 @@ class PaginasErroTest extends TestCase
 
     public function test_visitante_sem_sessao_vai_para_login_com_aviso(): void
     {
-        $this->get('/')->assertRedirect('/entrar?motivo=sessao');
+        $this->get('/auditoria')->assertRedirect('/entrar?motivo=sessao'); // "/" mostra o site ao visitante
 
         $this->get('/entrar?motivo=sessao')
             ->assertOk()
