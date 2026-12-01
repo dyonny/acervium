@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sem as rotas públicas storage/{path} (GET e PUT por URL assinada): o acervo nunca sai por link
+            // temporário; os arquivos só são servidos pelos controllers, com sessão e checagem de acesso.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
