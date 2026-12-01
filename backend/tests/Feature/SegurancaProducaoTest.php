@@ -84,17 +84,31 @@ class SegurancaProducaoTest extends TestCase
             ->withHeaders(['X-Forwarded-For' => $cliente, 'X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443']);
     }
 
+    /** Define a variável nos três lugares que o env() do Laravel lê ($_SERVER e $_ENV vêm antes do getenv). */
+    private function definirEnv(string $nome, ?string $valor): void
+    {
+        if ($valor === null) {
+            putenv($nome);
+            unset($_SERVER[$nome], $_ENV[$nome]);
+
+            return;
+        }
+        putenv($nome.'='.$valor);
+        $_SERVER[$nome] = $_ENV[$nome] = $valor;
+    }
+
     public function test_lista_de_proxies_vem_do_env_trusted_proxies(): void
     {
+        $original = $_SERVER['TRUSTED_PROXIES'] ?? $_ENV['TRUSTED_PROXIES'] ?? (getenv('TRUSTED_PROXIES') === false ? null : getenv('TRUSTED_PROXIES'));
         try {
-            putenv('TRUSTED_PROXIES=10.0.0.5,10.0.0.0/8');
+            $this->definirEnv('TRUSTED_PROXIES', '10.0.0.5,10.0.0.0/8');
             $this->assertSame('10.0.0.5,10.0.0.0/8', (require config_path('trustedproxy.php'))['proxies']);
-            putenv('TRUSTED_PROXIES=');
+            $this->definirEnv('TRUSTED_PROXIES', '');
             $this->assertNull((require config_path('trustedproxy.php'))['proxies'], 'Vazio: nenhum proxy confiável.');
         } finally {
-            putenv('TRUSTED_PROXIES');
+            $this->definirEnv('TRUSTED_PROXIES', $original);
         }
-        $this->assertNull(config('trustedproxy.proxies'), 'Nos testes (sem TRUSTED_PROXIES), nenhum proxy é confiável.');
+        $this->assertNull(config('trustedproxy.proxies'), 'Nos testes (TRUSTED_PROXIES vazio ou ausente), nenhum proxy é confiável.');
     }
 
     public function test_sem_proxy_configurado_ninguem_forja_o_ip_pelo_cabecalho(): void
