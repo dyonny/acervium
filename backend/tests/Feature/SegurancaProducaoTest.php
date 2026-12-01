@@ -21,6 +21,29 @@ class SegurancaProducaoTest extends TestCase
         $this->put('/storage/qualquer.pdf', ['x' => 1])->assertStatus(404);
     }
 
+    private function usuarioDeOrgao(): \App\Models\User
+    {
+        $orgao = \App\Models\Orgao::query()->create(['nome' => 'Prefeitura de Teste', 'sigla' => 'TST', 'uf' => 'MA']);
+
+        return \App\Models\User::query()->create([
+            'name' => 'Admin de teste', 'email' => 'admin.seguranca@teste.exemplo.gov.br', 'password' => 'senha-antiga-123',
+            'orgao_id' => $orgao->id, 'perfil' => 'admin', 'fundo_id' => null, 'ativo' => true,
+        ]);
+    }
+
+    public function test_trocar_a_senha_derruba_as_outras_sessoes_abertas(): void
+    {
+        $usuario = $this->usuarioDeOrgao();
+        $this->actingAs($usuario)->get('/auditoria')->assertOk();
+        $this->get('/auditoria')->assertOk(); // sem troca de senha, a sessão segue normal
+
+        // A senha muda em outro aparelho (ex.: redefinição pelo link do e-mail).
+        $usuario->forceFill(['password' => 'senha-nova-456'])->save();
+
+        $this->get('/auditoria')->assertRedirect('/entrar?motivo=sessao');
+        $this->assertGuest();
+    }
+
     /** @return array<string, string> */
     private function pedidoProposta(string $nome): array
     {

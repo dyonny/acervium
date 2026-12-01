@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             \App\Http\Middleware\CabecalhosSeguranca::class,
+            // Trocou a senha (redefinição por e-mail ou outra), as outras sessões abertas caem no pedido seguinte.
+            \Illuminate\Session\Middleware\AuthenticateSession::class,
         ]);
 
         $middleware->redirectGuestsTo('/entrar?motivo=sessao');
