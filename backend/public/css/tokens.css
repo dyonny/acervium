@@ -1,0 +1,54 @@
+/* Acervium · tokens visuais compartilhados.
+   Usados pelo sistema (plataforma.css: painel, área do cliente, páginas públicas) e pelo site (landing).
+   Mudou aqui, muda nos dois. Documentação: docs/design/DESIGN.md e docs/design/design-tokens.json. */
+
+:root {
+    /* Marca */
+    --acv-marinho-900: #000824;
+    --acv-marinho-800: #000B48;
+    --acv-marinho-700: #001C53;
+    --acv-marinho-600: #0A2A6B;
+    --acv-ceu-500: #099BF6;
+    --acv-ceu-400: #05A8F8;
+    --acv-ceu-100: #E3F4FE;
+    --acv-azul-600: #005EC7;
+    --acv-azul-700: #00489A;
+
+    /* Superfícies e texto */
+    --acv-fundo: #F4F6FB;
+    --acv-superficie: #FFFFFF;
+    --acv-superficie-2: #F1F4F9;
+    --acv-linha: #DCE3EF;
+    --acv-linha-forte: #C3CDDF;
+    --acv-linha-campo: #7A88A6;      /* borda de campo de formulário: 3,6:1 no branco (WCAG 1.4.11 pede 3:1) */
+    --acv-texto: #000B48;
+    --acv-texto-2: #22305E;
+    --acv-texto-suave: #4B5A78;
+    --acv-texto-menu: #B9C6E4;
+    --acv-texto-escuro: #C9D6F5;     /* texto corrido sobre marinho: 12,6:1 */
+    --acv-texto-escuro-suave: #8FA3D6; /* texto secundário sobre marinho: 7,3:1 */
+
+    /* Estados */
+    --acv-ok: #16683F;
+    --acv-ok-fundo: #E3F4EA;
+    --acv-atencao: #8A4B00;
+    --acv-atencao-fundo: #FFF1D6;
+    --acv-atencao-barra: #E5A100;
+    --acv-critico: #A61B1B;
+    --acv-critico-fundo: #FDE6E4;
+    --acv-neutro-fundo: #EDF1F8;
+
+    /* Foco visível: contorno sólido de 3px (o brilho antigo ficava abaixo de 3:1). */
+    --acv-foco-cor: var(--acv-azul-600);    /* fundo claro: 5,7:1 */
+    --acv-foco-escuro: var(--acv-ceu-400);  /* fundo marinho: 7:1 */
+    --acv-foco: 0 0 0 3px rgba(9, 155, 246, .45); /* antigo; mantido por compatibilidade, não usado */
+
+    /* Ritmo */
+    --acv-raio-s: 6px;
+    --acv-raio: 10px;
+    --acv-raio-l: 14px;
+    --acv-sombra-1: 0 1px 2px rgba(0, 11, 72, .06), 0 1px 1px rgba(0, 11, 72, .04);
+    --acv-fonte: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --acv-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+    color-scheme: light;
+}

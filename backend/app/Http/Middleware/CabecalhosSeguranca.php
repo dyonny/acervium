@@ -28,13 +28,16 @@ class CabecalhosSeguranca
     {
         $resposta = $next($request);
 
-        $prototipo = str_starts_with($request->path(), 'prototipo');
+        // A CSP mais frouxa só vale com o protótipo ligado (em produção ele fica desligado e responde 404).
+        $prototipo = config('acervium.prototipo') && str_starts_with($request->path(), 'prototipo');
 
         $resposta->headers->set('Content-Security-Policy', $prototipo ? self::CSP_PROTOTIPO : self::CSP_APLICACAO);
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');
         $resposta->headers->set('X-Frame-Options', 'DENY');
         $resposta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $resposta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        // A câmera só é liberada na página de leitura do QR da caixa (/campo), e só para o próprio site.
+        $camera = $request->path() === 'campo' ? 'camera=(self)' : 'camera=()';
+        $resposta->headers->set('Permissions-Policy', $camera.', microphone=(), geolocation=(), payment=()');
         $resposta->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $resposta->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 

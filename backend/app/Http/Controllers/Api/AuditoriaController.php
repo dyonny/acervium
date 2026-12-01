@@ -24,7 +24,8 @@ class AuditoriaController extends Controller
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $consulta = Auditoria::query()->with('usuario:id,name');
+        // Cada cliente lê só a sua trilha.
+        $consulta = Auditoria::query()->with('usuario:id,name,perfil')->where('orgao_id', \App\Support\OrgaoAtual::exigir($request->user()));
 
         if (! empty($dados['acao'])) {
             $consulta->where('acao', $dados['acao']);
@@ -38,10 +39,10 @@ class AuditoriaController extends Controller
             'ultima_pagina' => $pagina->lastPage(),
             'itens' => collect($pagina->items())->map(fn (Auditoria $a) => [
                 'id' => $a->id,
-                'usuario' => $a->usuario?->name ?? 'sistema',
+                'usuario' => $a->usuario?->perfil === 'plataforma' ? config('acervium.papel_plataforma') : ($a->usuario?->name ?? 'sistema'),
                 'acao' => $a->acao,
                 'alvo' => $a->alvo,
-                'ip' => $a->ip,
+                'ip' => $a->usuario?->perfil === 'plataforma' ? null : $a->ip,
                 'registrado_em' => $a->registrado_em?->toIso8601String(),
             ])->all(),
         ]);
@@ -55,6 +56,13 @@ class AuditoriaController extends Controller
         }
 
         $primeiroInvalido = Auditoria::verificarCadeia();
+        // O id do registro fora do lugar só aparece se for do próprio cliente (ou de evento sem órgão).
+        if ($primeiroInvalido !== null) {
+            $dono = Auditoria::query()->whereKey($primeiroInvalido)->value('orgao_id');
+            if ($dono !== null && $dono !== \App\Support\OrgaoAtual::exigir($request->user())) {
+                $primeiroInvalido = 0;
+            }
+        }
 
         return response()->json([
             'integra' => $primeiroInvalido === null,

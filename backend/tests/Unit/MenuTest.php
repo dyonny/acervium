@@ -22,23 +22,32 @@ class MenuTest extends TestCase
         return array_column($itens, 'chave');
     }
 
-    public function test_gestora_recebe_acervo_auditoria_e_prototipo_nessa_ordem(): void
+    public function test_gestora_recebe_acervo_auditoria_leitura_de_caixa_e_prototipo_nessa_ordem(): void
     {
         $itens = Menu::para($this->usuario('gestora'), 'qualquer');
 
-        $this->assertSame(['acervo', 'auditoria', 'prototipo'], $this->chaves($itens));
+        $this->assertSame(['acervo', 'auditoria', 'gestao', 'lai', 'campo', 'prototipo'], $this->chaves($itens));
     }
 
     public function test_admin_recebe_todos_os_itens(): void
     {
-        $this->assertSame(['acervo', 'auditoria', 'usuarios', 'prototipo'], $this->chaves(Menu::para($this->usuario('admin'), 'x')));
+        $this->assertSame(['acervo', 'auditoria', 'usuarios', 'meu_contrato', 'gestao', 'lai', 'campo', 'prototipo'], $this->chaves(Menu::para($this->usuario('admin'), 'x')));
     }
 
     public function test_perfis_comuns_recebem_so_o_acervo(): void
     {
-        foreach (['comissao', 'consulta', 'ouvidoria', 'operador'] as $perfil) {
+        // Ouvidoria cuida dos pedidos LAI.
+        $this->assertSame(['acervo', 'lai'], $this->chaves(Menu::para($this->usuario('ouvidoria'), 'x')));
+        // Gestora presa a uma secretaria não recebe a gestão do contrato (que cruza todas as secretarias).
+        $deSecretaria = $this->usuario('gestora');
+        $deSecretaria->fundo_id = 5;
+        $this->assertSame(['acervo', 'auditoria', 'lai', 'campo', 'prototipo'], $this->chaves(Menu::para($deSecretaria, 'x')));
+        $this->assertFalse(Menu::permite($deSecretaria, 'gestao'));
+        foreach (['comissao', 'consulta'] as $perfil) {
             $this->assertSame(['acervo'], $this->chaves(Menu::para($this->usuario($perfil), 'x')), $perfil);
         }
+        // Operador também lê o QR da caixa pelo celular (seção 13, item 13).
+        $this->assertSame(['acervo', 'campo'], $this->chaves(Menu::para($this->usuario('operador'), 'x')));
     }
 
     public function test_usuario_inativo_nao_recebe_menu_nem_permissao(): void
@@ -83,6 +92,8 @@ class MenuTest extends TestCase
         $itens = Menu::para($this->usuario('gestora'), '/');
 
         $this->assertSame(route('auditoria'), $itens[1]['url']);
-        $this->assertSame(url('/prototipo'), $itens[2]['url']);
+        $this->assertSame(route('gestao'), $itens[2]['url']);
+        $this->assertSame(route('campo'), $itens[4]['url']);
+        $this->assertSame(url('/prototipo'), $itens[5]['url']);
     }
 }

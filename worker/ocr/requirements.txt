@@ -1,0 +1,6 @@
+# Worker de OCR do Acervium (Python 3.11+). Programas do sistema: ver README.md.
+ocrmypdf>=16
+redis>=5
+# Opcional: leitura dos QR de capas e separadores na estação de captura.
+pyzbar>=0.1.9
+Pillow>=10

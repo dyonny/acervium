@@ -24,6 +24,23 @@ return [
 
     'versao' => '4.0.0',
 
+    // Protótipo de design (/prototipo): página com dados simulados e CSP mais frouxa (script e estilo inline).
+    // Ligado em desenvolvimento e teste; desligado em produção, a não ser que ACERVIUM_PROTOTIPO=true.
+    // Vazio = padrão pelo ambiente; "true"/"false" forçam.
+    'prototipo' => (function (): bool {
+        $valor = env('ACERVIUM_PROTOTIPO');
+
+        return $valor === null || $valor === ''
+            ? env('APP_ENV', 'production') !== 'production'
+            : filter_var($valor, FILTER_VALIDATE_BOOLEAN);
+    })(),
+
+    // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
+    'proposta_email' => env('PROPOSTA_EMAIL'),
+
+    // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
+    'papel_plataforma' => 'Equipe da plataforma',
+
     'perfis' => [
         'gestora' => [
             'papel' => 'Gestora de arquivo',
@@ -83,11 +100,107 @@ return [
             'perfis' => ['admin'],
         ],
         [
+            'chave' => 'meu_contrato',
+            'rotulo' => 'Meu contrato',
+            'rota' => 'meu-contrato',
+            'perfis' => ['admin'],
+        ],
+        [
+            // Equipe que opera o Acervium (sem órgão; só este item).
+            'chave' => 'plataforma',
+            'rotulo' => 'Painel da plataforma',
+            'rota' => 'plataforma',
+            'perfis' => ['plataforma'],
+        ],
+        [
+            // Gestão do contrato (seções 12 e 13): só para quem responde pelo órgão inteiro (sem secretaria).
+            'chave' => 'gestao',
+            'rotulo' => 'Gestão',
+            'rota' => 'gestao',
+            'perfis' => ['gestora', 'admin'],
+            'orgao_inteiro' => true,
+        ],
+        [
+            'chave' => 'lai',
+            'rotulo' => 'Pedidos LAI',
+            'rota' => 'lai',
+            'perfis' => ['ouvidoria', 'gestora', 'admin'],
+            'modulo' => 'portal_lai',
+        ],
+        [
+            'chave' => 'campo',
+            'rotulo' => 'Leitura de caixa',
+            'rota' => 'campo',
+            'perfis' => ['gestora', 'operador', 'admin'],
+            'modulo' => 'campo',
+        ],
+        [
             'chave' => 'prototipo',
             'rotulo' => 'Protótipo',
             'caminho' => '/prototipo',
+            'config' => 'acervium.prototipo', // some do menu quando o protótipo está desligado
             'perfis' => ['gestora', 'admin'],
         ],
+    ],
+
+    /*
+    | OCR (decisão D2; especificação, seção 8): o Laravel publica um pedido por volume numa lista do
+    | Redis e o worker Python (worker/ocr) devolve o texto por página em outra lista. Em teste, a fila
+    | fica em memória. O comando acervium:ocr-resultados registra os resultados nas páginas.
+    */
+    'ocr' => [
+        'driver' => env('ACERVIUM_OCR_DRIVER', 'redis'), // redis | memoria
+        'fila_pedidos' => env('ACERVIUM_OCR_FILA_PEDIDOS', 'acervium:ocr:pedidos'),
+        'fila_resultados' => env('ACERVIUM_OCR_FILA_RESULTADOS', 'acervium:ocr:resultados'),
+        'idioma' => 'por',
+        // HMAC de pedido e resultado (mesma chave no worker). Obrigatória para pedir OCR.
+        'chave' => env('ACERVIUM_OCR_CHAVE'),
+        'pasta_saida' => env('ACERVIUM_OCR_PASTA_SAIDA', storage_path('app/pdfa')),
+    ],
+
+    /*
+    | QR das capas e separadores (seção 6): JSON curto assinado com HMAC-SHA256. A chave fica só no
+    | .env do servidor (ACERVIUM_QR_CHAVE) e é a mesma configurada no worker. Sem chave, nada é assinado.
+    */
+    'qr' => [
+        'chave' => env('ACERVIUM_QR_CHAVE'),
+    ],
+
+    /*
+    | Certificação (seção 7, passo 10): hash SHA-256, assinatura e carimbo do tempo por volume.
+    | Nesta rodada só existe o assinador de TESTE (certificado gerado na hora ou apontado no .env);
+    | certificado ICP-Brasil real e carimbo real ficam fora do escopo (especificação, seção 15).
+    | Nunca commitar certificado nem senha: caminhos e senha vêm do .env.
+    */
+    'certificacao' => [
+        'assinador' => env('ACERVIUM_ASSINADOR', 'teste'),
+        'certificado' => env('ACERVIUM_CERT_ARQUIVO'),
+        'chave_privada' => env('ACERVIUM_CERT_CHAVE'),
+        'senha' => env('ACERVIUM_CERT_SENHA'),
+        'disco' => env('ACERVIUM_DISCO_ACERVO', 'local'),
+    ],
+
+    /*
+    | Exportação BagIt e devolução do acervo (seção 12). O pacote fica no próprio servidor.
+    */
+    'exportacao' => [
+        'disco' => env('ACERVIUM_DISCO_EXPORTACAO', 'local'),
+    ],
+
+    /*
+    | Estações de escaneamento sem internet (seção 13, item 12; worker/estacao). Cada estação tem o próprio
+    | segredo HMAC (comando acervium:estacao-criar). Tamanho máximo de um arquivo enviado, em KB.
+    */
+    'estacao' => [
+        'max_kb' => (int) env('ACERVIUM_ESTACAO_MAX_KB', 512000),
+    ],
+
+    /*
+    | Assistente de IA (seção 13, item 14): desligado por padrão (seção 15). Mesmo ligado, só propõe; um
+    | servidor aprova cada ação, e sigilosos e saúde nunca são enviados (App\Support\Soberania).
+    */
+    'assistente' => [
+        'provedor' => env('ACERVIUM_ASSISTENTE', 'desligado'),
     ],
 
 ];

@@ -17,11 +17,13 @@ class AuditoriaTest extends TestCase
     private User $auditor;
     private User $consulta;
 
+    private Orgao $orgao;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $orgao = Orgao::create(['nome' => 'Prefeitura de Teste', 'sigla' => 'TST', 'uf' => 'MA']);
+        $orgao = $this->orgao = Orgao::create(['nome' => 'Prefeitura de Teste', 'sigla' => 'TST', 'uf' => 'MA']);
 
         $this->gestora = $this->usuario('gestora', $orgao->id);
         $this->auditor = $this->usuario('auditor', $orgao->id);
@@ -47,7 +49,7 @@ class AuditoriaTest extends TestCase
 
     public function test_gestora_recebe_lista_paginada_com_sistema_para_evento_sem_usuario(): void
     {
-        Auditoria::registrar(null, 'login.falha', null, ['email_informado' => 'x@y.z'], '10.0.0.1');
+        Auditoria::registrar(null, 'login.falha', null, ['email_informado' => 'x@y.z'], '10.0.0.1', orgaoId: $this->orgao->id);
         $this->actingAs($this->consulta)->getJson('/api/documentos');
 
         $resposta = $this->actingAs($this->gestora)->getJson('/api/auditoria')
@@ -76,8 +78,8 @@ class AuditoriaTest extends TestCase
 
     public function test_filtro_de_acao_aceita_so_acoes_conhecidas(): void
     {
-        Auditoria::registrar(null, 'login.falha');
-        Auditoria::registrar(null, 'logout');
+        Auditoria::registrar(null, 'login.falha', orgaoId: $this->orgao->id);
+        Auditoria::registrar(null, 'logout', orgaoId: $this->orgao->id);
 
         $this->actingAs($this->gestora)->getJson('/api/auditoria?acao=logout')
             ->assertOk()
@@ -85,6 +87,38 @@ class AuditoriaTest extends TestCase
             ->assertJsonPath('itens.0.acao', 'logout');
 
         $this->actingAs($this->gestora)->getJson('/api/auditoria?acao=drop_table')->assertUnprocessable();
+    }
+
+    public function test_trocar_o_orgao_de_um_registro_quebra_a_cadeia(): void
+    {
+        $outro = Orgao::create(['nome' => 'Câmara de Teste', 'sigla' => 'CMT2', 'uf' => 'MA']);
+        Auditoria::registrar(null, 'logout', orgaoId: $this->orgao->id);
+        $alvo = Auditoria::registrar(null, 'login.ok', orgaoId: $this->orgao->id);
+        $this->assertNull(Auditoria::verificarCadeia());
+        DB::table('auditoria')->where('id', $alvo->id)->update(['orgao_id' => $outro->id]);
+        $this->assertSame($alvo->id, Auditoria::verificarCadeia(), 'Mudar o órgão (esconder o evento do cliente) é adulteração.');
+    }
+
+    public function test_cada_orgao_le_so_a_sua_trilha(): void
+    {
+        $outro = Orgao::create(['nome' => 'Câmara de Teste', 'sigla' => 'CMT', 'uf' => 'MA']);
+        $gestoraOutra = User::create(['name' => 'Gestora outra', 'email' => 'gestora-outra@teste.exemplo.gov.br', 'password' => 'senha-de-teste-123',
+            'orgao_id' => $outro->id, 'perfil' => 'gestora', 'fundo_id' => null, 'ativo' => true]);
+        $this->actingAs($this->consulta)->getJson('/api/documentos');
+        $this->actingAs($gestoraOutra)->getJson('/api/documentos');
+        Auditoria::registrar(null, 'login.falha', null, ['email_informado' => 'desconhecido@x.y']); // sem órgão: de ninguém
+
+        $deTeste = $this->actingAs($this->gestora)->getJson('/api/auditoria')->assertOk()->json('itens');
+        $daCamara = $this->actingAs($gestoraOutra)->getJson('/api/auditoria')->assertOk()->json('itens');
+        $this->assertSame(['documentos.listado'], array_column($deTeste, 'acao'));
+        $this->assertSame('Consulta', $deTeste[0]['usuario']);
+        $this->assertContains('documentos.listado', array_column($daCamara, 'acao'));
+        $this->assertNotContains('Consulta', array_column($daCamara, 'usuario'));
+        $this->assertNotContains('login.falha', array_column($daCamara, 'acao'));
+
+        // Falha de login com e-mail de usuário conhecido vai para a trilha do órgão dele.
+        $this->post('/entrar', ['email' => 'consulta@teste.exemplo.gov.br', 'password' => 'errada-123']);
+        $this->assertSame($this->orgao->id, Auditoria::query()->where('acao', 'login.falha')->latest('id')->value('orgao_id'));
     }
 
     public function test_integridade_fica_true_e_depois_aponta_a_adulteracao_no_banco(): void

@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -57,6 +60,27 @@ jobs:
           print(f'{len(scripts)} blocos de script verificados')
           PY
 
+  workers:
+    name: Workers Python (OCR e estação)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependências (só o Pillow; o OCRmyPDF de verdade fica no servidor de processamento)
+        run: pip install "Pillow>=10"
+
+      - name: Worker de OCR (o teste de integração é pulado sem OCRmyPDF)
+        working-directory: worker/ocr
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Estação sem internet
+        working-directory: worker/estacao
+        run: python -m unittest discover -s tests -t . -v
+
   navegador:
     name: Testes de ponta a ponta (navegador)
     runs-on: ubuntu-latest
@@ -77,6 +101,15 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
           php artisan migrate --force
+          # Acervo fictício de demonstração (sem o UsuariosSeeder: os usuários de teste vêm do script abaixo).
+          for s in OrgaoSeeder TiposDocumentaisSeeder EstruturaSeeder ClassesSeeder DossiesSeeder GestaoSeeder PlataformaSeeder; do
+            php artisan db:seed --class="$s" --force
+          done
+          # Chave dos QR desta execução, igual no servidor e no teste da leitura de caixa.
+          QR="$(openssl rand -hex 16)"
+          echo "::add-mask::$QR"
+          sed -i "s/^ACERVIUM_QR_CHAVE=.*/ACERVIUM_QR_CHAVE=$QR/" .env
+          echo "E2E_QR_CHAVE=$QR" >> "$GITHUB_ENV"
           nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/servidor.log 2>&1 &
           for i in $(seq 1 30); do
             curl -s -o /dev/null http://127.0.0.1:8000/entrar && break
@@ -89,7 +122,11 @@ jobs:
           SENHA="$(openssl rand -hex 12)"
           echo "::add-mask::$SENHA"
           echo "E2E_SENHA=$SENHA" >> "$GITHUB_ENV"
-          bash e2e/preparar-usuarios.sh
+          # Segredo do autenticador das contas da plataforma de teste (gerado nesta execução).
+          TOTP="$(python3 -c 'import base64,os;print(base64.b32encode(os.urandom(20)).decode())')"
+          echo "::add-mask::$TOTP"
+          echo "E2E_TOTP_SEGREDO=$TOTP" >> "$GITHUB_ENV"
+          E2E_SENHA="$SENHA" E2E_TOTP_SEGREDO="$TOTP" bash e2e/preparar-usuarios.sh
 
       - uses: actions/setup-node@v4
         with:

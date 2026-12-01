@@ -42,7 +42,7 @@ LAYOUT: barra lateral marinha; explorador em três colunas (árvore | resultados
 html,body{height:100%}
 html{scroll-padding-top:calc(var(--demo-h) + 76px);scroll-padding-bottom:80px}
 .demo{position:sticky;top:0;z-index:20;height:var(--demo-h);display:flex;align-items:center;justify-content:center;gap:8px;background:var(--warn-soft);color:var(--warn);border-bottom:1px solid var(--warn);font-size:13px;font-weight:700}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc-txt)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -54,7 +54,7 @@ a{color:var(--acc-txt)}
 abbr{text-decoration:underline dotted;cursor:help}
 .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
 .app.menu-off{grid-template-columns:minmax(0,1fr)}.app.menu-off>aside{display:none}
-.ex:fullscreen{height:100vh;overflow:auto;padding:16px;background:var(--surf);grid-template-columns:272px minmax(0,1fr) 300px}
+#view:fullscreen{overflow:auto;padding:16px;background:var(--surf);max-width:none}#view:fullscreen .note,#view:fullscreen .ph>div>p{display:none}#view:fullscreen .ph{margin-bottom:10px}@media(min-width:1101px){#view:fullscreen .ex{grid-template-columns:272px minmax(0,1fr) 300px}#view:fullscreen .pv{display:block}}
 .menu-ico{padding:6px;line-height:0;background:none;border:1px solid transparent;border-radius:6px;color:inherit;cursor:pointer}
 .menu-ico:hover,.menu-ico:focus-visible{border-color:var(--line)}
 .app>aside{position:relative}
@@ -69,6 +69,16 @@ abbr{text-decoration:underline dotted;cursor:help}
 .opcao-scanner{align-items:flex-start;line-height:1.35}
 .opcao-scanner input[type=radio]{margin-top:.3em}
 .opcao-scanner .hint{display:block;margin:2px 0 0;font-size:13px}
+.etapa-form{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:0}
+.etapa-form>legend{font-weight:600;padding:0 6px;margin-left:-6px;color:var(--ink)}
+.etapa-form>.hint{margin:-4px 0 0}
+.destino-resumo{background:var(--acc-soft);border-left:3px solid var(--acc);border-radius:var(--r);padding:10px 12px}
+.destino-resumo:empty{display:none}
+.destino-resumo .l{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--acc-txt)}
+.trilha{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-weight:600;color:var(--ink)}
+.trilha li+li::before{content:"›";margin:0 7px;color:var(--mut);font-weight:400}
+.destino-resumo .aviso{display:block;color:var(--warn);margin-top:4px}
+.card .dest{display:block;font-family:var(--mono);font-size:12px;color:var(--acc-txt);margin-top:2px}
 
 
 .app>aside{background:var(--nav);color:#FEFEFE}
@@ -84,6 +94,7 @@ nav h2:first-child{border-top:0;padding-top:0}
 nav a{display:flex;align-items:center;gap:10px;color:#FEFEFE;text-decoration:none;padding:6px 10px;border-radius:4px;font-size:15px;min-height:36px}
 nav a:hover{background:rgb(255 255 255/.09)}
 nav a[aria-current=page]{background:var(--nav-act);color:#FEFEFE;font-weight:700;box-shadow:inset 3px 0 0 var(--sky2)}
+.abas{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}.abas a{display:block;padding:10px 16px;min-height:44px;color:var(--mut);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;background:none;box-shadow:none}.abas a:hover{color:var(--ink)}.abas a[aria-current=page]{color:var(--ink);background:none;border-bottom-color:var(--acc-txt);box-shadow:none}
 nav a .n{margin-left:auto;font-family:var(--mono);font-size:12px;background:var(--sky2);color:var(--navy);border-radius:3px;padding:0 6px;font-weight:500}
 nav svg{width:18px;height:18px;flex:none}
 main{padding:0 0 60px;outline:none}
@@ -118,6 +129,7 @@ main{padding:0 0 60px;outline:none}
 .alerta-erro b{color:var(--bad)}
 .ajuda-passos a{white-space:nowrap}
 @media print{
+ .capas>form{display:none!important}.capas{display:block}.folha-qr{break-after:page;border:0;max-width:none;aspect-ratio:auto;min-height:95vh}
  .demo,.app>aside,.top,.note,.ph .row,#toast,dialog,.skip,.nao-imprimir,.ficha-meta .btn,.rodape{display:none!important}
  body{background:#FEFEFE;color:#000B48;background-image:none}
  .app{display:block}main{padding:0}.page{padding:0;max-width:none}
@@ -227,6 +239,66 @@ td.r{font-family:var(--mono);font-size:14px}
 .tn .nm{flex:1;line-height:1.3}
 .tn .sg{font-family:var(--mono);font-size:11px;color:var(--mut);flex:none;align-self:baseline}
 .tn[aria-current=true] .sg{color:inherit}
+.tn[aria-pressed=true]{background:var(--acc-soft);color:var(--acc-txt);font-weight:700}
+.tn[aria-pressed=true] .sg{color:inherit}
+.modelos{display:flex;flex-direction:column;gap:8px}
+.modelo{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.modelo:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.niveis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.niveis li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;background:var(--surf)}
+.niveis li[draggable=true]{cursor:grab}
+.niveis li.arrastando{opacity:.5}
+.niveis .pega{color:var(--mut);font-family:var(--mono);letter-spacing:-2px}
+fieldset[disabled] .niveis li{opacity:.6;cursor:default}
+.org-modelo{font-size:13px;color:var(--mut)}
+.views[hidden],.hist[hidden]{display:none}
+.modos-cap{display:grid;gap:8px}
+.modo-cap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--surf);padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.modo-cap:hover{border-color:var(--acc);background:var(--acc-soft)}
+.modo-cap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.modo-cap b{font-size:16px}
+.modelo.desab{cursor:not-allowed}.modelo.desab input,.modelo.desab b{opacity:.6}
+.vols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.perfis-anexo{margin:0;padding-left:18px;font-size:13px;color:var(--mut)}
+.perfis-anexo li{margin:2px 0}
+.proc{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1200px){.proc{grid-template-columns:220px minmax(0,1fr)}.proc-meta{grid-column:1/-1}}
+@media (max-width:900px){.proc{grid-template-columns:minmax(0,1fr)}}
+.proc-cam{font-size:13px;color:var(--mut);margin:0 0 12px}
+.vol-bt .nm small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.pecas{list-style:none;margin:0;padding:0}
+.visor-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.folha{position:relative;background:var(--paper);border:1px solid var(--paper-ln);border-radius:4px;aspect-ratio:1/1.414;max-width:560px;margin:0 auto;padding:44px 40px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.folha:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.folha i{display:block;height:6px;border-radius:3px;background:var(--paper-ln)}
+.folha i:nth-of-type(3n){width:82%}
+.folha-n{position:absolute;top:14px;right:18px;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.folha-t{font-size:15px;margin-bottom:8px}
+.res-folhas{list-style:none;margin:0;padding:0}
+.res-folhas li{padding:12px 0;border-bottom:1px solid var(--line)}
+.res-folhas li:last-child{border-bottom:0}
+.res-folhas a{font-weight:700;font-size:16px}
+.trecho{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.capas{align-items:start}
+.impressao{display:flex;flex-direction:column;gap:16px;align-items:center}
+.folha-qr{background:#fff;color:#000;border:1px solid var(--line);border-radius:4px;padding:28px;width:100%;max-width:520px;aspect-ratio:1/1.414;display:flex;flex-direction:column}
+.fq-topo{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.fq-topo h3{font-size:22px;margin:6px 0 10px;color:#000}
+.fq-topo p{margin:2px 0;font-size:14px}
+.fq-org{font-size:12px;color:#4B5A78}
+.qr{width:140px;height:140px;flex:none}
+.fq-ass{margin-top:auto;font-size:10px;word-break:break-all;color:#333}
+.fq-rod{font-size:12px;color:#333;border-top:1px dashed #999;padding-top:8px;margin:8px 0 0}
+.conf{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.conf{grid-template-columns:minmax(0,1fr)}}
+.tn .nm small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.contagem{display:flex;gap:28px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r);margin:8px 0}
+.contagem .l{display:block;font-size:12px;color:var(--mut)}
+.contagem b{font-size:24px;font-variant-numeric:tabular-nums}
+.contagem.confere{background:var(--ok-soft)}.contagem.diverge{background:var(--bad-soft)}.contagem.justif{background:var(--warn-soft)}
+.conf-campos input{width:100%}
+.folha.branca{align-items:center;justify-content:center;text-align:center;color:var(--mut);background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 10px,var(--surf2) 10px,var(--surf2) 20px)}
+.folha-planta{flex:1;border:2px dashed var(--paper-ln);border-radius:4px;background:linear-gradient(90deg,transparent 49%,var(--paper-ln) 50%,transparent 51%),linear-gradient(transparent 49%,var(--paper-ln) 50%,transparent 51%)}
 .tn.sub{padding-left:22px;font-size:14px;border-inline-start:1px solid var(--line);margin-inline-start:12px;width:calc(100% - 12px)}
 .tn.sub,.tn.sub2{border-radius:0 4px 4px 0}
 .tn.sub2{padding-left:16px;font-size:13.5px;border-inline-start:1px solid var(--line);margin-inline-start:28px;width:calc(100% - 28px);min-height:32px}
@@ -356,6 +428,7 @@ dialog h2{font-size:21px}
 @media(max-width:1280px){.ex{grid-template-columns:264px minmax(0,1fr)}.pv{display:none}}
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g21,.doc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
+.menu-tab{right:0;border-radius:12px 0 0 12px}
 .aside-in{position:static;max-height:none;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}.aside-in>nav{grid-column:1/-1}
 nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}nav a{white-space:nowrap;flex:none}
 .brand{display:block;background:none;padding:0;margin:0}.brand .brand-full{display:none}.brand .brand-sym{display:block}.muni{margin:0;padding:6px 10px;min-height:44px;font-size:14px}.muni span{display:inline;margin-right:6px}
@@ -369,7 +442,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .side,.pv,.res{height:calc(100vh - 92px - var(--demo-h))}
 .res{display:flex;flex-direction:column}
 .res .vl{flex:1 1 auto;min-height:0;height:auto}
-.ex:fullscreen .side,.ex:fullscreen .pv,.ex:fullscreen .res{height:calc(100vh - 32px)}
+#view:fullscreen .ex .side,#view:fullscreen .ex .pv,#view:fullscreen .ex .res{height:calc(100vh - 100px)}
 @media(max-width:900px){.side,.pv,.res{height:auto;max-height:none}.res .vl{flex:none;height:max(440px,calc(100vh - 430px))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -420,6 +493,7 @@ const fmt=n=>Number(n).toLocaleString('pt-BR');
 const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const ic={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  files:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2-3h14l2 3M9 12h6"/>',
  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
@@ -476,6 +550,20 @@ const SIGS=[['p','Público'],['r','Restrito'],['s','Sigiloso']];
  Tudo dentro de SERVIDOR representa o que o Laravel fará no servidor. A interface (resto do arquivo)
  nunca enxerga a lista completa: recebe só o que a policy do perfil libera, já filtrado na consulta.
  Num arquivo único isto é só uma simulação: não protege nada de verdade, apenas mostra o contrato. */
+/* ---- Normalização da busca (seção 11): sem acento, sem caixa e tolerante a erros comuns de OCR ----
+ Os dois lados passam pela mesma troca (rn→m, cl→d, 0→o, 1→l, 5→s), então "C0ntrato" acha "contrato".
+ Palavra de 5 letras ou mais aceita uma letra trocada; palavra curta casa pelo começo (plural). */
+const semAcento=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const normOCR=s=>semAcento(s).replace(/rn/g,'m').replace(/cl/g,'d').replace(/0/g,'o').replace(/1/g,'l').replace(/5/g,'s');
+const PARADAS=new Set(['de','da','do','das','dos','e','a','o','as','os','em','no','na','para','por','com','um','uma']);
+const termosBusca=q=>[...new Set(normOCR(q).split(/[^a-z0-9\/]+/).filter(w=>w&&!PARADAS.has(w)))];
+const umaTroca=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+ return d+(a.length-i)+(b.length-j)<=1};
+const casaPalavra=(palavra,termo)=>{const p=normOCR(palavra).replace(/[^a-z0-9\/]/g,'');if(!p)return false;
+ return p===termo||(termo.length>=3&&p.startsWith(termo))||(termo.length>=5&&umaTroca(p,termo))};
+/* Destaca no texto as palavras que casam com algum termo; o resto é escapado. */
+const realca=(texto,termos)=>String(texto).split(/(\s+)/).map(w=>/\S/.test(w)&&termos.some(t=>casaPalavra(w,t))?'<mark>'+esc(w)+'</mark>':esc(w)).join('');
 const SERVIDOR=(()=>{
 const N_TOTAL=12480;
 const DOCS=(()=>{let s=20261124;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -612,7 +700,83 @@ const agora=()=>'2026-11-24T'+new Date().toTimeString().slice(0,8);
  if(vaz.length)console.error('AUTOTESTE FALHOU: '+vaz.length+' documentos protegidos chegariam à exportação');else console.info('Autoteste de exportação: nenhum sigiloso, restrito ou dado pessoal chega aos destinos de exportação.');
  const semRep=DOCS.filter(d=>protegido(d)&&!naReplica(d)).length;
  if(semRep)console.error('AUTOTESTE FALHOU: '+semRep+' sigilosos ou com dado pessoal sem réplica');else console.info('Autoteste de réplica: todo sigiloso ou com dado pessoal tem principal e réplica.')}
+/* ---- Processos e dossiês (D3, D4; especificação, seção 4) ----
+ Dossiê › volumes (cada um é um PDF/A, nível certificado e imutável) › peças (índice) › páginas (folha e lado).
+ A numeração segue o papel: verso em branco é registrado sem imagem e não pula numeração; planta entra na posição original.
+ Laravel: dossies, volumes, pecas, paginas e juntadas, com a mesma policy dos documentos aplicada na consulta. */
+const hashSimulado=s=>{let h=2166136261,o='';for(let r=0;r<8;r++){for(const c of s+'#'+r){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}o+=h.toString(16).padStart(8,'0')}return o};
+const PROCS=[
+ {id:'PA-0123-2014',numero:'0123/2014',sec:SECS[5],k:'CT',sig:'r',interessado:'Construtora Fictícia Norte Ltda.',assunto:'Reforma da Escola Municipal Dom Pedro II',ano:2014,
+  vols:[{n:1,de:1,ate:230,lidas:230,st:'certificado',lote:'L-0402',dig:'2026-10-14',resp:'Ana Pereira',pecas:[['Autuação',1,1],['Requerimento da secretaria',2,4],['Projeto básico',5,38],['Planta baixa da escola',39,39,'planta'],['Parecer jurídico',40,47],['Edital de licitação',48,110],['Propostas recebidas',111,200],['Ata de julgamento',201,230]]},
+   {n:2,de:231,ate:430,lidas:200,st:'certificado',lote:'L-0402',dig:'2026-10-15',resp:'Ana Pereira',pecas:[['Contrato nº 14/2014',231,260],['Ordens de serviço',261,300],['Medições da obra',301,420],['Termo de recebimento definitivo',421,430]]},
+   {n:3,de:431,ate:445,lidas:15,st:'certificado',lote:'L-0405',dig:'2026-10-20',resp:'Davi Lima',juntada:{data:'2016-03-02',motivo:'Termo aditivo de prazo'},pecas:[['Termo aditivo nº 1',431,445]]}]},
+ {id:'PA-0310-2017',numero:'0310/2017',sec:SECS[4],k:'CT',sig:'r',interessado:'Distribuidora Fictícia de Alimentos Ltda.',assunto:'Contratação de merenda escolar',ano:2017,
+  vols:[{n:1,de:1,ate:150,lidas:150,st:'certificado',lote:'L-0413',dig:'2026-11-03',resp:'Rita Moraes',pecas:[['Autuação',1,1],['Termo de referência',2,20],['Pesquisa de preços',21,45],['Parecer jurídico',46,52],['Contrato nº 31/2017',53,80],['Notas fiscais e atestos',81,150]]}]},
+ {id:'PA-0458-2019',numero:'0458/2019',sec:SECS[8],k:'AL',sig:'p',interessado:'José Fictício Ribeiro',assunto:'Alvará de construção residencial, Rua das Palmeiras',ano:2019,
+  vols:[{n:1,de:1,ate:86,lidas:85,st:'em_conferencia',lote:'L-0417',dig:'2026-11-22',resp:'Ana Pereira',pecas:[['Requerimento',1,3],['Documentos do imóvel',4,20],['Planta de situação',21,21,'planta'],['Planta baixa',22,22,'planta'],['Memorial descritivo',23,40],['Parecer técnico',41,60],['Alvará expedido',61,86]]}]},
+ {id:'PA-0077-2012',numero:'0077/2012',sec:SECS[3],k:'PO',sig:'s',interessado:'Servidor fictício, matrícula 0000',assunto:'Processo administrativo disciplinar',ano:2012,
+  vols:[{n:1,de:1,ate:120,lidas:120,st:'certificado',lote:'L-0399',dig:'2026-09-30',resp:'Rita Moraes',pecas:[['Portaria de instauração',1,2],['Termos de depoimento',3,60],['Relatório da comissão',61,100],['Decisão',101,120]]}]},
+ {id:'PA-0512-2020',numero:'0512/2020',sec:SECS[7],k:'CB',sig:'r',interessado:'Ana Fictícia dos Santos',assunto:'Concessão de benefício eventual',ano:2020,
+  vols:[{n:1,de:1,ate:40,lidas:40,st:'em_conferencia',lote:'L-0416',dig:'2026-11-23',resp:'Davi Lima',pecas:[['Requerimento',1,2],['Documentos pessoais',3,15],['Parecer social',16,30],['Decisão',31,40]]}]}];
+PROCS.forEach(p=>p.vols.forEach(v=>{if(v.st==='certificado')v.hash=hashSimulado(p.id+'/'+v.n)}));
+function paginasDoVolume(p,v){const out=[];let ordem=0;const ultima=v.de+v.lidas-1;
+ for(let f=v.de;f<=Math.min(v.ate,ultima);f++){const pc=v.pecas.find(x=>f>=x[1]&&f<=x[2])||['',0,0];const planta=pc[3]==='planta';
+  ordem++;out.push({folha:f,lado:'frente',ordem,branco:false,perfil:planta?'planta':'txt-pb',conf:planta?null:(86+(f*37)%13)/100,texto:planta?'':`${f%11===0?pc[0].replace('o','0'):pc[0]}. Processo ${p.numero}: ${p.assunto}. Interessado: ${p.interessado}. Folha ${f}.`});
+  if(planta)continue;
+  if(f%9===0){ordem++;out.push({folha:f,lado:'verso',ordem,branco:false,perfil:'txt-pb',conf:0.9,texto:`${pc[0]} (continuação). Processo ${p.numero}. Folha ${f}, verso.`})}
+  else if(f%5===0)out.push({folha:f,lado:'verso',ordem:null,branco:true,perfil:null,conf:null,texto:''})}
+ return out}
+/* ---- Conferência (seção 7, passos 6, 8 e 9; seção 10, regra 5) ----
+ Folhas declaradas × lidas: diferença bloqueia a certificação até alguém justificar.
+ Campos sugeridos pelas regras do órgão e pelo OCR, com confiança; abaixo do limite, vai marcado para conferir. */
+const camposSugeridos=(p,v)=>{const t=TIPOS.find(x=>x.k===p.k);return [
+ {k:'titulo',n:'Título',v:'Processo '+p.numero+', volume '+v.n,conf:0.98,orig:'Capa de processo (QR)'},
+ {k:'assunto',n:'Assunto',v:p.assunto,conf:0.93,orig:'OCR da autuação'},
+ {k:'autor',n:'Autor',v:p.sec,conf:0.97,orig:'Regras do órgão'},
+ {k:'interessado',n:'Interessado',v:p.interessado,conf:0.88,orig:'OCR da autuação'},
+ {k:'data',n:'Data de produção do original',v:'03/'+p.ano,conf:0.72,orig:'OCR da autuação'},
+ {k:'tipo',n:'Tipo documental',v:'Processo administrativo ('+t.n.toLowerCase()+')',conf:0.81,orig:'Regras do órgão'}]};
+const volDe=(id,n)=>{const p=PROCS.find(x=>x.id===id);return p&&pode(p)?p.vols.find(x=>x.n===n)||null:null};
+const resumoProc=p=>({id:p.id,numero:p.numero,sec:p.sec,k:p.k,sig:p.sig,interessado:p.interessado,assunto:p.assunto,ano:p.ano,vols:p.vols.length,
+ folhas:p.vols.reduce((a,v)=>a+(v.ate-v.de+1),0),st:p.vols.every(v=>v.st==='certificado')?'certificado':'pendente'});
 return {
+ /* POST /qr/assinar: a chave HMAC fica só no servidor (aqui, uma chave de demonstração). */
+ assinarQR:async payload=>{const enc=new TextEncoder(),json=JSON.stringify(payload);
+  const k=await crypto.subtle.importKey('raw',enc.encode('acervium-demo-chave-qr'),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(json)));
+  const b64=btoa(String.fromCharCode(...enc.encode(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'acv1.'+b64+'.'+[...sig.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('')},
+ /* GET /busca/folhas?q=&secretaria=&ano=: a policy entra antes de casar o texto (seção 10, regra 9).
+    Cada resultado é uma folha: processo, volume, folha e lado, com o trecho do OCR. */
+ buscarFolhas:(q,filtro,lim)=>{const termos=termosBusca(q);if(!termos.length)return {termos,folhas:[],total:0};const out=[];let total=0;
+  PROCS.filter(p=>pode(p)&&(!filtro.sec||p.sec===filtro.sec)&&(!filtro.ano||p.ano===+filtro.ano)).forEach(p=>p.vols.forEach(v=>paginasDoVolume(p,v).forEach(g=>{
+   if(!g.texto)return;const ws=g.texto.split(/\s+/);if(!termos.every(t=>ws.some(w=>casaPalavra(w,t))))return;
+   total++;if(out.length<lim){const pc=v.pecas.find(x=>g.folha>=x[1]&&g.folha<=x[2]);
+    out.push({proc:p.id,numero:p.numero,sec:p.sec,sig:p.sig,vol:v.n,folha:g.folha,lado:g.lado,peca:pc?pc[0]:'',texto:g.texto})}})));
+  return {termos,folhas:out,total}},
+ /* GET /conferencia: volumes em conferência ou aprovados, só dos processos que o perfil pode ver. */
+ fila:()=>{const out=[];PROCS.filter(pode).forEach(p=>p.vols.forEach(v=>{if(v.st!=='em_conferencia'&&v.st!=='aprovado')return;
+  out.push(structuredClone({proc:p.id,numero:p.numero,assunto:p.assunto,sec:p.sec,sig:p.sig,vol:v.n,de:v.de,ate:v.ate,dec:v.ate-v.de+1,lidas:v.lidas,st:v.st,justificativa:v.justificativa||null,campos:v.campos||camposSugeridos(p,v)}))}));return out},
+ /* POST /volumes/{id}/justificativa: registra quem justificou a diferença de folhas. */
+ justificar:(id,n,motivo,quem)=>{const v=volDe(id,n);if(!v)return {status:404};const m=String(motivo||'').trim();
+  if(m.length<10)return {status:422,erro:'Descreva a diferença com pelo menos 10 caracteres.'};v.justificativa={motivo:m,quem,data:new Date().toISOString()};return {status:200}},
+ /* POST /volumes/{id}/aprovar: só com contagem conferida (ou justificada) e nenhum campo vazio. */
+ aprovar:(id,n,campos)=>{const v=volDe(id,n);if(!v)return {status:404};
+  if(v.lidas!==v.ate-v.de+1&&!v.justificativa)return {status:409,erro:'As folhas declaradas e lidas não batem e não há justificativa.'};
+  if(!Array.isArray(campos)||campos.some(c=>!String(c.v||'').trim()))return {status:422,erro:'Há campo vazio. Volume não certifica com metadado vazio.'};
+  v.campos=campos;v.st='aprovado';return {status:200}},
+ /* POST /volumes/{id}/certificar: hash, assinatura ICP-Brasil (PAdES) e carimbo do tempo; depois o PDF não muda. */
+ certificarVolume:(id,n)=>{const v=volDe(id,n);if(!v)return {status:404};if(v.st!=='aprovado')return {status:409,erro:'O volume precisa ser aprovado na conferência.'};
+  v.st='certificado';v.hash=hashSimulado(id+'/'+n);return {status:200,hash:v.hash}},
+ /* GET /processos e GET /processos/{id}: mesma policy dos documentos; sem acesso = 404 igual a inexistente. */
+ processos:()=>PROCS.filter(pode).map(p=>structuredClone(resumoProc(p))),
+ processo:id=>{const p=PROCS.find(x=>x.id===id);return p&&pode(p)?{status:200,p:structuredClone(p)}:{status:404}},
+ /* GET /processos/{id}/volumes/{n}/paginas: folha, lado, perfil do Anexo I, texto e confiança do OCR. */
+ paginas:(id,n)=>{const p=PROCS.find(x=>x.id===id);const v=p&&pode(p)&&p.vols.find(x=>x.n===n);return v?{status:200,paginas:paginasDoVolume(p,v)}:{status:404}},
+ /* POST /processos/{id}/juntadas: cria volume novo; nunca altera um volume já certificado (D4). */
+ juntar:(id,motivo,folhas)=>{const p=PROCS.find(x=>x.id===id);if(!p||!pode(p))return {status:404};const u=p.vols[p.vols.length-1];
+  const v={n:u.n+1,de:u.ate+1,ate:u.ate+folhas,lidas:0,st:'capturado',juntada:{data:new Date().toISOString().slice(0,10),motivo},pecas:[['Juntada: '+motivo,u.ate+1,u.ate+folhas]]};
+  p.vols.push(v);return {status:201,vol:structuredClone(v)}},
  sessao:()=>({k:perfil,...PERFIS[perfil],nome:SESSAO.nome,papel:SESSAO.papel,ini:iniciais(SESSAO.nome)}),
  /* GET /documentos: o filtro de acesso vai dentro da consulta (WHERE), nunca depois. */
  listar:()=>DOCS.filter(pode).map(dto),
@@ -672,17 +836,40 @@ carregar();
 const SESS=()=>SERVIDOR.sessao();
 const podeNivel=k=>SESS().niveis.includes(k);
 
-const ETAPAS=[['preparacao','Preparação'],['captura','Captura'],['ia','Leitura e IA'],['conferencia','Conferência'],['certificacao','Certificação'],['concluido','Concluído']];
+const ETAPAS=[['preparacao','Preparação'],['captura','Captura'],['ocr','OCR'],['conferencia','Conferência'],['certificacao','Certificação'],['concluido','Concluído']];
+/* ---- Captura (especificação, seção 5) ----
+ Caixa e lote são unidades de TRABALHO (D3): a caixa é a origem física do papel; o destino no acervo é
+ secretaria › série › processo/dossiê. O modo de separação é escolhido na abertura do lote e não muda depois. */
+const MODULOS={ia:false}; /* módulos opcionais de IA, desligados por padrão (D2, seção 3.8) */
+const MODOS_SEP={separadores:'Com separadores QR',ia:'Organizado pela IA'};
+/* Decreto 10.278, Anexo I: o perfil vem do tipo documental e fica registrado em cada página. */
+const PERFIS_IMG=[
+ ['txt-pb','Texto impresso P&B sem ilustração','300 dpi, monocromático, PDF/A'],
+ ['txt-pb-il','Texto impresso P&B com ilustração','300 dpi, escala de cinza, PDF/A'],
+ ['txt-cor','Texto impresso colorido','300 dpi, RGB, PDF/A'],
+ ['man-pb','Manuscrito P&B','300 dpi, escala de cinza, PDF/A'],
+ ['man-cor','Manuscrito colorido','300 dpi, RGB, PDF/A'],
+ ['foto','Fotografias e cartazes','300 dpi, RGB, PNG'],
+ ['planta','Plantas e mapas','600 dpi, monocromático, PNG']];
+const perfilDoTipo=t=>t&&(t.k==='MA'||t.k==='AT')?'man-pb':'txt-pb';
+const OPERADORES=['Ana Pereira','Davi Lima','Rita Moraes'];
+const ESTACOES=['Estação de digitalização 1','Estação de digitalização 2','Estação offline (Saúde)'];
+/* Regras de arquivamento automático (seção 3.6): palavra no nome do arquivo → tipo documental (e a série dele). */
+const REGRAS_ARQ=[[/contrato/i,'CT'],[/empenho/i,'NE'],[/portaria/i,'PO'],[/decreto/i,'DE'],[/folha|holerite/i,'FP'],[/alvar/i,'AL'],[/matr[ií]cula/i,'MA'],[/prontu/i,'PR'],[/(^|[^a-z])ata([^a-z]|$)/i,'AT'],[/benef/i,'CB'],[/parecer/i,'PJ'],[/auditoria/i,'RA'],[/licen[çc]a/i,'LA'],[/produtor/i,'CP']];
+const clsCod=ti=>TIPOS[ti].cls.split(' ')[0];
+const destCurto=l=>l.ti==null||l.ti<0?'':`${SIGLA[l.sec]} › ${clsCod(l.ti)}${l.anos?' · '+l.anos:''}`;
 let LOTES=[
- {id:'L-0418',sec:'Secretaria Municipal de Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.'},
- {id:'L-0417',sec:'Secretaria Municipal de Infraestrutura e Obras',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.'},
- {id:'L-0416',sec:'Secretaria Municipal de Educação, Ciência e Tecnologia',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.'},
- {id:'L-0415',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Notas de empenho 2018',pg:1840,et:'ia',op:'Rita M.'},
- {id:'L-0414',sec:'Secretaria Municipal de Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14},
- {id:'L-0413',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.'},
- {id:'L-0412',sec:'Secretaria Municipal de Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.'},
- {id:'L-0411',sec:'Secretaria Municipal de Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.'},
- {id:'L-0410',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.'}];
+ {id:'L-0418',sec:'Secretaria Municipal de Saúde',tipo:'Prontuários de servidores 2016',pg:960,et:'preparacao',op:'Davi L.',k:'PR',ano:'2016'},
+ {id:'L-0417',sec:'Secretaria Municipal de Infraestrutura e Obras',tipo:'Alvarás de construção 2019',pg:1120,et:'captura',op:'Ana P.',k:'AL',ano:'2019'},
+ {id:'L-0416',sec:'Secretaria Municipal de Educação, Ciência e Tecnologia',tipo:'Fichas de matrícula 2015',pg:2340,et:'captura',op:'Davi L.',k:'MA',ano:'2015'},
+ {id:'L-0415',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Notas de empenho 2018',pg:1840,et:'ocr',op:'Rita M.',k:'NE',ano:'2018'},
+ {id:'L-0414',sec:'Secretaria Municipal de Administração',tipo:'Portarias 2012–2014',pg:610,et:'conferencia',op:'Ana P.',flag:'14 páginas abaixo de 300 dpi',bad:14,k:'PO',ano:'2012–2014'},
+ {id:'L-0413',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Contratos 2017',pg:780,et:'conferencia',op:'Rita M.',k:'CT',ano:'2017'},
+ {id:'L-0412',sec:'Secretaria Municipal de Administração',tipo:'Decretos 2010–2011',pg:430,et:'certificacao',op:'Rita M.',k:'DE',ano:'2010–2011'},
+ {id:'L-0411',sec:'Secretaria Municipal de Assistência Social',tipo:'Cadastros de benefícios 2014',pg:1290,et:'concluido',op:'Davi L.',k:'CB',ano:'2014'},
+ {id:'L-0410',sec:'Secretaria Municipal de Finanças e Tributação',tipo:'Folhas de pagamento 2013',pg:2210,et:'concluido',op:'Ana P.',k:'FP',ano:'2013'}];
+LOTES.forEach((l,i)=>{l.natureza='lote';l.ti=TIPOS.findIndex(t=>t.k===l.k);l.anos=l.ano;l.modo='separadores';
+ l.caixa='CX-'+'ABCD'[i%4]+String(3+i*5).padStart(3,'0')+'-ROS';l.perfil=perfilDoTipo(TIPOS[l.ti])});
 const PROV=[
  {k:'acervium',ab:'AN',n:'Acervium Nuvem',c:'#005EC7',t:'s3',d:'Armazenamento padrão, em datacenter no Brasil.',br:1,worm:1,on:1,role:'principal'},
  {k:'s3c',ab:'S3',n:'S3 compatível no Brasil',c:'#4B5A78',t:'s3',d:'Magalu Cloud, MinIO ou outro provedor com API S3 e bloqueio de objetos.',br:1,worm:1,on:1,role:'replica'},
@@ -699,7 +886,7 @@ let USERS=[['Rita Moraes','Gestora de arquivo','Todas',1,'agora'],['Ana Pereira'
 let LAI=[{p:'LAI-2026-0091',q:'Cópia do contrato de iluminação pública de 2019',d:16,t:20,e:'Localizado, aguardando tarja'},{p:'LAI-2026-0093',q:'Lista de servidores nomeados em 2013',d:8,t:20,e:'Em busca'},{p:'LAI-2026-0089',q:'Planta do loteamento Jardim Esperança',d:27,t:30,e:'Prorrogado com justificativa'},{p:'LAI-2026-0085',q:'Despesas com combustível em 2025',d:20,t:20,e:'Respondido'},{p:'LAI-2026-0081',q:'Prontuário médico de servidor',d:20,t:20,e:'Negado: informação pessoal (art. 31)',rec:1}];
 let LINKS=[{a:'Paula Reis — TCE-MA',v:'gov.br ouro',esc:'Pacote TCE-2026-14 · 312 documentos',exp:'em 46 horas'},{a:'Promotoria de Justiça — MP-MA',v:'gov.br prata',esc:'Pacote MP-2026-03 · 28 documentos',exp:'em 5 dias'}];
 /* Registro de auditoria (simulação). Cada linha: [quando, quem, ação, alvo, IP]. As ações são as opções do filtro. */
-const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação'];
+const AUD_ACOES=['Login','Visualizou documento','Negou acesso','Exportação','Alteração de sigilo','Certificação','Mudança de configuração','Juntada','Justificativa de contagem','Aprovação na conferência'];
 const AUD=[['24/11 00:41','Rita Moraes','Certificação','L-0412 · 430 páginas','10.20.4.11'],['23/11 22:15','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 17:08','Ana Pereira','Login','Estação de digitalização 2','10.20.4.23'],['23/11 16:55','Paula Reis (TCE-MA)','Visualizou documento','ROS-7K2Q-9F3A · pacote TCE-2026-14','187.22.40.9'],['23/11 16:30','João Sousa','Negou acesso','ROS-4D1X-LM8Q · sigiloso','10.20.7.5'],['23/11 15:20','Exportador (SFTP)','Login','Servidor próprio · conta de serviço','10.30.0.2'],['23/11 11:02','Davi Lima','Login','Estação offline da Saúde','10.20.5.14'],['22/11 17:40','Rita Moraes','Exportação','Pacote TCE-2026-14 · 312 documentos','10.20.4.11'],['22/11 09:47','Carlos Mendes','Alteração de sigilo','LE-2026/07 · pedido de revisão de 38 caixas','10.20.4.30'],['22/11 09:12','Márcia Lopes','Negou acesso','LAI-2026-0081 · informação pessoal (art. 31)','10.20.9.2'],['21/11 08:13','Suporte Acervium','Login','Acesso técnico autorizado · chamado 2211','177.45.12.8'],['21/11 08:02','Rita Moraes','Login','Painel do gestor','10.20.4.11'],['20/11 14:26','Paula Reis (TCE-MA)','Login','Pacote TCE-2026-14 · gov.br ouro','187.22.40.9'],['20/11 10:03','Ana Pereira','Visualizou documento','L-0414 · prévia da página 1','10.20.4.23'],['19/11 16:48','Márcia Lopes','Visualizou documento','LAI-2026-0091 · cópia do contrato','10.20.9.2']];
 /* Avisos (Painel e sino). prazo: texto com dias restantes, quando houver. */
 const ALERTAS=()=>[
@@ -731,7 +918,10 @@ const closeModal=()=>{dlg.close()};
 dlg.addEventListener('close',()=>{if(opener){const el=document.querySelector(`[data-fk="${CSS.escape(opener)}"]`);el&&el.focus()}});
 dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.closest('a')){closeModal();return}if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 const copy=txt=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado para a área de transferência'),()=>toast('Não foi possível copiar: selecione o texto e copie manualmente'))}catch(_){toast('Não foi possível copiar: selecione o texto e copie manualmente')}};
-const fieldErr=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');box.id=box.id||'e'+Math.random().toString(36).slice(2);inp.setAttribute('aria-describedby',box.id);box.innerHTML=`<p class="err" role="alert">${esc(msg)}</p>`;inp.focus()};
+const fieldErr=(inp,box,msg)=>{inp.setAttribute('aria-invalid','true');box.id=box.id||'e'+Math.random().toString(36).slice(2);
+ const ids=(inp.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!==box.id);inp.setAttribute('aria-describedby',[...ids,box.id].join(' '));
+ box.innerHTML=`<p class="err" role="alert">${esc(msg)}</p>`;
+ inp.addEventListener('input',()=>{inp.removeAttribute('aria-invalid');inp.setAttribute('aria-describedby',ids.join(' '));box.textContent=''},{once:true});inp.focus()};
 const randKey=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
 const ph=(t,p,act='')=>`<div class="ph"><div><h1 tabindex="-1">${t}</h1>${p?`<p>${p}</p>`:''}</div>${act}</div>`;
 const stTag=s=>({cert:'<span class="tag ok">✓ Certificado</span>',conf:'<span class="tag blue">Em conferência</span>',leg:'<span class="tag warn" title="Importado de digitalização antiga, sem certificação">Legado</span>',tarj:'<span class="tag ia">Aguardando tarja</span>'})[s];
@@ -755,14 +945,28 @@ function compute(){BASE=VIS.filter(d=>passBase(d));F=EX.year?BASE.filter(d=>d.an
 const count=(arr,f)=>{const m={};arr.forEach(d=>{const k=f(d);m[k]=(m[k]||0)+1});return m};
 /* Conta ignorando níveis da árvore abaixo do informado, para os irmãos continuarem visíveis. */
 function semNivel(campos,fn){const g=campos.map(c=>EX[c]);campos.forEach(c=>EX[c]=null);try{return fn()}finally{campos.forEach((c,i)=>EX[c]=g[i])}}
-function sideHTML(){const anoOk=d=>!EX.year||d.ano===EX.year;
- const bySec=semNivel(['sec','cls','cx'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.sec));
- const clsOf=EX.sec?semNivel(['cls','cx'],()=>count(VIS.filter(d=>d.sec===EX.sec&&passBase(d)&&anoOk(d)),d=>d.cls)):{};
- const cxOf=EX.cls?semNivel(['cx'],()=>{const m={};VIS.forEach(d=>{if(d.sec!==EX.sec||d.cls!==EX.cls||!passBase(d)||!anoOk(d))return;const b=m[d.cx]||(m[d.cx]={n:0,a0:9999,a1:0});b.n++;b.a0=Math.min(b.a0,d.ano);b.a1=Math.max(b.a1,d.ano)});return m}):{};
+/* Navegação do Acervo segundo o modelo do órgão (D1). Caixa não é nível do acervo (D3): o original
+ continua localizável pela caixa física, mas a árvore é Secretaria, Série e Ano. */
+function orgNavHTML(){const anoOk=d=>!EX.year||d.ano===EX.year;
+ if(ORG.modelo==='metadata'){
+  const bySec=semNivel(['sec'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.sec));
+  const byCls=semNivel(['cls'],()=>count(VIS.filter(d=>passBase(d)&&anoOk(d)),d=>d.cls));
+  return `<h2 class="h3" id="hSec">Secretaria</h2><div role="group" aria-labelledby="hSec">${SECS.filter(s=>bySec[s]||EX.sec===s).map(s=>`<button class="tn" data-fk="msec-${esc(s)}" data-msec="${esc(s)}" aria-pressed="${EX.sec===s}" title="${esc(s)}"><span class="sg">${SIGLA[s]}</span><span class="nm">${esc(CURTO[s])}</span><span class="c">${fmt(bySec[s]||0)}</span></button>`).join('')}</div>
+  <h2 class="h3" id="hCls">Série</h2><div role="group" aria-labelledby="hCls">${Object.keys(byCls).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(c=>`<button class="tn" data-fk="mcls-${esc(c)}" data-mcls="${esc(c)}" aria-pressed="${EX.cls===c}"><span class="nm">${esc(c)}</span><span class="c">${fmt(byCls[c])}</span></button>`).join('')}</div>`}
+ const ordem=ordemArvore(),campos=ordem.map(k=>NIVEIS[k].ex);
+ const docs=semNivel(campos.concat('cx'),()=>VIS.filter(d=>passBase(d)));
+ const algum=campos.some(c=>EX[c]!=null);
+ const classe=['fundo','sub','sub2'];
+ const rotulo=(k,v)=>k==='sec'?`<span class="sg">${SIGLA[v]}</span><span class="nm">${esc(CURTO[v])}</span>`:`<span class="nm">${esc(v)}</span>`;
+ const nivel=(i,ds)=>{if(i>=ordem.length)return '';const k=ordem[i],N_=NIVEIS[k],c=count(ds,N_.get);
+  const vs=Object.keys(c).sort((a,b)=>k==='ano'?b-a:a.localeCompare(b,'pt-BR'));
+  return vs.map(v=>{const sel=EX[N_.ex]!=null&&String(EX[N_.ex])===v;const prox=i+1<ordem.length&&EX[NIVEIS[ordem[i+1]].ex]!=null;
+   return `<button class="tn ${classe[i]}" data-fk="tn-${i}-${esc(v)}" data-tn="${i}|${esc(v)}" aria-current="${sel&&!prox}" aria-expanded="${sel}" title="${esc(k==='sec'?v:N_.n+': '+v)}">${rotulo(k,v)}<span class="c">${fmt(c[v])}</span></button>${sel?nivel(i+1,ds.filter(d=>String(N_.get(d))===v)):''}`}).join('')};
+ return `<h2 class="h3" id="hOrg">${ORG.modelo==='folders'?'Pastas':'Pastas virtuais'}<span class="org-modelo"> · ${ordem.map(k=>NIVEIS[k].n).join(' › ')}</span></h2><div role="group" aria-labelledby="hOrg" class="arvore"><button class="tn" data-fk="tn-all" data-tn="" aria-current="${!algum}">Todo o acervo<span class="c">${fmt(docs.length)}</span></button>${nivel(0,docs)}</div>`}
+function sideHTML(){
  const tC=count(VIS.filter(d=>passBase(d,'tipo')&&(!EX.year||d.ano===EX.year)),d=>d.tipo),sC=count(VIS.filter(d=>passBase(d,'st')&&(!EX.year||d.ano===EX.year)),d=>d.st),gC=count(VIS.filter(d=>passBase(d,'sig')&&(!EX.year||d.ano===EX.year)),d=>d.sig);
- return `<h2 class="h3" id="hOrg">Fundo, série e caixa</h2><div role="group" aria-labelledby="hOrg" class="arvore"><button class="tn" data-fk="sec-all" data-sec="" aria-current="${!EX.sec}">Todo o acervo<span class="c">${fmt(Object.values(bySec).reduce((a,b)=>a+b,0))}</span></button>
- ${SECS.map(s=>`<button class="tn fundo" data-fk="sec-${esc(s)}" data-sec="${esc(s)}" aria-current="${EX.sec===s&&!EX.cls}" aria-expanded="${EX.sec===s}" title="${esc(s)}"><span class="sg">${SIGLA[s]}</span><span class="nm">${esc(CURTO[s])}</span><span class="c">${fmt(bySec[s]||0)}</span></button>${EX.sec===s?Object.entries(clsOf).sort().map(([c,n])=>`<button class="tn sub" data-fk="cls-${esc(c)}" data-cls="${esc(c)}" aria-current="${EX.cls===c&&!EX.cx}" aria-expanded="${EX.cls===c}"><span class="nm">${esc(c)}</span><span class="c">${fmt(n)}</span></button>${EX.cls===c?Object.entries(cxOf).sort().map(([x,b])=>`<button class="tn sub2" data-fk="cx-${esc(x)}" data-cx="${esc(x)}" aria-current="${EX.cx===x}"><span class="nm"><span class="mono">${esc(x)}</span> <span class="hint">${b.a0===b.a1?b.a0:b.a0+'–'+b.a1}</span></span><span class="c">${fmt(b.n)}</span></button>`).join(''):''}`).join(''):''}`).join('')}</div>
- <h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
+ if(ORG.modelo==='folders')return orgNavHTML();
+ return orgNavHTML()+`<h2 class="h3" id="hTipo">Tipo documental</h2><div role="group" aria-labelledby="hTipo">${TIPOS.map(t=>`<label class="fc"><input type="checkbox" data-fk="ft-${t.k}" data-ft="${esc(t.n)}" ${EX.tipos.has(t.n)?'checked':''}><span class="cut">${esc(t.n)}</span><span class="c">${fmt(tC[t.n]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSt">Situação</h2><div role="group" aria-labelledby="hSt">${STS.map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fs-${k}" data-fs="${k}" ${EX.sts.has(k)?'checked':''}>${n}<span class="c">${fmt(sC[k]||0)}</span></label>`).join('')}</div>
  <h2 class="h3" id="hSig">Acesso</h2><div role="group" aria-labelledby="hSig">${SIGS.filter(([k])=>podeNivel(k)).map(([k,n])=>`<label class="fc"><input type="checkbox" data-fk="fg-${k}" data-fg="${k}" ${EX.sigs.has(k)?'checked':''}>${n}<span class="c">${fmt(gC[k]||0)}</span></label>`).join('')}</div>`}
 const sArr=k=>EX.sort.startsWith(k+'-')?(EX.sort.endsWith('asc')?' ▲':' ▼'):'';
@@ -775,7 +979,7 @@ function crumbsHTML(){const p=[];if(EX.sec)p.push(['sec',CURTO[EX.sec]]);if(EX.c
 const tipoOf=d=>TIPOS[d.ti];
 function rowHTML(d,idx){const s=EX.sel.has(d.i);return `<div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="vr ${idx===EX.act?'act':''}" data-idx="${idx}" style="position:absolute;left:0;right:0;top:${idx*52}px">
  <span class="ck" data-ck="${idx}" aria-hidden="true">${s?'✓':''}</span><span class="tipo" style="--tc:${tipoOf(d).c}" aria-hidden="true">${tipoOf(d).k}</span>
- <span class="ti"><b>${esc(d.t)}</b><small><span class="mono">${d.id}</span> · <span class="mono">${d.cx}</span> · ${esc(CURTO[d.sec])}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
+ <span class="ti"><b>${esc(d.t)}</b><small><span class="mono">${esc(d.id)}</span> · <span class="mono">${esc(d.cx)}</span> · ${esc(CURTO[d.sec])}</small></span><span class="cut">${esc(d.tipo)}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.ano}</span><span class="r" style="font-variant-numeric:tabular-nums">${d.pg} p.</span><span>${stTag(d.st)}</span><span>${sigTag(d.sig)}</span></div>`}
 function cardHTML(d,idx,x,y,w){const s=EX.sel.has(d.i);const t=tipoOf(d);return `<div class="gcard" style="left:${x}px;top:${y}px;width:${w}px;height:236px"><div role="option" id="opt-${idx}" aria-setsize="${F.length}" aria-posinset="${idx+1}" aria-selected="${s}" class="gc ${idx===EX.act?'act':''}" data-idx="${idx}">
  <div class="thumb"><span class="band" style="background:${t.c}"></span><i style="width:70%;margin:6px auto 10px"></i>${'<i></i>'.repeat(7)}${d.st==='cert'?'<span class="ms" aria-hidden="true">✓</span>':''}<span class="ck gck" data-ck="${idx}" aria-hidden="true" style="background:${s?'var(--acc)':'var(--surf)'};color:#fff">${s?'✓':''}</span></div>
  <div><b>${esc(d.t)}</b><small>${d.ano} · ${d.pg} p. · ${esc(d.tipo)}</small></div></div></div>`}
@@ -794,9 +998,11 @@ function pvHTML(){const d=F[EX.act];if(!d)return `<div class="empty">Selecione u
  ${d.st==='leg'?'<p class="hint">Importado de PDF antigo. Para valer como o original, redigitalize pelo fluxo com certificação.</p>':''}
  <div class="row"><button class="btn p sm" data-fk="open-pv" data-open="${EX.act}">Abrir documento</button><button class="btn sm" data-fk="sel-pv" data-ck="${EX.act}">${EX.sel.has(d.i)?'Tirar da seleção':'Selecionar'}</button></div>`}
 function bulkHTML(){if(!EX.sel.size)return '';return `<div class="bulk" role="region" aria-label="Ações para os selecionados"><b>${fmt(EX.sel.size)} selecionados</b><span class="sp"></span><button class="btn sm" data-fk="b-pac" data-bulk="pacote">Incluir em pacote de auditoria</button><button class="btn sm" data-fk="b-exp" data-bulk="exportar">Exportar PDF/A + manifesto</button><button class="btn sm" data-fk="b-sig" data-bulk="sigilo">Alterar acesso</button><button class="btn sm" data-fk="b-clr" data-bulk="limpar">Limpar seleção</button></div>`}
-const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos por fundo, série, caixa, ano e situação. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a><a class="btn p" href="#digitalizacao">Novo lote</a><button class="btn sm" id="fsPv" data-fk="fsPv">Tela cheia</button></div>`)+
- `<div class="views" role="group" aria-label="Visões salvas">${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
- <div class="hist" id="hist">${histHTML()}</div>
+/* Abas do Acervo (Documentos | Processos): o usuário procura um papel do arquivo sem precisar saber de antemão se é processo. */
+const abasAcervo=cur=>`<nav class="abas" aria-label="O que ver no acervo">${[['acervo','Documentos'],['processos','Processos']].filter(([k])=>telaPermitida(k)).map(([k,n])=>`<a href="#${k}" data-fk="aba-${k}"${k===cur?' aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+const V_ACERVO=()=>{compute();return ph('Acervo','Explore os '+fmt(N)+' documentos '+({folders:'pelas pastas Secretaria › Série › Ano',metadata:'por filtros de secretaria, série, tipo, ano e situação',hybrid:'por pastas virtuais e filtros'})[ORG.modelo]+'. Use as setas para navegar, Espaço para selecionar e Enter para abrir.',`<div class="row"><a class="btn" href="#implantacao">Importar documentos</a>${telaPermitida('digitalizacao')?'<button class="btn p" id="capturar2" data-fk="capturar2">Capturar</button>':''}<button class="btn sm" id="fsPv" data-fk="fsPv" aria-pressed="${telaCheia()}">${telaCheia()?'Sair da tela cheia':'Tela cheia'}</button></div>`)+
+ abasAcervo('acervo')+`<p class="org-modelo">Organização: <b>${NOME_MODELO[ORG.modelo]}</b>${telaPermitida('configuracoes')?' · <a href="#configuracoes" data-fk="orgLink">mudar em Configurações</a>':''}</p><div class="views" role="group" aria-label="Visões salvas"${ORG.modelo==='folders'?' hidden':''}>${SAVED.filter(s=>!s[2].sigs||s[2].sigs.every(podeNivel)).map(([k,n])=>`<button class="chipb" data-fk="sv-${k}" data-saved="${k}" aria-pressed="${EX.vw===k}">${n}</button>`).join('')}</div>
+ <div class="hist" id="hist"${ORG.modelo==='folders'?' hidden':''}>${histHTML()}</div>
  <div class="ex"><div class="side ${EX.side?'open':''}" id="side">${sideHTML()}</div>
  <section class="res" aria-label="Resultados"><div class="tb"><button class="btn sm ftoggle" data-fk="ftog" id="ftog" aria-expanded="${EX.side}" aria-controls="side">Filtros</button>
   <div class="fq"><label for="exq" class="sr">Filtrar por título, identificador ou caixa</label><input id="exq" placeholder="Filtrar por título, identificador ou caixa" value="${esc(EX.q)}" autocomplete="off"></div>
@@ -823,9 +1029,12 @@ function toggleSel(idx){const d=F[idx];if(!d)return;EX.sel.has(d.i)?EX.sel.delet
 /* Guarda só o identificador: cada exibição pede o documento de novo ao servidor, que reaplica a policy. */
 let curId=null;
 function openDoc(idx){if(F[idx])curId=F[idx].id;location.hash='documento'}
-function fsPv(){const el=$('.ex');if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}
+/* Tela cheia do Acervo: vale para a área de conteúdo, então continua ao abrir o documento e ao voltar ao acervo. */
+const telaCheia=()=>document.fullscreenElement?.id==='view';
+function fsPv(){const el=$('#view');if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}
  if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Este navegador não permitiu a tela cheia.'))}
-document.addEventListener('keydown',e=>{const fs=document.fullscreenElement;if(!fs||!fs.classList.contains('ex'))return;if(e.target.closest&&e.target.closest('#vl'))return;
+document.addEventListener('fullscreenchange',()=>{if(curRoute==='acervo'||curRoute==='documento')render();toast(telaCheia()?'Tela cheia. Esc ou o botão Sair da tela cheia volta ao normal.':'Saiu da tela cheia.')});
+document.addEventListener('keydown',e=>{if(!telaCheia()||curRoute!=='acervo')return;if(e.target.closest&&e.target.closest('#vl'))return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const a=Math.min(Math.max(EX.act+(e.key==='ArrowRight'?1:-1),0),F.length-1);setAct(a,true)}});
 function setMenu(off){const app=document.querySelector('.app');if(app)app.classList.toggle('menu-off',off);
  const t=$('#menuTog'),s=$('#menuShow');if(t)t.setAttribute('aria-expanded',String(!off));if(s)s.hidden=!off;
@@ -890,18 +1099,18 @@ async function handleFiles(files){const out=$('#impOut');for(const f of files){l
   const dup=IMPORTED.find(x=>x.hash===hash&&hash!=='—');IMPORTED.push({n:f.name,s:f.size,hash,dup:!!dup,extra,csv:/\.csv$/i.test(f.name)})}catch(e){IMPORTED.push({n:f.name,s:f.size,hash:'erro',err:1})}}
  out.innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th>Situação</th></tr></thead><tbody>${IMPORTED.map(x=>`<tr><td>${esc(x.n)}${x.extra?`<br><span class="hint">${x.extra}</span>`:''}</td><td class="r">${fmt(Math.ceil(x.s/1024))} KB</td><td class="mono">${esc(x.hash.slice(0,16))}…</td><td>${x.err?'<span class="tag bad">Não foi possível ler</span>':x.dup?'<span class="tag warn">Repetido: ignorado</span>':x.csv?'<span class="tag blue">Planilha de caixas</span>':'<span class="tag warn">Legado, sem certificação</span>'}</td></tr>`).join('')}</tbody></table>`;toast(files.length+' arquivo(s) lidos')}
 
-V.digitalizacao=()=>ph('Digitalização','Cada lote passa por seis etapas. Resolução e formato ficam travados conforme o Decreto 10.278.',`<div class="row"><button class="btn p" id="novoLote" data-fk="novoLote">Novo lote</button><button class="btn" id="novoDoc" data-fk="novoDoc">Novo documento</button></div>`)+
- `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b>${esc(CURTO[l.sec]||l.sec)} · ${l.avulso?'documento avulso':fmt(l.pg)+' pág.'}<div class="row" style="margin-top:8px">${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nenhum lote nesta etapa. Crie um com "Novo lote", no topo.</p>'}</section>`}).join('')}</div>
- <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Padrão travado por material</h2><p class="hint" style="margin:0">Texto: 300 dpi, PDF/A. Fotos e cartazes: 300 dpi, PNG. Plantas e mapas: 600 dpi, PNG. Compressão sem perda.</p></div>
+V.digitalizacao=()=>ph('Digitalização','Lotes, processos e documentos passam pelas etapas abaixo. O texto é lido por OCR no servidor (OCRmyPDF + Tesseract), e resolução e formato seguem o Anexo I do Decreto 10.278.',`<div class="row"><button class="btn p" id="capturar" data-fk="capturar">Capturar</button></div>`)+
+ `<div class="kan">${ETAPAS.map(([k,n])=>{const ls=LOTES.filter(l=>l.et===k);return `<section class="col" aria-labelledby="col-${k}"><h2 class="h3" id="col-${k}">${n}<span>${ls.length} lotes</span></h2>${ls.map(l=>`<div class="card"><span class="mono" style="color:var(--mut)">${l.id}</span><b>${esc(l.tipo)}</b><span class="dest" title="Destino no acervo: secretaria › série · anos">${esc(destCurto(l))}</span>${esc(CURTO[l.sec]||l.sec)} · ${l.natureza==='documento'?'documento avulso':l.natureza==='processo'?`${l.vols.length} vol. · ${fmt(l.pg)} fl. declaradas`:fmt(l.pg)+' pág.'}${l.natureza==='lote'?`<span class="hint">Caixa <span class="mono">${esc(l.caixa)}</span> · ${esc(MODOS_SEP[l.modo])}</span>`:''}<div class="row" style="margin-top:8px">${l.natureza!=='documento'&&telaPermitida('capas')?`<a class="btn sm" href="#capas/${l.id}" data-fk="capas-${l.id}">Capas</a>`:''}${l.flag?`<span class="tag warn">${esc(l.flag)}</span>`:''}<span class="hint">${esc(l.op)}</span>${k==='conferencia'&&l.flag?`<span class="sp"></span><button class="btn sm" data-fk="ret-${l.id}" data-ret="${l.id}">Devolver páginas</button>`:''}${k!=='concluido'&&!(k==='conferencia'&&l.flag)?`<span class="sp"></span><button class="btn sm" data-fk="adv-${l.id}" data-adv="${l.id}">${k==='conferencia'?'Aprovar':k==='certificacao'?'Certificar':'Avançar'}</button>`:''}</div></div>`).join('')||'<p class="hint" style="padding:8px;margin:0">Nada nesta etapa. Comece por "Capturar", no topo.</p>'}</section>`}).join('')}</div>
+ <div class="grid g3" style="margin-top:16px"><div class="box"><h2>Perfis do Anexo I</h2><ul class="perfis-anexo">${PERFIS_IMG.map(([,n,d])=>`<li><b>${esc(n)}</b>: ${esc(d)}</li>`).join('')}</ul><p class="hint" style="margin:6px 0 0">Compressão, se houver, sem perda.</p></div>
  <div class="box"><table><caption>Produtividade hoje</caption><tbody><tr><td>Ana Pereira</td><td class="r">1.340 pág.</td></tr><tr><td>Davi Lima</td><td class="r">1.080 pág.</td></tr><tr><td>Rita Moraes</td><td class="r">700 pág.</td></tr></tbody></table></div>
  <div class="box"><table><caption>Equipamentos</caption><tbody><tr><td>Scanner de produção 1</td><td class="r"><span class="tag ok">pronto</span></td></tr><tr><td>Scanner de produção 2</td><td class="r"><span class="tag warn">limpar vidro</span></td></tr><tr><td>Estação offline (Saúde)</td><td class="r"><span class="tag blue">312 pág. na fila de envio</span></td></tr></tbody></table></div></div>`;
 
 V.captura=()=>ph('Captura digital','Documentos que já nascem digitais entram por upload, e-mail institucional ou pela API de outros sistemas.')+
- `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; a IA sugere tipo e metadados para você confirmar.'],['E-mail institucional','arquivo@rosario.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
- <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão da IA</th><th class="r">Situação</th></tr></thead><tbody>
- <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag ia">IA</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
- <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag ia">IA</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
- <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag ia">IA</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de 85%</span></td></tr></tbody></table></div>`;
+ `<div class="grid g3">${[['Upload manual','Arraste PDFs ou imagens; o sistema sugere tipo e destino pelas regras do órgão para você confirmar.'],['E-mail institucional','arquivo@rosario.ma.gov.br recebe anexos, verifica remetente e antivírus, e cria documentos para conferência.'],['Sistemas conectados','SEI, 1Doc, SiFPa, SISCAF e SIAMU enviam documentos encerrados pela API.']].map((c,i)=>`<div class="box"><h2>${c[0]}</h2><p class="hint">${c[1]}</p>${i===2?`<a class="btn" href="#configuracoes">Abrir integrações</a>`:`<a class="btn" href="#implantacao">Enviar arquivos</a>`}</div>`).join('')}</div>
+ <div class="box" style="margin-top:16px"><table class="stack"><caption>Chegaram hoje</caption><thead><tr><th>Origem</th><th>Documento</th><th>Sugestão (regras do órgão)</th><th class="r">Situação</th></tr></thead><tbody>
+ <tr><td>SEI</td><td>Processo 2026.0312 encerrado</td><td><span class="tag">Regra</span> Processo de licitação · 030.1 · confiança 96%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>SiFPa</td><td>Folha de pagamento outubro/2026</td><td><span class="tag">Regra</span> Folha de pagamento · 020.4 · confiança 99%</td><td class="r"><span class="tag ok">Classificado</span></td></tr>
+ <tr><td>E-mail</td><td>Ofício Câmara nº 77/2026</td><td><span class="tag">Regra</span> Ofício recebido · 010.5 · confiança 71%</td><td class="r"><span class="tag warn">Conferir: abaixo de ${Math.round(ORG.limite*100)}%</span></td></tr></tbody></table></div>`;
 
 V.gestao=()=>ph('Gestão arquivística','Plano de classificação, tabela de temporalidade e eliminação com aprovação da comissão.')+
  `<div class="grid g2"><div class="box"><h2>Plano de classificação</h2><ul class="tree">${[['010','Organização e funcionamento',[['010.2','Atos normativos'],['010.4','Colegiados'],['010.6','Assessoria jurídica']]],['020','Gestão de pessoas',[['020.1','Atos de pessoal'],['020.4','Folha de pagamento'],['020.6','Saúde do servidor']]],['030','Licitações e contratos',[['030.2','Contratos e convênios']]],['040','Obras, urbanismo e meio ambiente',[['040.3','Licenciamento de obras'],['040.5','Licenciamento ambiental']]],['050','Orçamento, finanças e controle',[['050.2','Execução da despesa'],['050.6','Controle interno']]],['060','Assistência social',[['060.3','Benefícios eventuais']]],['070','Educação',[['070.2','Vida escolar']]],['080','Agricultura',[['080.2','Fomento agropecuário']]]].map(([c,n,s])=>`<li><span class="code">${c}</span>${n}<ul class="tree">${s.map(x=>`<li><span class="code">${x[0]}</span>${x[1]}</li>`).join('')}</ul></li>`).join('')}</ul></div>
@@ -918,13 +1127,29 @@ V.medicao=()=>{const ls=[['L-0410','Folhas de pagamento 2013',2210,0],['L-0411',
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Lotes certificados no período</caption><thead><tr><th>Lote</th><th>Conjunto</th><th class="r">Páginas</th><th class="r">Glosa</th><th class="r">Valor</th></tr></thead><tbody>${ls.map(l=>`<tr><td class="mono">${l[0]}</td><td>${l[1]}</td><td class="r">${fmt(l[2])}</td><td class="r">${l[3]?fmt(l[3]):'—'}</td><td class="r">${brl((l[2]-l[3])*pr)}</td></tr>`).join('')}</tbody></table></div>
  <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Saldo do contrato</h2><div class="bar" aria-hidden="true"><i style="width:38%"></i></div><p class="hint">R$ 131.200 executados de R$ 345.600 (38%). Vigência até 30/06/2027.</p></div><div class="box"><h2>Fiscal do contrato</h2><p class="hint" style="margin:0">Carlos Mendes atesta o boletim com assinatura gov.br. O boletim vai junto com a nota fiscal para liquidação.</p></div></div>`};
 
-V.busca=()=>{const q=lastQ.trim();const words=q.toLowerCase().split(/\s+/).filter(w=>w.length>3);
- const res=q&&words.length?SERVIDOR.buscar(words,30):[];
+/* ---- Busca (seção 11): o resultado é uma FOLHA, que abre o processo naquela página com o termo destacado.
+ Busca em linguagem natural só com o módulo de IA ligado (desligado por padrão, D2). */
+const BF={sec:'',ano:''};
+V.busca=()=>{const q=lastQ.trim();
+ const r=q?SERVIDOR.buscarFolhas(q,BF,50):{termos:[],folhas:[],total:0};
+ const words=q.toLowerCase().split(/\s+/).filter(w=>w.length>3);
+ const docs=q&&words.length?SERVIDOR.buscar(words,10):[];
  const hl=s=>{let o=esc(s);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return o};
- return ph('Busca com IA','Pergunte em português. A resposta cita só documentos que você tem permissão para ver.')+
- `<form class="box row" id="bForm" style="margin-bottom:16px"><label class="f" style="flex:1">O que você procura?<input class="i" id="bq" value="${esc(q)}"></label><button class="btn p" style="align-self:end">Buscar</button></form>
- ${q&&res.length?`<div class="answer"><b>Resposta</b><br>Encontrei ${fmt(res.length)}${res.length===30?' ou mais':''} documentos. O mais recente é <button class="btn sm" data-fk="bopen" data-docid="${res[0].id}">${esc(res[0].t)}</button> <span class="hint">Dados pessoais são mascarados antes de qualquer envio ao modelo de IA.</span></div>`:''}
- <div class="box">${q&&!res.length?`<div class="empty">Nada encontrado para "${esc(q)}". Tente o número do documento, outro termo ou <a href="#acervo">explore o acervo por filtros</a>.</div>`:res.map(d=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><button class="tn" style="padding:0;font-weight:700;font-size:16px" data-docid="${d.id}" data-fk="b-${d.id}">${hl(d.t)}</button><div class="row" style="gap:6px"><span class="mono" style="color:var(--mut)">${d.id}</span><span class="tag">${esc(d.tipo)}</span><span class="tag">${esc(d.sec)}</span>${stTag(d.st)}</div></div>`).join('')}</div>`};
+ const termoAttr=esc(q);
+ return ph('Busca','Procura no texto de cada folha, lido pelo OCR, e nos metadados. Cada resultado aponta a folha e abre o processo nela, com o termo destacado. Você só vê o que o seu perfil pode abrir.')+
+ `<form class="box grid" id="bForm" style="margin-bottom:16px">
+  <div class="row" style="align-items:end;gap:10px;flex-wrap:wrap">
+   <label class="f" style="flex:2;min-width:220px">O que você procura?<input class="i" id="bq" value="${esc(q)}" autocomplete="off"></label>
+   <label class="f" style="flex:1;min-width:180px">Secretaria<select class="i" id="bSec"><option value="">Todas</option>${SECS.map(s=>`<option value="${esc(s)}" ${BF.sec===s?'selected':''}>${esc(CURTO[s])}</option>`).join('')}</select></label>
+   <label class="f" style="width:110px">Ano<input class="i" id="bAno" inputmode="numeric" maxlength="4" value="${esc(BF.ano)}"></label>
+   <button class="btn p">Buscar</button></div>
+  <p class="hint" style="margin:0">${MODULOS.ia?'Você também pode perguntar em português; a IA mostra os filtros que aplicou antes do resultado.':'Busca por palavras, sem acento e tolerante a erros comuns de leitura. A busca em linguagem natural é um módulo opcional de IA, desligado para este órgão.'}</p>
+ </form>
+ ${q?`<section class="box" aria-labelledby="hFolhas"><h2 id="hFolhas">Folhas <span class="hint" style="display:inline">${r.total?fmt(r.total)+(r.total>r.folhas.length?', mostrando as '+r.folhas.length+' primeiras':''):'nenhuma'}</span></h2>
+  ${r.folhas.length?`<ol class="res-folhas">${r.folhas.map(f=>{const alvo='#processo/'+encodeURIComponent(f.proc)+'/'+f.folha;return `<li><a href="${alvo}" data-fk="bf-${esc(f.proc)}-${f.folha}-${f.lado}" data-termo="${termoAttr}">Processo ${esc(f.numero)}, volume ${f.vol}, fl. ${f.folha}${f.lado==='verso'?' v.':''}</a>
+   <span class="hint" style="display:inline"> · ${esc(f.peca)} · ${esc(CURTO[f.sec])}</span> ${sigTag(f.sig)}<p class="trecho">${realca(f.texto,r.termos)}</p></li>`}).join('')}</ol>`
+  :`<div class="empty">Nenhuma folha com "${esc(q)}"${BF.sec||BF.ano?' com esses filtros':''}. Tente outro termo, tire um filtro ou <a href="#processos">abra a lista de processos</a>.</div>`}</section>
+ ${docs.length?`<section class="box" style="margin-top:16px" aria-labelledby="hDocs"><h2 id="hDocs">Também nos títulos de documentos</h2>${docs.map(d=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><button class="tn" style="padding:0;font-weight:700" data-docid="${d.id}" data-fk="b-${d.id}">${hl(d.t)}</button><div class="row" style="gap:6px"><span class="mono" style="color:var(--mut)">${d.id}</span><span class="tag">${esc(d.tipo)}</span>${stTag(d.st)}</div></div>`).join('')}</section>`:''}`:''}`};
 let lastQ='contrato merenda escolar';
 
 function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes=r=>PROV.filter(p=>p.role===r).map(p=>esc(p.n)).join(', ')||'nenhum destino';
@@ -932,10 +1157,188 @@ function copiasHTML(d){const c=SERVIDOR.copias(d.id);if(!c)return '';const nomes
  return `<div class="box nao-imprimir"><h2>Cópias deste documento</h2><table class="meta"><tbody>${linha('Principal','principal',c.principal,c.cifrado?'Cifrado com a chave do órgão.':'')}${linha('Réplica','replica',c.replica,c.replica?(c.cifrado?'Cifrado com a chave do órgão (regra 1).':''):'Ainda não certificado (regra 2).')}${linha('Exportação','export',c.exportacao,c.exportacao?'Só a versão pública tarjada.':'Bloqueada: '+esc(c.motivo)+'.')}
  <tr><th scope="row">Bloqueio contra exclusão<br><span class="hint">principal e réplica</span></th><td>${c.ret.ate?`${c.ret.vencido?'<span class="tag warn">Venceu em':'<span class="tag ok">Até'} ${dataBR(c.ret.ate)}</span> <span class="hint">modo ${esc(c.ret.modo)}</span>`:'<span class="tag">Sem bloqueio</span>'}<br><span class="hint">${esc(c.ret.base)}</span></td></tr></tbody></table></div>`}
 const dataBR=iso=>iso.split('-').reverse().join('/');
+/* ---- Processos: volumes, peças como índice lateral e visualizador que abre na folha (D3, D4) ----
+ Endereço compartilhável: #processo/<id>/<folha>. A busca (seção 11) aponta para esse endereço. */
+const PROC={id:null,vol:1,i:0,pags:[],chave:'',hashAplicado:''};
+const ST_VOL={certificado:['ok','Certificado'],em_conferencia:['blue','Em conferência'],aprovado:['blue','Aprovado, aguarda certificação'],capturado:['warn','Aguardando digitalização'],bloqueado:['bad','Bloqueado']};
+const rotFolha=g=>g?'fl. '+g.folha+(g.lado==='verso'?' v.':''):'';
+function procCarrega(){const r=SERVIDOR.processo(PROC.id);if(r.status!==200)return null;const p=r.p;
+ if(!p.vols.some(v=>v.n===PROC.vol))PROC.vol=p.vols[0].n;
+ const chave=PROC.id+'|'+PROC.vol+'|'+p.vols.length;
+ if(PROC.chave!==chave){const rp=SERVIDOR.paginas(PROC.id,PROC.vol);PROC.pags=rp.status===200?rp.paginas:[];PROC.chave=chave;PROC.i=Math.min(PROC.i,Math.max(0,PROC.pags.length-1))}
+ return p}
+function procIrFolha(fl,lado){const r=SERVIDOR.processo(PROC.id);if(r.status!==200)return false;const v=r.p.vols.find(x=>fl>=x.de&&fl<=x.ate);if(!v)return false;
+ PROC.vol=v.n;PROC.chave='';procCarrega();const i=PROC.pags.findIndex(g=>g.folha===fl&&g.lado===(lado||'frente'));if(i<0)return false;PROC.i=i;return true}
+function procURL(){const g=PROC.pags[PROC.i];history.replaceState(null,'','#processo/'+encodeURIComponent(PROC.id)+(g?'/'+g.folha:''));PROC.hashAplicado=location.hash}
+function procMover(passo){PROC.i=Math.max(0,Math.min(PROC.pags.length-1,PROC.i+passo));procURL();render();if(!document.activeElement||document.activeElement===document.body)$('#visor')?.focus()}
+const metaVolume=(p,v,t)=>[
+ ['Assunto',p.assunto],['Autor',p.sec],['Data e local da digitalização',v.dig?dataBR(v.dig)+', Arquivo Público Municipal de Rosário – MA':''],
+ ['Identificador do documento digital','ROS-'+p.id+'-V'+v.n],['Responsável pela digitalização',v.resp||''],['Título','Processo '+p.numero+', volume '+v.n],
+ ['Tipo documental','Processo administrativo ('+t.n.toLowerCase()+')'],['Hash (SHA-256)',v.hash?v.hash.slice(0,16)+'…':''],
+ ['Classe',t.cls],['Data de produção do original',String(p.ano)],['Destinação prevista',t.dest],
+ ['Gênero',v.pecas.some(x=>x[3]==='planta')?'Textual e cartográfico':'Textual'],['Prazo de guarda',t.prazo]];
+V.processos=()=>{const L=SERVIDOR.processos();
+ return ph('Acervo','Processos e dossiês com volumes, peças e folhas. Cada volume é um PDF/A assinado e imutável; documento novo entra por juntada.')+abasAcervo('processos')+
+ (L.length?`<div class="box"><table class="stack"><caption>${fmt(L.length)} ${L.length>1?'processos liberados':'processo liberado'} para o seu perfil</caption><thead><tr><th>Processo</th><th>Assunto</th><th>Interessado</th><th>Secretaria</th><th class="r">Volumes</th><th class="r">Folhas</th><th>Situação</th><th>Acesso</th></tr></thead><tbody>${L.map(p=>`<tr><td><a href="#processo/${encodeURIComponent(p.id)}" data-fk="proc-${esc(p.id)}" data-termo="">Processo ${esc(p.numero)}</a></td><td>${esc(p.assunto)}</td><td>${esc(p.interessado)}</td><td>${esc(CURTO[p.sec])}</td><td class="r">${p.vols}</td><td class="r">${fmt(p.folhas)}</td><td>${p.st==='certificado'?'<span class="tag ok">Certificado</span>':'<span class="tag blue">Em andamento</span>'}</td><td>${sigTag(p.sig)}</td></tr>`).join('')}</tbody></table></div>`
+ :'<div class="box"><div class="empty">Seu perfil não tem processos liberados.</div></div>')};
+V.processo=()=>{const id=ROTA[0]||PROC.id;if(id!==PROC.id){Object.assign(PROC,{id,vol:1,i:0,chave:''})}
+ const p=PROC.id?procCarrega():null;
+ if(!p)return ph('Processo não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#processos">Voltar aos processos</a>`);
+ if(location.hash!==PROC.hashAplicado){PROC.hashAplicado=location.hash;const fl=parseInt(ROTA[1],10);if(fl)procIrFolha(fl)}
+ const t=TIPOS.find(x=>x.k===p.k),v=p.vols.find(x=>x.n===PROC.vol),g=PROC.pags[PROC.i];
+ const dec=v.ate-v.de+1,diverg=v.st!=='capturado'&&v.lidas!==dec;
+ const pAtual=g?v.pecas.findIndex(pc=>g.folha>=pc[1]&&g.folha<=pc[2]):-1;
+ const [stc,stn]=ST_VOL[v.st];
+ return ph(esc('Processo '+p.numero),esc(p.assunto+'. Interessado: '+p.interessado+'.'),`<a class="btn" href="#processos">Todos os processos</a>`)+
+ `<p class="proc-cam">Acervo › ${esc(SIGLA[p.sec])} · ${esc(CURTO[p.sec])} › ${esc(t.cls)} › Processo ${esc(p.numero)} ${sigTag(p.sig)}</p>
+ <div class="proc">
+  <aside class="proc-lado" aria-label="Volumes e peças">
+   <h2 class="h3" id="hVols">Volumes</h2>
+   <div role="group" aria-labelledby="hVols">${p.vols.map(x=>{const [c,n]=ST_VOL[x.st];return `<button class="tn vol-bt" data-fk="vol-${x.n}" data-procvol="${x.n}" aria-current="${x.n===v.n}"><span class="nm">Volume ${x.n}${x.juntada?' (juntada)':''}<small>fl. ${x.de}–${x.ate}</small></span><span class="tag ${c}">${n}</span></button>`}).join('')}</div>
+   <h2 class="h3" id="hPecas">Peças do volume ${v.n}</h2>
+   <ol class="pecas" aria-labelledby="hPecas">${v.pecas.map((pc,i)=>`<li><button class="tn" data-fk="peca-${i}" data-peca="${pc[1]}" aria-current="${i===pAtual}"><span class="nm">${esc(pc[0])}</span><span class="c">fl. ${pc[1]===pc[2]?pc[1]:pc[1]+'–'+pc[2]}</span></button></li>`).join('')}</ol>
+  </aside>
+  <section class="proc-visor" aria-label="Visualizador do volume ${v.n}">
+   ${!g?`<div class="box"><div class="empty">Volume ${v.n} aguardando digitalização. As folhas aparecem aqui depois da captura e do OCR.</div></div>`:`
+   ${PROC.termo?`<p class="hint" id="termoAtivo" style="margin:0 0 8px">Termo destacado: <b>${esc(PROC.termo)}</b> <button class="btn sm" data-fk="limpaTermo" data-limpatermo="1">Tirar destaque</button></p>`:''}<div class="visor-barra"><button class="btn sm" data-fk="flAnt" data-flpasso="-1" ${PROC.i===0?'disabled':''}>‹ Anterior</button>
+    <span class="visor-pos" id="visorPos" aria-live="polite"><b>${rotFolha(g)}</b> · volume ${v.n}${g.ordem?` · página ${g.ordem} do PDF`:' · sem imagem'}</span>
+    <button class="btn sm" data-fk="flProx" data-flpasso="1" ${PROC.i>=PROC.pags.length-1?'disabled':''}>Próxima ›</button><span class="sp"></span>
+    <form id="irF" class="row" style="gap:6px"><label for="irFl" class="sr">Ir para a folha</label><input class="i" id="irFl" inputmode="numeric" placeholder="Folha" style="width:90px"><button class="btn sm" data-fk="irBt">Ir</button></form></div>
+   <div class="folha${g.branco?' branca':''}" id="visor" tabindex="0" role="img" aria-label="${g.branco?'Verso em branco da folha '+g.folha:esc('Imagem da '+rotFolha(g)+' do processo '+p.numero)}. Use as setas para trocar de folha.">
+    ${g.branco?'<p><b>Verso em branco</b><br>Registrado sem imagem. A numeração segue a do papel.</p>':`<span class="folha-n">${rotFolha(g)}</span><b class="folha-t">${esc(pAtual>=0?v.pecas[pAtual][0]:'')}</b>${g.perfil==='planta'?'<span class="folha-planta" aria-hidden="true"></span>':'<i></i>'.repeat(12)}`}
+   </div>
+   <div class="row" style="margin-top:8px;gap:6px">${g.perfil?`<span class="tag">${esc((PERFIS_IMG.find(x=>x[0]===g.perfil)||['','',''])[2])}</span>`:''}${g.perfil==='planta'?'<span class="tag warn">Planta inserida na posição original</span>':''}${g.conf?`<span class="tag ${g.conf<0.9?'warn':'ok'}">OCR ${Math.round(g.conf*100)}%</span>`:''}</div>
+   ${g.texto?`<details class="box" style="margin-top:8px" ${PROC.termo?'open':''}><summary>Texto do OCR desta folha</summary><p class="mono" id="ocrTexto" style="white-space:pre-wrap;margin:8px 0 0">${PROC.termo?realca(g.texto,termosBusca(PROC.termo)):esc(g.texto)}</p></details>`:''}`}
+  </section>
+  <aside class="proc-meta box" aria-labelledby="hVol">
+   <h2 id="hVol">Volume ${v.n}</h2>
+   <p class="row" style="gap:6px"><span class="tag ${stc}">${stn}</span>${diverg?`<span class="tag bad">${v.lidas} de ${dec} folhas lidas</span>`:''}</p>
+   ${diverg?'<p class="hint">As folhas declaradas e as lidas não batem. A certificação fica bloqueada até alguém justificar a diferença.</p>':''}
+   <table class="meta"><tbody><tr><th scope="row">Folhas</th><td>${v.de}–${v.ate} (${dec} declaradas, ${v.lidas} lidas)</td></tr>${v.juntada?`<tr><th scope="row">Juntada</th><td>${dataBR(v.juntada.data)}: ${esc(v.juntada.motivo)}</td></tr>`:''}${v.lote?`<tr><th scope="row">Lote</th><td class="mono">${esc(v.lote)}</td></tr>`:''}</tbody></table>
+   <h3 class="h3" id="hMeta">Metadados do Decreto 10.278 (Anexo II)</h3>
+   <table class="meta" id="metaVol" aria-labelledby="hMeta"><tbody>${metaVolume(p,v,t).map(([k,val])=>`<tr><th scope="row">${k}</th><td>${val?esc(val):'<span class="tag warn">pendente</span>'}</td></tr>`).join('')}</tbody></table>
+   <p class="hint">${v.st==='certificado'?'PDF/A assinado e imutável. Correção de metadado gera nova versão, sem apagar a anterior. Documento novo entra por juntada, como volume novo.':'Os metadados ficam fixos quando este volume for certificado.'}</p>
+   ${telaPermitida('digitalizacao')?'<button class="btn" data-fk="juntar" data-juntar="1">Juntar documento</button>':''}
+  </aside>
+ </div>`};
+function juntarModal(){openModal(`<h2 id="mTitle">Juntar documento ao processo</h2><p>A juntada cria um <b>volume novo</b>, com peça e arquivo próprios. Os volumes já certificados não mudam: o PDF assinado nunca é reescrito.</p>
+ <form class="grid" id="jF" novalidate><label class="f"><span>Motivo da juntada <span class="req" aria-hidden="true">*</span></span><input class="i" id="jMot" required aria-required="true"></label>
+ <label class="f"><span>Folhas declaradas <span class="req" aria-hidden="true">*</span></span><input class="i" id="jFl" inputmode="numeric" required aria-required="true"></label>
+ <div id="jMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Criar volume de juntada</button></div></form>`);
+ $('#jF').onsubmit=e=>{e.preventDefault();const mot=$('#jMot').value.trim(),fl=parseInt($('#jFl').value,10),m=$('#jMsg');
+  if(!mot){fieldErr($('#jMot'),m,'Informe o motivo da juntada.');return}
+  if(!(fl>0)||fl>2000){fieldErr($('#jFl'),m,'Informe quantas folhas serão juntadas (de 1 a 2.000).');return}
+  const r=SERVIDOR.juntar(PROC.id,mot,fl);if(r.status!==201){m.innerHTML='<p class="err" role="alert">Processo não encontrado.</p>';return}
+  const agora=new Date(),z=n=>String(n).padStart(2,'0');
+  AUD.unshift([z(agora.getDate())+'/'+z(agora.getMonth()+1)+' '+z(agora.getHours())+':'+z(agora.getMinutes()),SESS().nome,'Juntada','Processo '+PROC.id+', volume '+r.vol.n+': '+mot,'10.20.4.11']);
+  PROC.vol=r.vol.n;PROC.i=0;PROC.chave='';opener=null;closeModal();procCarrega();procURL();render();
+  toast(`Volume ${r.vol.n} criado por juntada (fl. ${r.vol.de}–${r.vol.ate}), aguardando digitalização. Os volumes anteriores não mudaram.`)}}
+/* ---- Capas e separadores com QR (seção 6) ----
+ O Acervium imprime estas folhas e as remove da imagem final. O QR leva um JSON curto assinado com HMAC
+ (tipo e ids), para o worker recusar QR forjado. Neste protótipo a matriz é ilustrativa; o conteúdo assinado
+ aparece impresso embaixo. No servidor, o QR real é gerado por biblioteca e lido com zbar/pyzbar. */
+const FOLHAS_QR=[['capa-lote','Capa de lote'],['capa-processo','Capa de processo'],['etiqueta','Etiqueta de caixa'],['sep-peca','Separador de peça'],['sep-doc','Separador de documento'],['fora-padrao','Marcador de folha fora do padrão']];
+const CAPA={tipo:'capa-lote',ref:'',qtd:3,peca:'',folha:'',desc:'Planta retirada'};
+const codCaixa=b=>'CX-'+b.e+String(b.n).padStart(3,'0')+'-ROS';
+function matrizQR(texto){const n=25,m=Array.from({length:n},()=>Array(n).fill(-1));
+ const finder=(r,c)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const y=r+i,x=c+j;if(y<0||x<0||y>=n||x>=n)continue;m[y][x]=(i>=0&&i<=6&&j>=0&&j<=6&&(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4)))?1:0}};
+ finder(0,0);finder(0,n-7);finder(n-7,0);
+ let h=2166136261;for(const c of texto){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ const bit=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h&1};
+ let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=m[y][x]===-1?bit():m[y][x];if(v)r+=`<rect x="${x+2}" y="${y+2}" width="1" height="1"/>`}
+ return `<svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR (ilustrativo)" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#000">${r}</g></svg>`}
+function capaOpcoes(){const t=CAPA.tipo;
+ if(t==='etiqueta')return BOXES.map(b=>[codCaixa(b),codCaixa(b)+' · '+CURTO[b.sec]]);
+ if(t==='capa-lote')return LOTES.filter(l=>l.natureza==='lote').map(l=>[l.id,l.id+' · '+l.tipo]);
+ if(t==='capa-processo'||t==='fora-padrao')return SERVIDOR.processos().map(p=>['proc:'+p.id,'Processo '+p.numero+' · '+p.assunto]).concat(t==='capa-processo'?LOTES.filter(l=>l.natureza==='processo').map(l=>['lote:'+l.id,'Processo '+l.numero+' · '+l.assunto+' (captura '+l.id+')']):[]);
+ return []}
+/* Monta as folhas a imprimir: [{titulo, linhas:[...], payload:{...}, rodape}] */
+function capaFolhas(){const t=CAPA.tipo,ref=CAPA.ref,qtd=Math.max(1,Math.min(50,parseInt(CAPA.qtd,10)||1));
+ if(t==='etiqueta'){const b=BOXES.find(x=>codCaixa(x)===ref);if(!b)return [];
+  return [{titulo:codCaixa(b),linhas:['Depósito central · Sala 2','Estante '+b.e+' · Prateleira '+b.p+' · Posição '+String(b.c).padStart(2,'0'),CURTO[b.sec]+' · '+b.a+'–'+(b.a+1)],payload:{t:'cx',id:codCaixa(b)},rodape:'Etiqueta de caixa: cole na frente da caixa.'}]}
+ if(t==='capa-lote'){const l=LOTES.find(x=>x.id===ref);if(!l)return [];
+  return [{titulo:'Capa de lote '+l.id,linhas:[l.sec,l.ti>=0?TIPOS[l.ti].cls:'','Anos: '+(l.anos||'—'),'Modo: '+(MODOS_SEP[l.modo]||'—'),'Caixa de origem: '+(l.caixa||'—')],payload:{t:'lote',id:l.id},rodape:'Coloque esta capa antes da primeira folha do lote.'}]}
+ if(t==='capa-processo'){let numero,vols;
+  if(ref.startsWith('proc:')){const r=SERVIDOR.processo(ref.slice(5));if(r.status!==200)return [];numero=r.p.numero;vols=r.p.vols.map(v=>({n:v.n,de:v.de,ate:v.ate}))}
+  else{const l=LOTES.find(x=>'lote:'+x.id===ref);if(!l)return [];numero=l.numero;let de=1;vols=l.vols.map((fl,i)=>{const v={n:i+1,de,ate:de+fl-1};de+=fl;return v})}
+  return vols.map(v=>({titulo:'Processo '+numero,linhas:['Volume '+v.n+' de '+vols.length,'Folhas declaradas: '+(v.ate-v.de+1)+' (fl. '+v.de+' a '+v.ate+')'],payload:{t:'proc',id:ref.split(':')[1],vol:v.n,fl:v.ate-v.de+1},rodape:'Fecha o volume anterior, abre um PDF novo e confere a contagem de folhas.'}))}
+ if(t==='sep-peca')return Array.from({length:qtd},(_,i)=>({titulo:'Separador de peça',linhas:[CAPA.peca?'Tipo da peça: '+CAPA.peca:'Tipo da peça: a definir na conferência'],payload:{t:'peca',tp:CAPA.peca||null,n:i+1},rodape:'Coloque antes da primeira folha de cada peça.'}));
+ if(t==='sep-doc')return Array.from({length:qtd},(_,i)=>({titulo:'Separador de documento',linhas:['Entre documentos avulsos'],payload:{t:'doc',n:i+1},rodape:'Coloque entre um documento avulso e o próximo.'}));
+ if(t==='fora-padrao'){const fl=parseInt(CAPA.folha,10);const r=ref.startsWith('proc:')?SERVIDOR.processo(ref.slice(5)):{status:404};if(r.status!==200||!(fl>0))return [];
+  return [{titulo:'Folha fora do padrão',linhas:['Processo '+r.p.numero,'Folha '+fl+': '+(CAPA.desc||'folha retirada'),'Digitalizar à parte (plantas e mapas: 600 dpi, PNG) e inserir nesta posição.'],payload:{t:'fp',id:r.p.id,fl},rodape:'Deixe este marcador no lugar da folha retirada.'}]}
+ return []}
+const capaFolhaHTML=(x,i)=>`<article class="folha-qr" aria-label="${esc(x.titulo)}"><div class="fq-topo"><div><span class="fq-org">Prefeitura Municipal de Rosário – MA · Acervium</span><h3>${esc(x.titulo)}</h3>${x.linhas.filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join('')}</div>${matrizQR(JSON.stringify(x.payload))}</div>
+ <p class="fq-ass mono" data-qr="${esc(JSON.stringify(x.payload))}" id="qrAss${i}">assinando…</p><p class="fq-rod">${esc(x.rodape)}</p></article>`;
+V.capas=()=>{if(ROTA[0]&&CAPA.rotaAplicada!==ROTA[0]){CAPA.rotaAplicada=ROTA[0];const id=ROTA[0];
+  if(LOTES.some(l=>l.id===id&&l.natureza==='lote')){CAPA.tipo='capa-lote';CAPA.ref=id}
+  else if(LOTES.some(l=>l.id===id&&l.natureza==='processo')){CAPA.tipo='capa-processo';CAPA.ref='lote:'+id}
+  else if(SERVIDOR.processo(id).status===200){CAPA.tipo='capa-processo';CAPA.ref='proc:'+id}}
+ const ops=capaOpcoes();if(ops.length&&!ops.some(o=>o[0]===CAPA.ref))CAPA.ref=ops[0][0];if(!ops.length)CAPA.ref='';
+ const fs=capaFolhas(),t=CAPA.tipo;
+ return ph('Capas e separadores','Folhas com QR para a preparação: o sistema corta os documentos nos QR, confere as folhas declaradas e remove estas folhas da imagem final.',`<button class="btn p" id="capaImprimir" data-fk="capaImprimir" ${fs.length?'':'disabled'}>Imprimir ${fs.length>1?fs.length+' folhas':'folha'}</button>`)+
+ `<div class="grid g21 capas"><form class="box grid" id="capaF" aria-label="Escolha o que imprimir" novalidate>
+  <label class="f">Tipo de folha<select class="i" id="capaTipo" data-fk="capaTipo" data-capa="tipo">${FOLHAS_QR.map(([k,n])=>`<option value="${k}" ${t===k?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${ops.length||['capa-lote','capa-processo','etiqueta','fora-padrao'].includes(t)?`<label class="f">${{etiqueta:'Caixa','capa-lote':'Lote','capa-processo':'Processo','fora-padrao':'Processo'}[t]||'Referência'}<select class="i" id="capaRef" data-fk="capaRef" data-capa="ref">${ops.map(([v,n])=>`<option value="${esc(v)}" ${CAPA.ref===v?'selected':''}>${esc(n)}</option>`).join('')||'<option value="">Nada disponível</option>'}</select></label>`:''}
+  ${t==='sep-peca'?`<label class="f">Tipo da peça <span class="hint" style="display:inline">(opcional)</span><input class="i" id="capaPeca" data-fk="capaPeca" data-capa="peca" value="${esc(CAPA.peca)}" placeholder="Ex.: Parecer jurídico"></label>`:''}
+  ${t==='sep-peca'||t==='sep-doc'?`<label class="f">Quantidade<input class="i" id="capaQtd" data-fk="capaQtd" data-capa="qtd" type="number" min="1" max="50" value="${esc(CAPA.qtd)}"></label>`:''}
+  ${t==='fora-padrao'?`<label class="f">Número da folha retirada<input class="i" id="capaFolha" data-fk="capaFolha" data-capa="folha" inputmode="numeric" value="${esc(CAPA.folha)}"></label><label class="f">Descrição<input class="i" id="capaDesc" data-fk="capaDesc" data-capa="desc" value="${esc(CAPA.desc)}"></label>`:''}
+  <p class="hint" style="margin:0">QR com JSON curto assinado (HMAC-SHA256): tipo e ids. A chave fica no servidor; QR com assinatura inválida é recusado na leitura.</p>
+  <p class="hint" style="margin:0">Protótipo: a matriz do QR é ilustrativa. O conteúdo assinado sai impresso embaixo de cada QR.</p>
+ </form>
+ <section class="impressao" aria-label="Pré-visualização para impressão" aria-live="polite">${fs.length?fs.map(capaFolhaHTML).join(''):'<div class="box"><div class="empty">Escolha o que imprimir. Para o marcador de folha fora do padrão, informe o número da folha.</div></div>'}</section></div>`};
+async function capaAssinar(){for(const el of document.querySelectorAll('[data-qr]')){try{el.textContent=await SERVIDOR.assinarQR(JSON.parse(el.dataset.qr))}catch(_){el.textContent='não foi possível assinar'}}}
+/* ---- Fila de conferência (seção 7, passos 6 a 10) ----
+ Enter confirma o campo e passa ao próximo; Tab leva ao próximo campo para corrigir. A contagem de folhas
+ que não confere bloqueia a aprovação até alguém justificar. */
+const CONF={sel:null,ok:{},val:{}};
+function audita(acao,alvo){const a=new Date(),z=n=>String(n).padStart(2,'0');AUD.unshift([z(a.getDate())+'/'+z(a.getMonth()+1)+' '+z(a.getHours())+':'+z(a.getMinutes()),SESS().nome,acao,alvo,'10.20.4.11'])}
+function confItem(){const fila=SERVIDOR.fila();if(!fila.length)return {fila,it:null};
+ if(!CONF.sel||!fila.some(x=>x.proc+'|'+x.vol===CONF.sel))CONF.sel=fila[0].proc+'|'+fila[0].vol;
+ return {fila,it:fila.find(x=>x.proc+'|'+x.vol===CONF.sel)}}
+function confEstado(it){const key=it.proc+'|'+it.vol,ok=CONF.ok[key]||(CONF.ok[key]=new Set()),val=CONF.val[key]||(CONF.val[key]={});
+ const diverg=it.lidas!==it.dec,pend=it.campos.filter(c=>!ok.has(c.k)).length;
+ const vazio=it.campos.find(c=>!String(val[c.k]??c.v).trim());
+ const bloqueio=diverg&&!it.justificativa?'Folhas declaradas e lidas não batem. Justifique a diferença para liberar.':vazio?'O campo "'+vazio.n+'" está vazio.':pend?'Confirme '+pend+(pend>1?' campos':' campo')+' (Enter confirma).':'';
+ return {key,ok,val,diverg,bloqueio}}
+V.conferencia=()=>{const {fila,it}=confItem();
+ const cab=ph('Conferência','Volumes antes da certificação. Se as folhas declaradas e as lidas não baterem, a certificação fica bloqueada até alguém justificar. Enter confirma o campo; Tab leva ao próximo para corrigir.');
+ if(!it)return cab+'<div class="box"><div class="empty">Nenhum volume na fila de conferência.</div></div>';
+ const {key,ok,val,diverg,bloqueio}=confEstado(it),lim=ORG.limite;
+ return cab+`<div class="conf"><nav class="box conf-fila" aria-labelledby="hFila"><h2 class="h3" id="hFila">Fila (${fila.length})</h2>${fila.map(x=>{const k=x.proc+'|'+x.vol,d=x.lidas!==x.dec;return `<button class="tn" data-fk="cf-${esc(k)}" data-conf="${esc(k)}" aria-current="${k===key}"><span class="nm">Processo ${esc(x.numero)}, vol. ${x.vol}<small>${x.st==='aprovado'?'aprovado, aguarda certificação':d?(x.justificativa?'diferença justificada':'folhas não conferem'):'contagem confere'}</small></span>${d&&!x.justificativa?'<span class="tag bad">!<span class="sr"> bloqueado</span></span>':''}</button>`}).join('')}</nav>
+ <section class="box conf-det" aria-labelledby="hConf"><h2 id="hConf" tabindex="-1">Processo ${esc(it.numero)}, volume ${it.vol}</h2>
+  <p class="hint">${esc(it.assunto)} · ${esc(CURTO[it.sec])} · fl. ${it.de}–${it.ate} · <a href="#processo/${encodeURIComponent(it.proc)}/${it.de}" data-termo="">abrir o volume</a></p>
+  <div class="contagem ${diverg?(it.justificativa?'justif':'diverge'):'confere'}"><div><span class="l">Folhas declaradas</span><b id="cfDec">${it.dec}</b></div><div><span class="l">Folhas lidas</span><b id="cfLid">${it.lidas}</b></div><div><span class="l">Diferença</span><b id="cfDif">${it.dec-it.lidas}</b></div></div>
+  ${diverg?(it.justificativa?`<p id="cfJust"><span class="tag warn">Diferença justificada</span> ${esc(it.justificativa.motivo)} <span class="hint" style="display:inline">(${esc(it.justificativa.quem)})</span></p>`
+  :`<form class="grid" id="jusF" novalidate><p class="err" style="margin:0"><b>Certificação bloqueada:</b> a contagem de folhas não confere.</p><label class="f"><span>Justificativa da diferença <span class="req" aria-hidden="true">*</span></span><textarea class="i" id="jusTx" rows="2" placeholder="Ex.: a folha 86 está em branco no papel e não foi escaneada."></textarea></label><div id="jusMsg" aria-live="polite"></div><div><button class="btn" data-fk="jusBt">Registrar justificativa</button></div></form>`):''}
+  <h3 class="h3" style="margin-top:16px">Metadados sugeridos</h3>
+  <p class="hint">Abaixo de ${Math.round(lim*100)}% de confiança o campo vem marcado para conferir. ${MODULOS.ia?'Sugestões das regras do órgão, do OCR e da IA.':'Sugestões das regras do órgão e do OCR, sem IA.'}</p>
+  <table class="stack conf-campos"><thead><tr><th>Campo</th><th>Valor</th><th class="r">Confiança</th><th>Situação</th></tr></thead><tbody>${it.campos.map(c=>{const feito=it.st==='aprovado'||ok.has(c.k);const v=val[c.k]??c.v;
+   return `<tr><th scope="row"><label for="cf-${c.k}">${esc(c.n)}</label></th><td><input class="i" id="cf-${c.k}" data-fk="cfi-${c.k}" data-cfcampo="${c.k}" value="${esc(v)}" ${it.st==='aprovado'?'readonly':''} aria-describedby="cfo-${c.k}"><span class="hint" id="cfo-${c.k}">${esc(c.orig)}</span></td><td class="r"><span class="tag ${c.conf<lim?'warn':'ok'}">${Math.round(c.conf*100)}%</span></td><td id="cfs-${c.k}">${feito?'<span class="tag ok">✓ Confirmado</span>':(c.conf<lim?'<span class="tag warn">Conferir</span>':'<span class="tag">A confirmar</span>')+` <button type="button" class="btn sm" data-fk="cfok-${c.k}" data-cfok="${c.k}" aria-label="Confirmar ${esc(c.n)}">Confirmar</button>`}</td></tr>`}).join('')}</tbody></table>
+  <div id="cfMsg" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px">${it.st==='aprovado'?`<span class="tag blue">Aprovado, aguarda certificação</span><span class="sp"></span><button class="btn p" data-fk="cfCert" data-cfcert="1">Certificar volume (ICP-Brasil)</button>`
+  :`<span class="hint" id="cfBloq">${esc(bloqueio)}</span><span class="sp"></span><button class="btn p" data-fk="cfAprovar" data-cfaprovar="1" ${bloqueio?'disabled':''}>Aprovar volume</button>`}</div>
+ </section></div>`};
+/* Confirma um campo (Enter no campo ou botão Confirmar), anuncia e leva o foco ao próximo pendente. */
+function confConfirmar(k){const {it}=confItem();if(!it||it.st==='aprovado')return;const {ok,val}=confEstado(it);const inp=$('#cf-'+k);if(inp)val[k]=inp.value;
+ const campo=it.campos.find(c=>c.k===k)||{};if(!String(val[k]??campo.v??'').trim()){toast('Campo vazio não pode ser confirmado.');inp&&inp.focus();return}
+ ok.add(k);const ks=it.campos.map(c=>c.k),prox=ks.find((x,i)=>i>ks.indexOf(k)&&!ok.has(x))||ks.find(x=>!ok.has(x));
+ render();const alvo=prox?$('#cf-'+prox):$('[data-cfaprovar]');alvo&&alvo.focus();toast('Campo '+campo.n+' confirmado.'+(prox?'':' Todos os campos confirmados; o volume pode ser aprovado.'))}
+function confLigar(){document.querySelectorAll('[data-cfcampo]').forEach(inp=>{
+ inp.addEventListener('input',()=>{const {it}=confItem();if(!it)return;const {ok,val}=confEstado(it);const k=inp.dataset.cfcampo;val[k]=inp.value;
+  if(ok.has(k)){ok.delete(k);const td=$('#cfs-'+k);if(td)td.innerHTML='<span class="tag">A confirmar</span>';const b=$('[data-cfaprovar]');if(b)b.disabled=true;const bl=$('#cfBloq');if(bl)bl.textContent='Confirme o campo alterado (Enter ou botão Confirmar).'}});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confConfirmar(inp.dataset.cfcampo)}})})}
+function confAprovar(){const {it}=confItem();if(!it)return;const {val}=confEstado(it);
+ const campos=it.campos.map(c=>({k:c.k,n:c.n,v:String(val[c.k]??c.v).trim()}));
+ const r=SERVIDOR.aprovar(it.proc,it.vol,campos);if(r.status!==200){$('#cfMsg').innerHTML=`<p class="err" role="alert">${esc(r.erro||'Não foi possível aprovar.')}</p>`;return}
+ audita('Aprovação na conferência','Processo '+it.numero+', volume '+it.vol);render();$('#hConf')?.focus();toast('Volume '+it.vol+' do processo '+it.numero+' aprovado. Falta a certificação.')}
+function confCertificar(){const {it}=confItem();if(!it)return;
+ reauth('Certificar aplica a assinatura ICP-Brasil e o carimbo do tempo ao volume. Depois disso o PDF não muda; correção vira nova versão e documento novo entra por juntada.',()=>{
+  const r=SERVIDOR.certificarVolume(it.proc,it.vol);if(r.status!==200){toast(r.erro||'Não foi possível certificar.');return}
+  audita('Certificação','Processo '+it.numero+', volume '+it.vol);CONF.sel=null;render();toast('Volume '+it.vol+' do processo '+it.numero+' certificado. Hash '+r.hash.slice(0,16)+'…')})}
 V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
  if(r.status!==200)return ph('Documento não encontrado','Ele não existe ou o seu perfil não tem acesso a ele. Por segurança, as duas situações recebem a mesma resposta (HTTP 404).',`<a class="btn" href="#acervo">Voltar ao acervo</a>`);
  const d=r.doc,t=tipoOf(d);const selo=d.cert?dataBR(d.cert.slice(0,10))+' '+d.cert.slice(11,16):'';
- return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a><button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button><button class="btn" id="imprimir" data-fk="imprimir">Imprimir ficha</button></div>`)+
+ return ph(esc(d.t),'<span class="mono">'+d.id+'</span> · '+d.pg+' páginas · '+esc(d.sec)+' · caixa '+d.cx,`<div class="row"><a class="btn" href="#acervo">Voltar ao acervo</a>${telaCheia()?'<button class="btn sm" id="fsPv" data-fk="fsPv" aria-pressed="true">Sair da tela cheia</button>':''}<button class="btn s" id="verify" data-fk="verify">Verificar autenticidade</button><button class="btn" id="imprimir" data-fk="imprimir">Imprimir ficha</button></div>`)+
  `<div class="doc"><div><div class="paper scan" role="img" aria-label="Página 1 do documento${d.st==='cert'?', com selo: confere com o original, ICP-Brasil, '+selo:''}. CPF tarjado na versão pública.">
   <div class="hd">PREFEITURA MUNICIPAL DE ROSÁRIO – MA<br>${esc(d.tipo.toUpperCase())} ${d.ano}</div>
   ${[92,100,86,97,64,100,91,78,100,55].map((w,i)=>`<div class="ln" style="width:${w}%"></div>${i===3?'<div style="font-size:11px;color:var(--mut)">Responsável: CPF <span class="pii"></span></div>':''}`).join('')}
@@ -951,7 +1354,7 @@ V.documento=()=>{const r=curId?SERVIDOR.abrir(curId):{status:404};
   ${metaHTML(d)}</div></div>`};
 function metaHTML(d){const ms=SERVIDOR.metadados(d.id)||[];const pend=ms.filter(m=>m[1]==null||!m[3]);const gestor=SESS().k==='gestor';
  const cel=m=>m[1]==null?'<span class="tag bad">Faltando</span>':m[0].startsWith('Hash')?`<span class="mono hash" data-hash>calculando…</span>`:esc(m[1]);
- const orig=m=>m[2]==='IA'?(m[3]?'<span class="hint">IA, confirmado</span>':'<span class="tag ia">IA · a confirmar</span>'):m[2]==='Importação'?'<span class="tag warn">Importação · não conferido</span>':`<span class="hint">${esc(m[2])}</span>`;
+ const orig=m=>m[2]==='IA'?(m[3]?'<span class="hint">'+(MODULOS.ia?'IA':'Regras do órgão')+', confirmado</span>':'<span class="tag ia">'+(MODULOS.ia?'IA':'Regras do órgão')+' · a confirmar</span>'):m[2]==='Importação'?'<span class="tag warn">Importação · não conferido</span>':`<span class="hint">${esc(m[2])}</span>`;
  const situ=d.st==='cert'?`<span class="tag ok">Congelados na versão certificada</span>`:pend.length?`<span class="tag warn">${pend.length} de 13 pendentes</span>`:'<span class="tag ok">13 de 13 completos</span>';
  return `<div class="box ficha-meta"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Metadados do Decreto 10.278</h2><span class="sp"></span>${situ}</div>
  <table class="meta"><tbody>${ms.map((m,i)=>`<tr><th scope="row">${i+1}. ${esc(m[0])}</th><td>${cel(m)}<br>${orig(m)}</td></tr>`).join('')}</tbody></table>
@@ -971,7 +1374,7 @@ V.lai=()=>ph('Portal e LAI','Pedidos de informação com prazo legal de 20 dias,
  erroLai()+`<div class="grid g3">${[['Leis e decretos',SERVIDOR.portal('Decreto')],['Atos de pessoal públicos',SERVIDOR.portal('Portaria')],['Atas de conselhos',SERVIDOR.portal('Ata de conselho')]].map(c=>`<div class="box kpi"><div class="l">${c[0]} no portal</div><div class="v">${fmt(c[1])}</div></div>`).join('')}</div>
  <p class="hint" style="margin:8px 0 0">Documentos sigilosos e dados pessoais não aparecem aqui.</p>
  <div class="box" style="margin-top:16px"><table class="stack"><caption>Pedidos de informação</caption><thead><tr><th>Protocolo</th><th>Pedido</th><th>Prazo</th><th>Situação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${LAI.map((l,i)=>{const done=/Respondido|Negado/.test(l.e);const left=l.t-l.d;return `<tr><td class="mono">${l.p}</td><td>${esc(l.q)}</td><td style="min-width:150px">${done?'<span class="hint">encerrado</span>':`<div class="bar ${left<=4?'b':left<=8?'w':''}" aria-hidden="true"><i style="width:${l.d/l.t*100}%"></i></div><span class="hint">${left} dias restantes de ${l.t}</span>`}</td><td>${l.rec?'<span class="tag bad">Recurso em 1ª instância</span><br>':''}${esc(l.e)}</td><td class="r">${done?'':`<button class="btn sm" data-fk="lai-${i}" data-lai="${i}">Responder</button>`}</td></tr>`}).join('')}</tbody></table></div>
- <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Antes de publicar</h2><p class="hint" style="margin:0">A IA marca dados pessoais, mas a tarja só sai depois que uma pessoa revisa página por página. Na dúvida, o documento não é publicado.</p></div><div class="box"><h2>Relatório anual da LAI</h2><p class="hint" style="margin:0">Pedidos recebidos, atendidos, negados e recursos, pronto para publicar no portal de transparência.</p><button class="btn sm" data-soon data-fk="relai" style="margin-top:10px">Gerar relatório 2026</button></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="box"><h2>Antes de publicar</h2><p class="hint" style="margin:0">O sistema marca CPFs, RGs e nomes encontrados no texto do OCR, mas a tarja só sai depois que uma pessoa revisa página por página. Na dúvida, o documento não é publicado.</p></div><div class="box"><h2>Relatório anual da LAI</h2><p class="hint" style="margin:0">Pedidos recebidos, atendidos, negados e recursos, pronto para publicar no portal de transparência.</p><button class="btn sm" data-soon data-fk="relai" style="margin-top:10px">Gerar relatório 2026</button></div></div>
  <div class="box" style="margin-top:16px"><h2>Prazos e base legal</h2><dl class="dl">
   <dt>Resposta</dt><dd>20 dias, prorrogáveis por mais 10 com justificativa (Lei 12.527/2011, art. 11).</dd>
   <dt>Graus de sigilo</dt><dd>Reservado: 5 anos · Secreto: 15 anos · Ultrassecreto: 25 anos (art. 24).</dd>
@@ -989,8 +1392,8 @@ V.externo=()=>ph('Controle externo','Requisições do Tribunal de Contas, Minist
 /* Como começar: um bloco por perfil, com 4 passos curtos que levam às telas deste protótipo. */
 const AJUDA=[
  ['Gestora de arquivo','Responde pelo acervo: classifica, certifica e define onde as cópias ficam.',[['Veja o Painel e os avisos que pedem decisão','painel','Painel'],['Confira os lotes em Digitalização e certifique o que está pronto','digitalizacao','Digitalização'],['Abra um documento e confira os 13 metadados antes de certificar','acervo','Acervo'],['Defina os destinos das cópias em Configurações','configuracoes','Configurações']]],
- ['Operador de digitalização','Digitaliza e indexa os lotes atribuídos a você. Não certifica nem vê sigilosos.',[['Abra Digitalização e veja os lotes em que você trabalha','digitalizacao','Digitalização'],['Crie um lote com "Novo lote" e escolha a origem das páginas','digitalizacao','Digitalização'],['Se uma página sair fora do padrão, devolva com "Devolver páginas"','digitalizacao','Digitalização'],['Veja os documentos que chegam prontos em Captura digital','captura','Captura digital']]],
- ['Consulta','Consulta documentos públicos e restritos da sua secretaria. Não edita nada.',[['Abra o Acervo e filtre por fundo, série ou caixa','acervo','Acervo'],['Clique num documento para ver a prévia e abri-lo','acervo','Acervo'],['Busque por título ou número no campo do topo (tecla / foca a busca)','busca','Busca com IA'],['Num documento, use "Verificar autenticidade" para conferir o hash','acervo','Acervo']]],
+ ['Operador de digitalização','Digitaliza e indexa os lotes atribuídos a você. Não certifica nem vê sigilosos.',[['Abra Digitalização e veja os lotes em que você trabalha','digitalizacao','Digitalização'],['Use "Capturar" e escolha Novo lote, Novo processo ou Novo documento. No lote, informe a caixa de origem e o modo de separação, que não muda depois','digitalizacao','Digitalização'],['Se uma página sair fora do padrão, devolva com "Devolver páginas"','digitalizacao','Digitalização'],['Veja os documentos que chegam prontos em Captura digital','captura','Captura digital']]],
+ ['Consulta','Consulta documentos públicos e restritos da sua secretaria. Não edita nada.',[['Abra o Acervo e filtre por fundo, série ou caixa','acervo','Acervo'],['Clique num documento para ver a prévia e abri-lo','acervo','Acervo'],['Busque por título ou número no campo do topo (tecla / foca a busca)','busca','Busca'],['Num documento, use "Verificar autenticidade" para conferir o hash','acervo','Acervo']]],
  ['Ouvidoria (LAI)','Responde pedidos de acesso à informação. Vê só documentos públicos.',[['Abra Portal e LAI e veja os pedidos com os dias que faltam','lai','Portal e LAI'],['Responda no prazo; prorrogar por 10 dias pede justificativa','lai','Portal e LAI'],['Veja a privacidade e o sigilo antes de liberar dado pessoal','sigilo','Privacidade e sigilo'],['Confira os prazos e a base legal no fim da tela de LAI','lai','Portal e LAI']]],
  ['Membro da comissão de avaliação','Avalia a eliminação de documentos e aprova lotes na conferência.',[['Abra Gestão arquivística e veja a lista de eliminação LE-2026/07','gestao','Gestão arquivística'],['Confira a tabela de temporalidade e o bloqueio de cada classe','gestao','Gestão arquivística'],['Veja os números para a comissão em Relatórios','relatorios','Relatórios'],['Aprove lotes na etapa de conferência em Digitalização','digitalizacao','Digitalização']]],
  ['Auditor externo','Acessa o pacote de auditoria do órgão de controle. Não edita documentos.',[['Abra Auditoria e filtre por ação (por exemplo, Exportação)','auditoria','Auditoria'],['Use "Verificar integridade" para conferir a cadeia de registros','auditoria','Auditoria'],['Veja as requisições e os pacotes em Controle externo','externo','Controle externo'],['Confira os documentos do pacote: cada acesso fica registrado','externo','Controle externo']]]];
@@ -1025,7 +1428,7 @@ let AUD_F='';
 const TELAS_PERFIS={
  relatorios:['gestor','admin'],fisico:['gestor','admin'],gestao:['gestor','admin'],medicao:['gestor','admin'],captura:['gestor','admin'],
  externo:['gestor','admin'],sigilo:['gestor','admin'],preservacao:['gestor','admin'],configuracoes:['gestor','admin'],
- digitalizacao:['gestor','operador','admin'],lai:['gestor','ouvidoria','admin'],
+ digitalizacao:['gestor','operador','admin'],capas:['gestor','operador','admin'],conferencia:['gestor','comissao','admin'],lai:['gestor','ouvidoria','admin'],
  usuarios:['admin'],auditoria:['gestor','auditor','admin'],implantacao:['gestor','admin']};
 const telaPermitida=k=>!TELAS_PERFIS[k]||TELAS_PERFIS[k].includes(SESS().k);
 const podeAud=()=>telaPermitida('auditoria');
@@ -1043,11 +1446,100 @@ V.relatorios=()=>ph('Relatórios','Números para a gestão, a comissão de avali
  `<div class="grid g3">${[['Produção da digitalização','Páginas por dia, por operador e custo por página'],['Temporalidade','O que vence, o que foi eliminado e o que foi recolhido'],['LAI','Pedidos, prazos cumpridos e atrasos'],['Conformidade','Checklist e-ARQ Brasil e Decreto 10.278 por documento'],['Transição de mandato','Inventário oficial do acervo para a nova gestão'],['Acesso a dados pessoais','Quem viu dados sensíveis e por quê']].map((r,i)=>`<div class="box"><h2>${r[0]}</h2><p class="hint">${r[1]}</p><button class="btn sm" data-soon data-fk="rel-${i}">Gerar relatório</button></div>`).join('')}</div>`;
 
 /* ----- configurações ----- */
-let cfgTab='armazenamento';
-const TABS=[['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
+let cfgTab='organizacao';
+const TABS=[['organizacao','Organização do acervo'],['ocr','OCR e IA'],['geral','Geral'],['armazenamento','Armazenamento'],['api','API e avisos automáticos'],['integracoes','Integrações'],['assinatura','Assinatura digital']];
 V.configuracoes=()=>ph('Configurações','Defina onde os documentos ficam guardados, conecte outros sistemas e gerencie o acesso pela API.')+
  `<div class="tabs" role="tablist" aria-label="Seções das configurações">${TABS.map(t=>`<button role="tab" id="tab-${t[0]}" aria-controls="cfg" aria-selected="${cfgTab===t[0]}" tabindex="${cfgTab===t[0]?0:-1}" data-fk="tab-${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cfg" role="tabpanel" aria-labelledby="tab-${cfgTab}" tabindex="0">${CFG[cfgTab]()}</div>`;
 const CFG={};
+/* ---- Organização do acervo (especificação, seção 3.1 e 3.2; decisão D1) ----
+ Laravel: configuração por órgão com organization_model = folders | metadata | hybrid (padrão hybrid).
+ Trocar de modelo não move arquivo: os documentos guardam metadados e as pastas são só uma visão. */
+const ORG={modelo:'hybrid',ordem:['sec','cls','ano'],separacao:'separadores',limite:0.85};
+let ORGD=null; /* rascunho da aba, salvo só em "Salvar organização" */
+const MODELOS=[
+ ['folders','Por pastas','Árvore fixa Secretaria › Série › Ano › Processo. Para prefeituras pequenas e equipes acostumadas a pastas.','o documento aparece num lugar só.'],
+ ['metadata','Por metadados','Filtros e buscas por secretaria, série, tipo, ano, situação e acesso. Para procuradoria, controle interno e auditoria.','não há árvore de pastas.'],
+ ['hybrid','Híbrido (recomendado)','Pastas virtuais geradas dos metadados, mais filtros e visões salvas. O mesmo documento aparece em várias visões, sem cópia.','']];
+const NOME_MODELO=Object.fromEntries(MODELOS.map(m=>[m[0],m[1].replace(' (recomendado)','')]));
+const NIVEIS={
+ sec:{n:'Secretaria',ex:'sec',get:d=>d.sec,val:v=>v},
+ cls:{n:'Série',ex:'cls',get:d=>d.cls,val:v=>v},
+ ano:{n:'Ano',ex:'year',get:d=>d.ano,val:v=>+v}};
+const ordemArvore=()=>ORG.modelo==='folders'?['sec','cls','ano']:ORG.ordem;
+CFG.organizacao=()=>{const d=ORGD||(ORGD={modelo:ORG.modelo,ordem:ORG.ordem.slice()});const hib=d.modelo==='hybrid';
+ const ordem=d.modelo==='folders'?['sec','cls','ano']:d.ordem;
+ return `<div class="answer"><b>Trocar de modelo não move nenhum arquivo.</b> Por baixo, o Acervium guarda sempre os metadados de cada documento. As pastas são só uma forma de ver o mesmo acervo.</div>
+ <form class="grid" id="orgF" style="max-width:760px;margin-top:16px" novalidate>
+  <fieldset class="etapa-form"><legend>Modelo de organização</legend>
+   <div class="modelos" role="radiogroup" aria-label="Modelo de organização">${MODELOS.map(([k,n,ds,lim])=>`<label class="opcao opcao-scanner modelo"><input type="radio" name="orgm" value="${k}" data-fk="orgm-${k}" ${d.modelo===k?'checked':''}> <span><b>${n}</b><span class="hint">${ds}${lim?' Limite: '+lim:''}</span></span></label>`).join('')}</div>
+  </fieldset>
+  <fieldset class="etapa-form" ${hib?'':'disabled'}><legend>Ordem das pastas virtuais</legend>
+   <p class="hint">${hib?'Arraste os níveis ou use as setas. A árvore do Acervo segue esta ordem.':d.modelo==='folders'?'No modelo por pastas a ordem é fixa: Secretaria › Série › Ano.':'No modelo por metadados não há pastas; esta ordem volta a valer se você escolher o híbrido.'}</p>
+   <ol class="niveis" id="orgNiv">${ordem.map((k,i)=>`<li draggable="${hib}" data-niv="${k}"><span class="pega" aria-hidden="true">⋮⋮</span><b>${i+1}. ${NIVEIS[k].n}</b><span class="sp"></span><button type="button" class="btn sm" data-fk="nivup-${k}" data-nivup="${k}" ${i===0?'disabled':''} aria-label="Subir ${NIVEIS[k].n}">↑</button><button type="button" class="btn sm" data-fk="nivdn-${k}" data-nivdn="${k}" ${i===ordem.length-1?'disabled':''} aria-label="Descer ${NIVEIS[k].n}">↓</button></li>`).join('')}</ol>
+   <p class="hint" id="orgPrev">Caminho no Acervo: Acervo › ${d.modelo==='metadata'?'(sem pastas)':ordem.map(k=>NIVEIS[k].n).join(' › ')+' › Processo'}</p>
+  </fieldset>
+  <div id="orgMsg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" data-fk="orgDesc" data-orgdesc="1">Descartar mudanças</button><span class="sp"></span><button class="btn p" data-fk="orgSalvar">Salvar organização</button></div>
+ </form>`};
+/* ---- Configurações › OCR e IA (decisão D2; especificação, seções 3.7 a 3.9 e 8) ----
+ OCR com OCRmyPDF + Tesseract é obrigatório e roda no servidor. Os módulos de IA são opcionais, desligados
+ por padrão e intercambiáveis. Sigilosos e saúde nunca saem do servidor, mesmo com IA ligada. */
+const MODS={paddle:false,api:false,img:false};
+const NOMES_MOD={paddle:'Leitura de páginas difíceis (PaddleOCR-VL)',api:'Classificação e extração de metadados por API',img:'Leitura por imagem das páginas com OCR fraco'};
+const NUNCA_SAI={r:false,pii:false};
+const PARALELO={n:8};
+CFG.ocr=()=>`<div class="grid g2" style="align-items:start">
+ <div class="box"><h2>Motor de OCR adotado</h2><table class="meta"><tbody>
+  <tr><th scope="row">OCR</th><td>OCRmyPDF + Tesseract, português (modelo tessdata_best)</td></tr>
+  <tr><th scope="row">Onde roda</th><td>Servidor próprio do Acervium, no Brasil, em CPU</td></tr>
+  <tr><th scope="row">Custo</th><td>Zero por página</td></tr>
+  <tr><th scope="row">Saída</th><td>PDF/A-2 pesquisável e texto por página, com confiança</td></tr>
+  <tr><th scope="row">Situação</th><td><span class="tag ok">Ativo e obrigatório</span></td></tr></tbody></table>
+  <p class="hint">Comando base por volume:</p><pre id="ocrCmd">ocrmypdf -l por --output-type pdfa-2 --rotate-pages \\
+         --optimize 1 --sidecar volume.txt \\
+         entrada.pdf volume_pdfa.pdf</pre>
+  <ul class="perfis-anexo"><li>Só otimização sem perda (--optimize 1), como exige o Decreto 10.278.</li><li>Sem --deskew e sem --clean-final no arquivo certificado: eles alteram a imagem do original.</li><li>Cada volume registra a versão do OCRmyPDF e do Tesseract, o idioma e a data.</li></ul>
+  <label class="f" style="max-width:280px;margin-top:10px">Processos de OCR em paralelo<input class="i" id="ocrPar" data-fk="ocrPar" type="number" min="1" max="64" value="${PARALELO.n}"><span class="hint">Um por núcleo de CPU do servidor.</span></label>
+ </div>
+ <div class="box"><h2>Módulos opcionais de IA</h2><p class="hint">Todos desligados por padrão. Cada módulo é um provedor intercambiável, que pode ser trocado sem mexer no restante do fluxo.</p>
+  <div class="modelos">${[['paddle','Roda no servidor próprio, em GPU. Nada sai do servidor.'],['api','Envia só texto, com CPF, RG, nomes e endereços mascarados. Habilita o modo "Organizado pela IA" no Novo Lote e a busca em linguagem natural.'],['img','Só páginas abaixo do limite de confiança e nunca as da lista abaixo.']].map(([k,d])=>`<label class="opcao opcao-scanner modelo"><input type="checkbox" data-mod="${k}" data-fk="mod-${k}" ${MODS[k]?'checked':''}> <span><b>${NOMES_MOD[k]}</b><span class="hint">${d}</span></span></label>`).join('')}</div>
+  <h3 class="h3" style="margin-top:14px">Nunca saem do servidor</h3>
+  <div class="opcoes"><label class="opcao"><input type="checkbox" checked disabled> Documentos sigilosos (sempre)</label>
+  <label class="opcao"><input type="checkbox" checked disabled> Dados de saúde (sempre)</label>
+  <label class="opcao"><input type="checkbox" data-nunca="r" data-fk="nunca-r" ${NUNCA_SAI.r?'checked':''}> Documentos restritos</label>
+  <label class="opcao"><input type="checkbox" data-nunca="pii" data-fk="nunca-pii" ${NUNCA_SAI.pii?'checked':''}> Documentos com dados pessoais</label></div>
+ </div>
+ <div class="box"><h2>Conferência e separação</h2>
+  <label class="f">Limite de confiança: <b id="limVal">${Math.round(ORG.limite*100)}%</b><input type="range" id="limConf" data-fk="limConf" min="50" max="99" value="${Math.round(ORG.limite*100)}"><span class="hint">Campo abaixo deste valor vai para a conferência humana marcado para conferir.</span></label>
+  <fieldset class="opcoes" style="margin-top:12px"><legend>Modo padrão de separação no Novo Lote</legend>
+   <label class="opcao"><input type="radio" name="sepPadrao" value="separadores" data-fk="sep-sep" ${ORG.separacao==='separadores'?'checked':''}> Com separadores QR</label>
+   <label class="opcao"><input type="radio" name="sepPadrao" value="ia" data-fk="sep-ia" ${ORG.separacao==='ia'?'checked':''} ${MODULOS.ia?'':'disabled'}> Organizado pela IA${MODULOS.ia?'':' <span class="hint" style="display:inline">(exige o módulo de classificação ligado)</span>'}</label>
+  </fieldset></div>
+</div>`;
+function modAplicar(k,ligar){MODS[k]=ligar;MODULOS.ia=MODS.api;if(!MODULOS.ia&&ORG.separacao==='ia')ORG.separacao='separadores';
+ audita('Mudança de configuração','Módulo de IA "'+NOMES_MOD[k]+'" '+(ligar?'ligado':'desligado'));render();toast(NOMES_MOD[k]+(ligar?' ligado.':' desligado.'))}
+function modTrocar(inp){const k=inp.dataset.mod,ligar=inp.checked;
+ if(!ligar){modAplicar(k,false);return}
+ inp.checked=false;
+ const sai=k==='paddle'?'<p>Este módulo roda no servidor próprio. Nada sai do servidor.</p>':'<p>Com o módulo ligado, <b>só texto</b> sai para o provedor, com CPF, RG, nomes e endereços mascarados. Documentos sigilosos e de saúde nunca saem, nem os marcados na lista "Nunca saem do servidor".</p>';
+ confirmaConsequencia('Ligar '+NOMES_MOD[k],sai+'<p class="hint">Dá para desfazer: desligue o módulo a qualquer momento. A mudança fica na auditoria.</p>','Ligar módulo',()=>{closeModal();modAplicar(k,true)})}
+function moveNivel(k,passo){const o=ORGD.ordem,i=o.indexOf(k),j=i+passo;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render();
+ const b=document.querySelector('[data-fk="'+(passo<0?'nivup-':'nivdn-')+k+'"]:not([disabled])')||document.querySelector('[data-fk="nivup-'+k+'"]:not([disabled]),[data-fk="nivdn-'+k+'"]:not([disabled])');b&&b.focus();
+ toast(NIVEIS[k].n+' agora é o nível '+(j+1)+' de '+o.length+'. Salve para aplicar.')}
+function salvarOrganizacao(){const d=ORGD;if(!d)return;const antes=NOME_MODELO[ORG.modelo]+' ('+ORG.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
+ const depois=NOME_MODELO[d.modelo]+' ('+d.ordem.map(k=>NIVEIS[k].n).join(' › ')+')';
+ if(antes===depois){toast('Nada mudou na organização do acervo.');return}
+ ORG.modelo=d.modelo;ORG.ordem=d.ordem.slice();ORGD=null;
+ Object.assign(EX,{sec:null,cls:null,cx:null,year:null,vw:null});
+ const agora=new Date(),p=n=>String(n).padStart(2,'0');
+ AUD.unshift([p(agora.getDate())+'/'+p(agora.getMonth()+1)+' '+p(agora.getHours())+':'+p(agora.getMinutes()),SESS().nome,'Mudança de configuração','Organização do acervo: '+antes+' → '+depois,'10.20.4.11']);
+ render();toast('Organização salva: '+NOME_MODELO[ORG.modelo]+'. Nenhum arquivo foi movido.')}
+function ligaArrastoNiveis(){const ol=$('#orgNiv');if(!ol||!ORGD||ORGD.modelo!=='hybrid')return;let arr=null;
+ ol.querySelectorAll('li').forEach(li=>{
+  li.addEventListener('dragstart',e=>{arr=li.dataset.niv;li.classList.add('arrastando');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',arr)});
+  li.addEventListener('dragend',()=>li.classList.remove('arrastando'));
+  li.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
+  li.addEventListener('drop',e=>{e.preventDefault();const alvo=li.dataset.niv;if(!arr||arr===alvo)return;const o=ORGD.ordem;o.splice(o.indexOf(arr),1);o.splice(o.indexOf(alvo),0,arr);arr=null;render()})})}
 CFG.geral=()=>`<div class="box" style="max-width:640px"><form class="grid" id="geralF"><label class="f">Nome do órgão<input class="i" value="Prefeitura Municipal de Rosário – MA"></label><label class="f">CNPJ<input class="i" value="00.000.000/0001-00" inputmode="numeric"></label><label class="f">E-mail de captura<input class="i" value="arquivo@rosario.ma.gov.br" type="email"></label><div><button class="btn p">Salvar alterações</button></div></form></div>`;
 CFG.armazenamento=()=>`<div class="answer"><b>Como as cópias funcionam</b><br>O destino <b>principal</b> guarda a cópia oficial e precisa ter <abbr title="Write Once, Read Many: grava uma vez, não permite alterar nem apagar até o prazo">bloqueio contra exclusão</abbr>, como exige o Decreto 10.278. <b>Réplicas</b> são cópias de segurança no Brasil, também bloqueadas. <b>Exportação</b> leva só documentos públicos para serviços da prefeitura, como Google Drive.</div>
  <div class="list">${PROV.map(p=>`<div class="prov"><div class="lg" style="background:${p.c}" aria-hidden="true">${p.ab}</div><div><b>${esc(p.n)}</b> ${p.on?'<span class="tag ok">Conectado</span>':'<span class="tag">Não conectado</span>'}<p>${esc(p.d)}</p><div class="chips">${p.br?'<span class="tag ok">Dados no Brasil</span>':'<span class="tag warn">Dados podem sair do Brasil</span>'}${p.worm?'<span class="tag ok">Bloqueio contra exclusão</span>':'<span class="tag warn">Sem bloqueio contra exclusão</span>'}</div></div>
@@ -1109,38 +1601,159 @@ function hookModal(){openModal(`<h2 id="mTitle">Adicionar aviso automático</h2>
   if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)){fieldErr($('#hu'),$('#hMsg'),'Endereços de rede interna não são aceitos.');return}
   HOOKS.push({u,e:$('#he').value,s:'ok',sec:'whsec_'+randKey(4)+'…'+randKey(3)});closeModal();render();toast('Aviso adicionado. Guarde o segredo de assinatura mostrado na tabela.')}}
 const SCANNERS=[['Epson WorkForce ES-500W','rede · eSCL · até 300 dpi, 40 folhas/min'],['Fujitsu fi-7160','USB · alimentador de 60 folhas · até 600 dpi']];
-function loteModal(modo='lote'){const doc=modo==='doc';
- openModal(`<h2 id="mTitle">${doc?'Novo documento':'Novo lote de digitalização'}</h2>
- <p class="hint">${doc?'Um documento avulso, de uma ou poucas folhas. Vai direto para a Captura, sem passar pela preparação de lote.':'Um conjunto de documentos digitalizados em sequência. Passa pelas seis etapas, da preparação à certificação.'}</p>
+/* ---- Capturar: os três modos de entrada ---- */
+function capturarModal(){openModal(`<h2 id="mTitle">Capturar</h2><p class="hint">Escolha como os documentos vão entrar. Os três caminhos terminam iguais: PDF/A assinado, metadados completos e documento visível nas pastas e na busca.</p>
+ <div class="modos-cap">${[['lote','Novo lote','Digitalização em massa de uma caixa. O modo de separação é escolhido na abertura e vale para o lote inteiro.'],['processo','Novo processo','Um processo físico com volumes. Informe número, interessado e folhas de cada volume; o sistema gera as capas com QR.'],['documento','Novo documento','Um documento avulso do dia a dia. Envie o arquivo; o sistema sugere tipo e destino pelas regras, e você confirma.']].map(([k,n,d])=>`<button type="button" class="modo-cap" data-fk="cap-${k}" data-capmodo="${k}"><b>${n}</b><span class="hint">${d}</span></button>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><span class="sp"></span><button type="button" class="btn" data-close>Cancelar</button></div>`)}
+function opcoesSerie(sec,tiSel){const i=SECS.indexOf(sec);const ts=TIPOS.map((t,ti)=>({t,ti})).filter(x=>x.t.sec.includes(i));
+ return ts.length?ts.map(x=>`<option value="${x.ti}" ${x.ti===tiSel?'selected':''}>${esc(x.t.cls)} (${esc(x.t.n)})</option>`).join(''):'<option value="">Nenhuma série cadastrada para esta secretaria</option>'}
+const opcoesPerfil=sel=>PERFIS_IMG.map(([k,n,d])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(n)}: ${esc(d)}</option>`).join('');
+const campoSecSerie=(sec,ti,rotSerie)=>`<label class="f">Secretaria<select class="i" id="cSec">${SECS.map(s=>`<option ${s===sec?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+ <label class="f"><span>${rotSerie||'Série (plano de classificação)'} <span class="req" aria-hidden="true">*</span></span><select class="i" id="cCls" required aria-required="true">${opcoesSerie(sec,ti)}</select></label>`;
+function ligaSecSerie(cb){$('#cSec').addEventListener('change',()=>{$('#cCls').innerHTML=opcoesSerie($('#cSec').value,null);cb()});$('#cCls').addEventListener('change',cb)}
+const serieSel=()=>parseInt($('#cCls').value,10);
+function resumoDestino(nat,anos){const out=$('#cDest'),sec=$('#cSec').value,ti=serieSel();if(isNaN(ti)){out.textContent='';return}
+ const t=TIPOS[ti],sig=(SIGS.find(s=>s[0]===t.sig)||['','Restrito'])[1];
+ const fim={lote:'Um dossiê por processo ou documento da caixa',processo:'Este processo, com seus volumes',documento:'Este documento (dossiê avulso)'}[nat];
+ const guarda=t.ret&&t.ret.perm?`<b>guarda permanente</b>${t.prazo!=='Permanente'?` (${esc(t.prazo)})`:''}`:`guarda de <b>${esc(t.prazo)}</b>, depois <b>${esc(t.dest.toLowerCase())}</b>`;
+ out.innerHTML=`<span class="l">Destino no acervo</span><ol class="trilha" aria-label="Caminho no acervo"><li>Acervo</li><li>${esc(SIGLA[sec])} · ${esc(CURTO[sec])}</li><li>${esc(t.cls)}</li><li>${esc(fim)}</li></ol>
+ <span class="hint">${anos?'Anos: <b>'+esc(anos)+'</b>. ':''}Herdado da série: ${guarda} · acesso <b>${esc(sig.toLowerCase())}</b>${t.pii?' · contém dados pessoais (LGPD)':''}.</span>`}
+const SCANNERS_HTML=()=>SCANNERS.map(([nome,info])=>`<label class="opcao opcao-scanner"><input type="radio" name="lsc" value="${esc(nome)}"> <span><b>${esc(nome)}</b><br><span class="hint">${esc(info)}</span></span></label>`).join('');
+const blocoOrigem=()=>`<div class="opcoes" role="radiogroup" aria-label="De onde vêm as páginas"><span class="f" style="margin:0">De onde vêm as páginas</span>
+  <label class="opcao"><input type="radio" name="lo" value="scanner" checked> Scanner</label>
+  <label class="opcao"><input type="radio" name="lo" value="arquivo"> Arquivos prontos (PDF, PNG ou TIFF)</label></div>
+ <div id="lScan" class="bloco-scanner"><div class="row"><button type="button" class="btn sm" id="lDet" data-fk="lDet">Detectar scanners</button><span class="hint" id="lDetMsg" aria-live="polite"></span></div><div id="lLista"></div>
+  <span class="hint">Simulação: um navegador não consegue listar scanners sozinho. Em produção, um agente instalado na estação (WIA ou TWAIN no Windows, eSCL na rede) fornece a lista e envia as imagens para a pasta monitorada.</span></div>`;
+function ligaOrigem(){const mostra=()=>{$('#lScan').hidden=document.querySelector('input[name=lo]:checked').value!=='scanner'};
+ document.querySelectorAll('input[name=lo]').forEach(r=>r.addEventListener('change',mostra));
+ $('#lDet').onclick=()=>{$('#lDetMsg').textContent='Procurando scanners…';setTimeout(()=>{$('#lLista').innerHTML=SCANNERS_HTML();$('#lDetMsg').textContent=SCANNERS.length+' scanners encontrados (simulação).'},700)}}
+function origemOk(msg){const o=document.querySelector('input[name=lo]:checked').value;
+ if(o==='scanner'&&!document.querySelector('input[name=lsc]:checked')){msg.innerHTML='<p class="err" role="alert">Detecte e escolha um scanner, ou escolha Arquivos prontos.</p>';return null}return o}
+const proxId=pre=>pre+'-0'+(419+LOTES.length-9);
+const ANO_HOJE=2026;
+function criarCaptura(item,etapa,msg){LOTES.unshift(item);opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast(msg)}
+
+/* 5.1 Novo lote */
+function loteModal(ctx={}){const sec0=ctx.sec&&SECS.includes(ctx.sec)?ctx.sec:SECS[0];const iaOk=MODULOS.ia;const sep0=iaOk?ORG.separacao:'separadores';
+ openModal(`<h2 id="mTitle">Novo lote</h2><p class="hint">Digitalização em massa de uma caixa. O lote herda secretaria, série e anos; cada processo ou documento da caixa vira um dossiê nessa série.</p>
  <form class="grid" id="lF" novalidate>
-  <fieldset class="opcoes"><legend>Origem das páginas</legend>
-   <label class="opcao"><input type="radio" name="lo" value="scanner" checked> Scanner</label>
-   <label class="opcao"><input type="radio" name="lo" value="arquivo"> Arquivos prontos (PDF, PNG ou TIFF)</label>
+  <fieldset class="etapa-form"><legend>1. Caixa e equipe</legend>
+   <label class="f"><span>Caixa de origem <span class="req" aria-hidden="true">*</span></span><input class="i" id="lCx" list="lCxL" autocomplete="off" placeholder="Leia o QR da etiqueta ou digite, ex.: CX-A014-ROS" value="${esc(ctx.caixa||'')}" required aria-required="true"><datalist id="lCxL">${BOXES.filter(b=>b.s===0).map(b=>`<option value="CX-${b.e}${String(b.n).padStart(3,'0')}-ROS">`).join('')}</datalist><span class="hint">A caixa é só o lugar físico do papel. Ela não é destino no acervo e volta ao arquivo quando o lote termina.</span></label>
+   <div class="grid g2"><label class="f">Operador<select class="i" id="lOp">${OPERADORES.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label><label class="f">Estação<select class="i" id="lEst">${ESTACOES.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label></div>
   </fieldset>
-  <div id="lScan" class="bloco-scanner">
-   <div class="row"><button type="button" class="btn sm" id="lDet" data-fk="lDet">Detectar scanners</button><span class="hint" id="lDetMsg" aria-live="polite"></span></div>
-   <div id="lLista"></div>
-   <span class="hint">Simulação: um navegador não consegue listar scanners sozinho. Em produção, um agente instalado no computador da digitalização (WIA ou TWAIN no Windows, eSCL na rede) fornece essa lista.</span>
-  </div>
-  <label class="f">Secretaria<select class="i" id="ls">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-  <label class="f">${doc?'Tipo documental':'Descrição do conjunto'} <span class="req" aria-hidden="true">*</span><input class="i" id="lt" placeholder="${doc?'Ex.: Certidão de nascimento de servidor':'Ex.: Alvarás de funcionamento 2016'}" required aria-required="true"></label>
-  <label class="f">Tipo de material<select class="i" id="lm"><option>Texto impresso ou manuscrito: 300 dpi, PDF/A</option><option>Fotografias e cartazes: 300 dpi, PNG</option><option>Plantas e mapas: 600 dpi, PNG</option></select><span class="hint">Resolução e formato ficam travados conforme o Decreto 10.278.</span></label>
-  ${doc?'':'<label class="f">Páginas estimadas<input class="i" id="lp" inputmode="numeric" value="500"></label>'}
+  <fieldset class="etapa-form"><legend>2. O que o lote herda</legend>
+   ${campoSecSerie(sec0,null)}
+   <div class="grid g2"><label class="f"><span>Ano inicial <span class="req" aria-hidden="true">*</span></span><input class="i" id="lDe" inputmode="numeric" maxlength="4" value="${esc(ctx.de||'')}" required aria-required="true"></label><label class="f"><span>Ano final <span class="req" aria-hidden="true">*</span></span><input class="i" id="lAte" inputmode="numeric" maxlength="4" value="${esc(ctx.ate||'')}" required aria-required="true"></label></div>
+   <div class="destino-resumo" id="cDest" aria-live="polite"></div>
+  </fieldset>
+  <fieldset class="etapa-form"><legend>3. Modo de separação</legend>
+   <p class="hint">Escolhido agora, vale para o lote inteiro e <b>não pode ser trocado depois</b>.</p>
+   <div class="modelos" role="radiogroup" aria-label="Modo de separação">
+    <label class="opcao opcao-scanner modelo"><input type="radio" name="lSep" value="separadores" ${sep0==='separadores'?'checked':''}> <span><b>Com separadores QR (recomendado para processos)</b><span class="hint">Na preparação entram capas e separadores com QR. O sistema corta os documentos nos QR e confere as folhas declaradas.</span></span></label>
+    <label class="opcao opcao-scanner modelo${iaOk?'':' desab'}"><input type="radio" name="lSep" value="ia" ${iaOk?'':'disabled'} ${sep0==='ia'?'checked':''} aria-describedby="lSepIa"> <span><b>Organizado pela IA</b><span class="hint" id="lSepIa">${iaOk?'Para papel solto e misturado. A IA agrupa as páginas em documentos, reordena e sugere tipo e metadados. Nada é arquivado sem conferência humana.':'Indisponível: o módulo de IA está desligado para este órgão. Ele é opcional e se liga em Configurações. Sem ele, use separadores.'}</span></span></label>
+   </div>
+  </fieldset>
+  <fieldset class="etapa-form"><legend>4. Digitalização</legend>
+   <label class="f">Perfil de digitalização (Decreto 10.278, Anexo I)<select class="i" id="lPerf">${opcoesPerfil('txt-pb')}</select><span class="hint">Vem da série e fica registrado em cada página. Folhas de planta vão a 600 dpi em PNG, na posição original.</span></label>
+   <label class="f">Folhas estimadas<input class="i" id="lp" inputmode="numeric" value="500"></label>
+   ${blocoOrigem()}
+  </fieldset>
   <div id="lMsg" aria-live="polite"></div>
-  <div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">${doc?'Criar documento':'Criar lote'}</button></div>
+  <div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Abrir lote</button></div>
  </form>`);
- const mostrarScanner=()=>{$('#lScan').hidden=document.querySelector('input[name=lo]:checked').value!=='scanner'};
- document.querySelectorAll('input[name=lo]').forEach(r=>r.addEventListener('change',mostrarScanner));
- $('#lDet').onclick=()=>{$('#lDetMsg').textContent='Procurando scanners…';
-  setTimeout(()=>{const l=$('#lLista');l.textContent='';
-   SCANNERS.forEach(([nome,info])=>{l.insertAdjacentHTML('beforeend',`<label class="opcao opcao-scanner"><input type="radio" name="lsc" value="${esc(nome)}"> <span><b>${esc(nome)}</b><br><span class="hint">${esc(info)}</span></span></label>`)});
-   $('#lDetMsg').textContent=SCANNERS.length+' scanners encontrados (simulação).'},700)};
- $('#lF').onsubmit=e=>{e.preventDefault();const t=$('#lt').value.trim();
-  if(!t){fieldErr($('#lt'),$('#lMsg'),doc?'Informe o tipo do documento.':'Descreva o conjunto para a equipe saber o que digitalizar.');return}
-  const origem=document.querySelector('input[name=lo]:checked').value;
-  if(origem==='scanner'&&!document.querySelector('input[name=lsc]:checked')){$('#lMsg').innerHTML='<p class="err" role="alert">Detecte e escolha um scanner, ou escolha Arquivos prontos.</p>';return}
-  if(doc){const id='D-0'+(419+LOTES.length-9);LOTES.unshift({id,sec:$('#ls').value,tipo:t,pg:1,et:'captura',op:'Rita M.',avulso:true,origem});opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast('Documento '+id+' criado em Captura');return}
-  const id='L-0'+(419+LOTES.length-9);LOTES.unshift({id,sec:$('#ls').value,tipo:t,pg:parseInt($('#lp').value,10)||0,et:'preparacao',op:'Rita M.',origem});opener=null;closeModal();if(location.hash!=='#digitalizacao')location.hash='digitalizacao';else render();toast('Lote '+id+' criado em Preparação')}}
+ let perfSujo=false;$('#lPerf').addEventListener('change',()=>{perfSujo=true});
+ const anos=()=>{const a=$('#lDe').value.trim(),b=$('#lAte').value.trim();return a&&b?(a===b?a:a+'–'+b):a||b};
+ const atual=()=>{const ti=serieSel();if(!perfSujo&&!isNaN(ti))$('#lPerf').value=perfilDoTipo(TIPOS[ti]);resumoDestino('lote',anos())};
+ ligaSecSerie(atual);['#lDe','#lAte'].forEach(s=>$(s).addEventListener('input',atual));atual();ligaOrigem();
+ $('#lF').onsubmit=e=>{e.preventDefault();const m=$('#lMsg');m.textContent='';
+  const cx=$('#lCx').value.trim().toUpperCase(),ti=serieSel(),de=$('#lDe').value.trim(),ate=$('#lAte').value.trim();
+  if(!cx){fieldErr($('#lCx'),m,'Informe a caixa de origem: leia o QR da etiqueta ou digite o código.');return}
+  if(isNaN(ti)){fieldErr($('#cCls'),m,'Esta secretaria ainda não tem série no plano de classificação. Peça à gestão do arquivo para cadastrar.');return}
+  if(!/^\d{4}$/.test(de)){fieldErr($('#lDe'),m,'Informe o ano inicial com quatro dígitos.');return}
+  if(!/^\d{4}$/.test(ate)){fieldErr($('#lAte'),m,'Informe o ano final com quatro dígitos.');return}
+  if(+de>+ate){fieldErr($('#lAte'),m,'O ano final não pode ser anterior ao inicial.');return}
+  if(+ate>ANO_HOJE){fieldErr($('#lAte'),m,'O ano final não pode estar no futuro.');return}
+  const modo=document.querySelector('input[name=lSep]:checked').value;
+  if(modo==='ia'&&!MODULOS.ia){m.innerHTML='<p class="err" role="alert">O módulo de IA está desligado. Use separadores.</p>';return}
+  const origem=origemOk(m);if(!origem)return;
+  const sec=$('#cSec').value,t=TIPOS[ti],id=proxId('L');
+  const b=BOXES.find(x=>'CX-'+x.e+String(x.n).padStart(3,'0')+'-ROS'===cx);if(b&&b.s===0)b.s=1;
+  criarCaptura({id,natureza:'lote',sec,ti,k:t.k,tipo:t.n+' '+anos(),anos:anos(),caixa:cx,op:$('#lOp').value,estacao:$('#lEst').value,modo,perfil:$('#lPerf').value,pg:parseInt($('#lp').value,10)||0,et:'preparacao',origem},
+   'preparacao',`Lote ${id} aberto em Preparação, ${MODOS_SEP[modo].toLowerCase()} (o modo não muda depois). Imprima a capa do lote e os separadores.`)}}
+
+/* 5.2 Novo processo */
+function processoModal(ctx={}){const sec0=ctx.sec&&SECS.includes(ctx.sec)?ctx.sec:SECS[0];
+ openModal(`<h2 id="mTitle">Novo processo</h2><p class="hint">Um processo físico com volumes. Cada volume vira um PDF/A próprio; a capa de processo com QR fecha o volume anterior e confere a contagem de folhas.</p>
+ <form class="grid" id="pF" novalidate>
+  <fieldset class="etapa-form"><legend>1. Identificação</legend>
+   <div class="grid g2"><label class="f"><span>Número do processo <span class="req" aria-hidden="true">*</span></span><input class="i" id="pNum" placeholder="Ex.: 0123/2014" required aria-required="true"></label><label class="f"><span>Interessado <span class="req" aria-hidden="true">*</span></span><input class="i" id="pInt" required aria-required="true"></label></div>
+   <label class="f"><span>Assunto <span class="req" aria-hidden="true">*</span></span><input class="i" id="pAss" required aria-required="true"></label>
+   ${campoSecSerie(sec0,null)}
+   <div class="destino-resumo" id="cDest" aria-live="polite"></div>
+  </fieldset>
+  <fieldset class="etapa-form"><legend>2. Volumes e folhas declaradas</legend>
+   <label class="f" style="max-width:220px">Quantidade de volumes<input class="i" id="pVol" type="number" min="1" max="20" value="1"></label>
+   <div class="vols" id="pVols"></div>
+   <span class="hint">As folhas declaradas são conferidas com as folhas lidas. Se divergirem, a certificação fica bloqueada até alguém justificar.</span>
+   <span class="hint">${MODULOS.ia?'A IA sugere as peças do processo; o conferente confirma.':'Sem o módulo de IA, o conferente marca as peças na conferência.'}</span>
+  </fieldset>
+  <fieldset class="etapa-form"><legend>3. Digitalização</legend>
+   <label class="f">Caixa de origem <span class="hint" style="display:inline">(opcional)</span><input class="i" id="pCx" placeholder="Ex.: CX-A014-ROS" value="${esc(ctx.caixa||'')}"></label>
+   <label class="f">Perfil de digitalização (Decreto 10.278, Anexo I)<select class="i" id="pPerf">${opcoesPerfil('txt-pb')}</select></label>
+   ${blocoOrigem()}
+  </fieldset>
+  <div id="pMsg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Abrir processo</button></div>
+ </form>`);
+ const vols=()=>{const n=Math.min(20,Math.max(1,parseInt($('#pVol').value,10)||1));const atuais=[...document.querySelectorAll('[data-vol]')].map(i=>i.value);
+  $('#pVols').innerHTML=Array.from({length:n},(_,i)=>`<label class="f"><span>Folhas do volume ${i+1} <span class="req" aria-hidden="true">*</span></span><input class="i" data-vol="${i+1}" id="pV${i+1}" inputmode="numeric" value="${esc(atuais[i]||'')}" required aria-required="true"></label>`).join('')};
+ const anoNum=()=>{const m=$('#pNum').value.trim().match(/\/(\d{4})$/);return m?m[1]:''};
+ const atual=()=>resumoDestino('processo',anoNum());
+ $('#pVol').addEventListener('input',vols);$('#pNum').addEventListener('input',atual);ligaSecSerie(atual);vols();atual();ligaOrigem();
+ $('#pF').onsubmit=e=>{e.preventDefault();const m=$('#pMsg');m.textContent='';
+  const num=$('#pNum').value.trim(),int=$('#pInt').value.trim(),ass=$('#pAss').value.trim(),ti=serieSel();
+  if(!/^\d{1,6}\/\d{4}$/.test(num)){fieldErr($('#pNum'),m,'Informe o número no formato 0123/2014.');return}
+  if(+anoNum()>ANO_HOJE){fieldErr($('#pNum'),m,'O ano do processo não pode estar no futuro.');return}
+  if(!int){fieldErr($('#pInt'),m,'Informe o interessado.');return}
+  if(!ass){fieldErr($('#pAss'),m,'Informe o assunto.');return}
+  if(isNaN(ti)){fieldErr($('#cCls'),m,'Esta secretaria ainda não tem série no plano de classificação.');return}
+  const fl=[];for(const inp of document.querySelectorAll('[data-vol]')){const v=parseInt(inp.value,10);if(!(v>0)){fieldErr(inp,m,`Informe as folhas declaradas do volume ${inp.dataset.vol}.`);return}fl.push(v)}
+  const origem=origemOk(m);if(!origem)return;
+  const sec=$('#cSec').value,t=TIPOS[ti],id=proxId('P'),total=fl.reduce((a,b)=>a+b,0);
+  criarCaptura({id,natureza:'processo',sec,ti,k:t.k,tipo:`Processo ${num}: ${ass}`,numero:num,interessado:int,assunto:ass,anos:anoNum(),vols:fl,caixa:$('#pCx').value.trim().toUpperCase(),op:'Rita M.',modo:'separadores',perfil:$('#pPerf').value,pg:total,et:'preparacao',origem},
+   'preparacao',`Processo ${num} aberto com ${fl.length} ${fl.length>1?'volumes':'volume'} e ${fmt(total)} folhas declaradas. As capas de processo com QR ficam prontas para imprimir.`)}}
+
+/* 5.3 Novo documento */
+function documentoModal(){
+ openModal(`<h2 id="mTitle">Novo documento</h2><p class="hint">Um documento avulso do dia a dia. Envie o arquivo; o sistema sugere tipo e destino pelas regras de arquivamento do órgão${MODULOS.ia?' e pela IA':''}, e você confirma.</p>
+ <form class="grid" id="dF" novalidate>
+  <label class="f"><span>Arquivo <span class="req" aria-hidden="true">*</span></span><input class="i" id="dArq" type="file" accept=".pdf,.png,.tif,.tiff,application/pdf,image/png,image/tiff" required aria-required="true"><span class="hint">PDF, PNG ou TIFF. O OCR roda no servidor e gera o PDF/A pesquisável.</span></label>
+  <div class="answer" id="dSug" aria-live="polite" hidden></div>
+  ${campoSecSerie(SECS[0],null,'Série (define o tipo documental)')}
+  <div class="grid g2"><label class="f"><span>Título <span class="req" aria-hidden="true">*</span></span><input class="i" id="dTit" required aria-required="true"></label><label class="f"><span>Ano do documento <span class="req" aria-hidden="true">*</span></span><input class="i" id="dAno" inputmode="numeric" maxlength="4" required aria-required="true"></label></div>
+  <div class="destino-resumo" id="cDest" aria-live="polite"></div>
+  <div id="dMsg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Confirmar e enviar</button></div>
+ </form>`);
+ let titSujo=false;$('#dTit').addEventListener('input',()=>{titSujo=true});
+ const atual=()=>resumoDestino('documento',$('#dAno').value.trim());
+ ligaSecSerie(atual);$('#dAno').addEventListener('input',atual);atual();
+ $('#dArq').addEventListener('change',()=>{const a=$('#dArq').files[0],box=$('#dSug');if(!a){box.hidden=true;return}
+  const nome=a.name.replace(/\.[^.]+$/,''),regra=REGRAS_ARQ.find(([re])=>re.test(nome)),ano=(nome.match(/(19|20)\d{2}/)||[''])[0];
+  if(!titSujo)$('#dTit').value=nome.replace(/[-_]+/g,' ').trim();if(ano&&!$('#dAno').value)$('#dAno').value=ano;
+  if(regra){const ti=TIPOS.findIndex(t=>t.k===regra[1]),t=TIPOS[ti],sec=SECS[t.sec[0]];$('#cSec').value=sec;$('#cCls').innerHTML=opcoesSerie(sec,ti);
+   box.innerHTML=`<b>Sugestão pelas regras do órgão:</b> o nome do arquivo indica <b>${esc(t.n)}</b>, série <b>${esc(t.cls)}</b>, na ${esc(CURTO[sec])}. Confira e ajuste antes de confirmar.`}
+  else box.innerHTML='<b>Nenhuma regra reconheceu este arquivo.</b> Escolha a secretaria e a série.';
+  box.hidden=false;atual()});
+ $('#dF').onsubmit=e=>{e.preventDefault();const m=$('#dMsg');m.textContent='';
+  const a=$('#dArq').files[0],ti=serieSel(),tit=$('#dTit').value.trim(),ano=$('#dAno').value.trim();
+  if(!a){fieldErr($('#dArq'),m,'Escolha o arquivo do documento.');return}
+  if(isNaN(ti)){fieldErr($('#cCls'),m,'Esta secretaria ainda não tem série no plano de classificação.');return}
+  if(!tit){fieldErr($('#dTit'),m,'Informe o título do documento.');return}
+  if(!/^\d{4}$/.test(ano)||+ano>ANO_HOJE){fieldErr($('#dAno'),m,'Informe o ano do documento com quatro dígitos, sem data futura.');return}
+  const sec=$('#cSec').value,t=TIPOS[ti],id=proxId('D');
+  criarCaptura({id,natureza:'documento',avulso:true,sec,ti,k:t.k,tipo:tit,anos:ano,arquivo:a.name,op:'Rita M.',modo:null,perfil:perfilDoTipo(t),pg:1,et:'ocr',origem:'arquivo'},
+   'ocr',`Documento ${id} recebido e enviado para OCR. Destino: ${destCurto({sec,ti,anos:ano})}.`)}}
 function laiModal(i){const l=LAI[i];openModal(`<h2 id="mTitle">Responder ${l.p}</h2><p><b>Pedido:</b> ${esc(l.q)}</p><form class="grid" id="laiF"><label class="f">Tipo de resposta<select class="i" id="lr"><option>Acesso concedido, com documentos anexos</option><option>Prorrogar por 10 dias, com justificativa</option><option>Negar com fundamento legal</option></select></label><label class="f">Texto da resposta<textarea class="i" rows="4" id="lx">Prezado(a), segue em anexo a cópia solicitada, com dados pessoais tarjados conforme a LGPD.</textarea></label><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar resposta</button></div></form>`);
  $('#laiF').onsubmit=e=>{e.preventDefault();const r=$('#lr').value;if(r.startsWith('Prorrogar')){l.t=30;l.e='Prorrogado com justificativa'}else if(r.startsWith('Negar')){l.e='Negado com fundamento';l.d=l.t}else{l.e='Respondido';l.d=l.t}closeModal();render();toast('Resposta enviada para '+l.p)}}
 function inviteModal(){openModal(`<h2 id="mTitle">Convidar usuário</h2><p>O convite vai para o e-mail institucional informado, com o perfil e a secretaria escolhidos. A pessoa só entra depois da verificação em duas etapas.</p><p class="hint">Dá para desfazer? Não há cancelamento automático neste protótipo: no sistema real, o convite expira em 7 dias se não for aceito, e o acesso de quem já entrou é revogado pela gestão.</p><form class="grid" id="invF" novalidate><label class="f">Nome <span class="req" aria-hidden="true">*</span><input class="i" id="un" required aria-required="true"></label><label class="f">E-mail institucional <span class="req" aria-hidden="true">*</span><input class="i" id="ue" type="email" required aria-required="true"></label><label class="f">Perfil<select class="i" id="up"><option>Consulta</option><option>Operador de digitalização</option><option>Ouvidoria (LAI)</option><option>Membro da comissão de avaliação</option><option>Gestor de arquivo</option></select></label><label class="f">Secretaria<select class="i" id="us">${SECS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><div id="uMsg" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-close>Cancelar</button><span class="sp"></span><button class="btn p">Enviar convite</button></div></form>`);
@@ -1211,17 +1824,19 @@ QS.addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)qEsco
 /* =================== navegação =================== */
 const MENU=[['Visão geral',[['painel','Painel','home'],['relatorios','Relatórios','chart']]],
  ['Acervo',[['acervo','Acervo','files'],['fisico','Acervo físico','box']]],
- ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['captura','Captura digital','plug']]],
+ ['Entrada',[['implantacao','Implantação','flag'],['digitalizacao','Digitalização','scan',LOTES.filter(l=>l.et!=='concluido').length],['capas','Capas e separadores','flag'],['conferencia','Conferência','shield'],['captura','Captura digital','plug']]],
  ['Gestão',[['gestao','Gestão arquivística','tree'],['medicao','Contrato e medição','coin']]],
- ['Acesso',[['busca','Busca com IA','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
+ ['Acesso',[['busca','Busca','search'],['lai','Portal e LAI','globe',3],['externo','Controle externo','gavel'],['sigilo','Privacidade e sigilo','eye']]],
  ['Base',[['usuarios','Usuários e permissões','users'],['preservacao','Preservação','shield'],['auditoria','Auditoria','lock'],['configuracoes','Configurações','cog']]],
  ['Ajuda',[['ajuda','Como começar','help']]]];
-MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';
-const AFTER={acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
-function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||(cur==='documento'&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
+MENU.forEach(([,it])=>it.forEach(([k,n])=>TITLES[k]=n));TITLES.documento='Documento';TITLES.processo='Processo';TITLES.processos='Processos';
+const AFTER={conferencia:confLigar,capas:()=>{capaAssinar()},processo:()=>{const vz=$('#visor');vz&&vz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();procMover(e.key==='ArrowRight'?1:-1);$('#visor')?.focus()}})},configuracoes:()=>{if(cfgTab==='organizacao')ligaArrastoNiveis()},acervo:()=>{if(!ACV_OK){setTimeout(()=>{ACV_OK=true;if(curRoute==='acervo')render()},700);return}exMount()},documento:preencherHash,implantacao:()=>{diagCalc();$('#diagF').addEventListener('input',diagCalc);const dz=$('#drop');$('#fin').addEventListener('change',e=>handleFiles([...e.target.files]));dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])})}};
+function navHTML(cur){return MENU.map(([g,items])=>`<h2>${g}</h2>${items.filter(([k])=>telaPermitida(k)).map(([k,n,i,c])=>`<a href="#${k}" ${k===cur||((cur==='documento'||cur==='processos'||cur==='processo')&&k==='acervo')?'aria-current="page"':''}>${svg(i)}${n}${c?`<span class="n" aria-label="${c} pendentes">${c}</span>`:''}</a>`).join('')}`).join('')}
 let curRoute=null;
 function keepFocus(fn){const fk=document.activeElement?.dataset?.fk;const sc=$('#vl')?.scrollTop;fn();if(fk){const el=document.querySelector(`[data-fk="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true})}}
-function render(){const h=location.hash.slice(1);const k=Object.hasOwn(V,h)&&telaPermitida(h)?h:'painel';const changed=k!==curRoute;curRoute=k;
+let ROTA=[];
+function render(){const [h,...rArgs]=location.hash.slice(1).split('/');ROTA=rArgs.map(x=>{try{return decodeURIComponent(x)}catch(_){return x}});const k=Object.hasOwn(V,h)&&telaPermitida(h)?h:'painel';const changed=k!==curRoute;curRoute=k;
+ if(telaCheia()&&k!=='acervo'&&k!=='documento')document.exitFullscreen().catch(()=>{});
  keepFocus(()=>{$('#nav').innerHTML=navHTML(k);$('#view').innerHTML=V[k]()+'<p class="note">Demonstração: documentos, pessoas, CPFs e números de contrato são fictícios, e as conexões são simuladas.</p>';AFTER[k]&&AFTER[k]()});
  document.title=(TITLES[k]||'Acervium')+' — Acervium';
  const cur=$('#nav [aria-current]');if(cur&&window.innerWidth<=900)cur.scrollIntoView({block:'nearest',inline:'center'});
@@ -1234,6 +1849,22 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(t.getAttribute('role')==='option'&&D.idx!==undefined){const idx=+D.idx;if(e.target.closest('[data-ck]')){toggleSel(idx);return}if(e.detail===2){openDoc(idx);return}setAct(idx,false);$('#vl').focus({preventScroll:true});return}
  if(D.ck!==undefined){toggleSel(+D.ck);return}
  if(D.open!==undefined){openDoc(+D.open);return}
+ if(D.termo!==undefined)PROC.termo=D.termo;
+ if(D.conf!==undefined){CONF.sel=D.conf;render();return}
+ if(D.cfok!==undefined){confConfirmar(D.cfok);return}
+ if(D.cfaprovar!==undefined){confAprovar();return}
+ if(D.cfcert!==undefined){confCertificar();return}
+ if(D.limpatermo!==undefined){PROC.termo='';render();return}
+ if(D.procvol!==undefined){PROC.vol=+D.procvol;PROC.i=0;PROC.chave='';procCarrega();procURL();render();return}
+ if(D.peca!==undefined){const i=PROC.pags.findIndex(g=>g.folha===+D.peca&&g.lado==='frente');if(i>=0){PROC.i=i;procURL();render()}else toast('Esta folha ainda não foi lida.');return}
+ if(D.flpasso!==undefined){procMover(+D.flpasso);return}
+ if(D.juntar!==undefined){juntarModal();return}
+ if(D.tn!==undefined){const ordem=ordemArvore();if(D.tn===''){ordem.forEach(k=>EX[NIVEIS[k].ex]=null)}else{const [is,...rs]=D.tn.split('|'),i=+is,v=rs.join('|');ordem.forEach((k,j)=>{if(j===i)EX[NIVEIS[k].ex]=NIVEIS[k].val(v);else if(j>i)EX[NIVEIS[k].ex]=null})}EX.cx=null;EX.vw=null;exRefresh(true);return}
+ if(D.msec!==undefined){EX.sec=EX.sec===D.msec?null:D.msec;EX.vw=null;exRefresh(true);return}
+ if(D.mcls!==undefined){EX.cls=EX.cls===D.mcls?null:D.mcls;EX.vw=null;exRefresh(true);return}
+ if(D.nivup!==undefined){moveNivel(D.nivup,-1);return}
+ if(D.nivdn!==undefined){moveNivel(D.nivdn,1);return}
+ if(D.orgdesc!==undefined){ORGD=null;render();toast('Mudanças descartadas.');return}
  if(D.sec!==undefined){EX.sec=D.sec||null;EX.cls=null;EX.cx=null;EX.vw=null;exRefresh(true);return}
  if(D.cls!==undefined){EX.cls=D.cls;EX.cx=null;EX.vw=null;exRefresh(true);return}
  if(D.cx!==undefined){EX.cx=D.cx;EX.vw=null;exRefresh(true);return}
@@ -1263,14 +1894,15 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
  if(D.retry!==undefined){const h=HOOKS[+D.retry];h.s='retry';render();setTimeout(()=>{h.s='falha';if(curRoute==='lai'||(curRoute==='configuracoes'&&cfgTab==='api'))render();toast('A ouvidoria ainda não respondeu (HTTP 503). Nova tentativa automática em 15 minutos.')},1500);return}
  if(D.revlink!==undefined){const l=LINKS[+D.revlink];LINKS.splice(+D.revlink,1);render();toast('Acesso de '+l.a+' revogado');return}
  if(D.lai!==undefined){laiModal(+D.lai);return}
- if('confirm' in D){const r=SERVIDOR.confirmar(curId);if(r.status===200){carregar();render();$('[data-fk="certdoc"]')?.focus();toast('Metadados sugeridos pela IA confirmados por '+SESS().nome)}else toast('O servidor recusou a confirmação (HTTP '+r.status+').');return}
+ if('confirm' in D){const r=SERVIDOR.confirmar(curId);if(r.status===200){carregar();render();$('[data-fk="certdoc"]')?.focus();toast('Metadados sugeridos '+(MODULOS.ia?'pela IA':'pelas regras e pelo OCR')+' confirmados por '+SESS().nome)}else toast('O servidor recusou a confirmação (HTTP '+r.status+').');return}
  if('certdoc' in D){const id=curId;reauth('Certificar assina este documento com o certificado da prefeitura e congela os 13 metadados.',async()=>{try{const r=await SERVIDOR.certificar(id);
    if(r.status===422){toast('Certificação recusada pelo servidor. Pendentes: '+r.falta.join('; ')+'.');return}
    if(r.status!==200){toast('O servidor recusou a certificação (HTTP '+r.status+').');return}
    carregar();render();toast('Documento certificado. Hash do arquivo assinado registrado: '+r.hash.slice(0,16)+'…')}catch(e){toast(e.message)}});return}
  if('adulterar' in D){verificarDoc(true);return}
  if('soon' in D){toast('Esta função entra na próxima versão do protótipo');return}
- if(D.act==='lote'){loteModal();return}
+ if(D.capmodo){({lote:loteModal,processo:processoModal,documento:documentoModal})[D.capmodo]();return}
+ if(D.act==='lote'){const b=selBox;loteModal(b?{sec:b.sec,de:b.a,ate:b.a+1,caixa:'CX-'+b.e+String(b.n).padStart(3,'0')+'-ROS'}:{});return}
  if(D.act==='emprestar'){toast('Empréstimo registrado para Rita Moraes; devolução em 15 dias com aviso por e-mail');return}
  switch(t.id){
   case 'sino':abreAvisos();break;
@@ -1278,8 +1910,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   case 'audVerif':audVerificar();break;
   case 'audlimpa':AUD_F='';$('#audOut').innerHTML=audTabela();$('#audAc').value='';break;
   case 'elimTermo':elimModal();break;
-  case 'novoLote':loteModal('lote');break;
-  case 'novoDoc':loteModal('doc');break;
+  case 'capturar':case 'capturar2':capturarModal();break;
+  case 'capaImprimir':window.print();break;
   case 'fsPv':fsPv();break;
   case 'menuTog':case 'menuShow':setMenu(!document.querySelector('.app').classList.contains('menu-off'));break;
   case 'newKey':keyModal();break;
@@ -1293,7 +1925,15 @@ document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDef
   case 'exportAll':reauth('Exportar o acervo inteiro gera uma cópia completa fora do sistema.',()=>{const r=SERVIDOR.exportarAcervo();if(r.status!==200){toast('Seu perfil não pode exportar o acervo inteiro.');return}
    toast(`Exportação completa solicitada em formato aberto (BagIt + PDF/A + metadados em CSV e XML). ${fmt(r.pub)} documentos públicos podem ir aos destinos de exportação; os outros ${fmt(r.prot)} saem só num pacote cifrado com a chave do órgão, entregue em destino no Brasil com bloqueio, nunca em Google Drive, OneDrive ou SFTP.`)});break;
   case 'muniBtn':toast('Troca de órgão disponível para consórcios e câmaras municipais');break}});
+document.addEventListener('input',e=>{if(e.target.id==='limConf'){const l=$('#limVal');l&&(l.textContent=e.target.value+'%')}});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(D.mod){modTrocar(t);return}
+ if(D.nunca){NUNCA_SAI[D.nunca]=t.checked;audita('Mudança de configuração','Nunca saem do servidor: '+(D.nunca==='r'?'documentos restritos':'documentos com dados pessoais')+(t.checked?' incluídos':' retirados'));toast('Lista de proteção atualizada.');return}
+ if(t.id==='limConf'){ORG.limite=+t.value/100;audita('Mudança de configuração','Limite de confiança: '+t.value+'%');toast('Limite de confiança: '+t.value+'%.');return}
+ if(t.id==='ocrPar'){const n=Math.max(1,Math.min(64,parseInt(t.value,10)||1));PARALELO.n=n;t.value=n;audita('Mudança de configuração','OCR em paralelo: '+n+' processos');toast('OCR em paralelo: '+n+' processos.');return}
+ if(t.name==='sepPadrao'){ORG.separacao=t.value;audita('Mudança de configuração','Modo padrão de separação: '+MODOS_SEP[t.value]);toast('Modo padrão de separação: '+MODOS_SEP[t.value]+'.');return}
+ if(D.capa){CAPA[D.capa]=t.value;if(D.capa==='tipo')CAPA.ref='';render();return}
+ if(t.name==='orgm'&&ORGD){ORGD.modelo=t.value;render();return}
  if(t.id==='audAc'){AUD_F=t.value;$('#audOut').innerHTML=audTabela();return}
  if(D.ft!==undefined){t.checked?EX.tipos.add(D.ft):EX.tipos.delete(D.ft);EX.vw=null;exRefresh(true);return}
  if(D.fs!==undefined){t.checked?EX.sts.add(D.fs):EX.sts.delete(D.fs);EX.vw=null;exRefresh(true);return}
@@ -1303,9 +1943,15 @@ document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
  if(D.int){toast('Integração '+D.int+(t.checked?' ativada':' desativada'))}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('hb')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const bs=[...t.parentNode.children];let i=bs.indexOf(t);i=e.key==='Home'?0:e.key==='End'?bs.length-1:Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowRight'?1:-1)));bs.forEach((b,j)=>b.tabIndex=j===i?0:-1);bs[i].focus();bs[i].scrollIntoView({block:'nearest',inline:'nearest'});return}if(t.getAttribute&&t.getAttribute('role')==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const i=TABS.findIndex(x=>x[0]===cfgTab);const n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];cfgTab=n;render();$('#tab-'+n).focus()}});
 document.addEventListener('submit',e=>{const id=e.target.id;
- if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;render();$('#bq').focus()}
+ if(id==='bForm'){e.preventDefault();lastQ=$('#bq').value;BF.sec=$('#bSec').value;BF.ano=$('#bAno').value.trim();render();$('#bq').focus();const hf=$('#hFolhas');if(hf)toast(hf.textContent.replace(/\s+/g,' ').trim())}
  if(id==='topSearch'){e.preventDefault();lastQ=$('#qtop').value;salvaBusca(lastQ);qFecha();if(location.hash==='#busca')render();else location.hash='busca'}
- if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}});
+ if(id==='geralF'){e.preventDefault();toast('Alterações salvas')}
+ if(id==='orgF'){e.preventDefault();salvarOrganizacao()}
+ if(id==='capaF'){e.preventDefault()}
+ if(id==='jusF'){e.preventDefault();const {it}=confItem();if(!it)return;const r=SERVIDOR.justificar(it.proc,it.vol,$('#jusTx').value,SESS().nome);
+  if(r.status!==200){fieldErr($('#jusTx'),$('#jusMsg'),r.erro||'Não foi possível registrar.');return}
+  audita('Justificativa de contagem','Processo '+it.numero+', volume '+it.vol+': '+$('#jusTx').value.trim());render();$('#hConf')?.focus();toast('Justificativa registrada. A contagem deixa de bloquear a aprovação.')}
+ if(id==='irF'){e.preventDefault();const v=$('#irFl').value.trim(),fl=parseInt(v,10);if(fl>0&&procIrFolha(fl)){procURL();render();$('#visor')?.focus()}else toast('A folha '+(v||'informada')+' não existe neste processo ou ainda não foi lida.')}});
 /* Sem escolha salva, segue o sistema; o botão dia/noite grava claro ou escuro. */
 const temaEfetivo=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function aplicarTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;$('#dianoite').setAttribute('aria-pressed',temaEfetivo()==='dark')}

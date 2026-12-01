@@ -32,6 +32,16 @@ php artisan view:cache
 ```
 
 ## 4. Web server e HTTPS
+
+### Proxy e HTTPS (Cloudflare na frente)
+- **IP do visitante:** o WordOps já configura o Nginx com `real_ip_header CF-Connecting-IP` e as faixas da Cloudflare
+  (`set_real_ip_from`). O PHP recebe o IP real, então `TRUSTED_PROXIES` fica vazio no `.env`. Para conferir:
+  `grep -rh real_ip /etc/nginx`.
+- **HTTPS até o servidor:** use na Cloudflare o modo SSL **Full (strict)**, com certificado válido no servidor
+  (`wo site update acervium.com.br --letsencrypt`, ou um certificado de origem da Cloudflare). No modo *Flexible* a
+  Cloudflare fala com o servidor por HTTP: senhas e sessões passam sem criptografia nesse trecho, e o Laravel
+  gera links `http://`.
+- **Domínio sem www:** o registro `acervium.com.br` precisa do proxy da Cloudflare ligado, como o `www`.
 - Copie `deploy/nginx.conf.exemplo` para `/etc/nginx/sites-available/acervium`, ative e recarregue o Nginx.
 - Emita o certificado: `sudo certbot --nginx -d acervium.com.br -d www.acervium.com.br`.
 
