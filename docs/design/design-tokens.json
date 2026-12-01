@@ -1,5 +1,5 @@
 {
-  "$descricao": "Tokens do painel da plataforma do Acervium (backend/public/css/plataforma.css). Cores da logomarca.",
+  "$descricao": "Tokens do painel da plataforma do Acervium (backend/public/css/tokens.css, usado por plataforma.css e pelo site). Cores da logomarca.",
   "cor": {
     "marca": {
       "marinho-900": "#000824",
@@ -12,8 +12,8 @@
       "azul-600": "#005EC7",
       "azul-700": "#00489A"
     },
-    "superficie": { "fundo": "#F4F6FB", "superficie": "#FFFFFF", "superficie-2": "#F1F4F9", "linha": "#DCE3EF", "linha-forte": "#C3CDDF" },
-    "texto": { "principal": "#000B48", "secundario": "#22305E", "suave": "#4B5A78", "menu": "#B9C6E4" },
+    "superficie": { "fundo": "#F4F6FB", "superficie": "#FFFFFF", "superficie-2": "#F1F4F9", "linha": "#DCE3EF", "linha-forte": "#C3CDDF", "linha-campo": "#7A88A6" },
+    "texto": { "principal": "#000B48", "secundario": "#22305E", "suave": "#4B5A78", "menu": "#B9C6E4", "escuro": "#C9D6F5", "escuro-suave": "#8FA3D6" },
     "estado": {
       "ok": { "texto": "#16683F", "fundo": "#E3F4EA" },
       "atencao": { "texto": "#8A4B00", "fundo": "#FFF1D6", "barra": "#E5A100" },
@@ -29,6 +29,6 @@
   "espaco": { "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "20px", "6": "24px", "8": "32px" },
   "raio": { "s": "6px", "m": "10px", "l": "14px" },
   "sombra": { "1": "0 1px 2px rgba(0,11,72,.06), 0 1px 1px rgba(0,11,72,.04)" },
-  "foco": "0 0 0 3px rgba(9,155,246,.45)",
+  "foco": { "cor": "#005EC7", "escuro": "#05A8F8", "estilo": "outline 3px solid, offset 2px", "antigo": "0 0 0 3px rgba(9,155,246,.45)" },
   "quebra": { "celular": "560px", "tablet": "900px", "estreito": "1100px" }
 }

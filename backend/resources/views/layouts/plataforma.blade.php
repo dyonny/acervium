@@ -6,6 +6,7 @@
     <title>@yield('titulo', 'Plataforma') — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
     <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/plataforma.css') }}">
 </head>
 <body class="plt">

@@ -3,49 +3,7 @@
    tipografia Atkinson Hyperlegible (legível por pessoas com baixa visão). Folha própria, sem inline (CSP estrita).
    Tokens documentados em docs/design/DESIGN.md e docs/design/design-tokens.json. */
 
-:root {
-    /* Marca */
-    --acv-marinho-900: #000824;
-    --acv-marinho-800: #000B48;
-    --acv-marinho-700: #001C53;
-    --acv-marinho-600: #0A2A6B;
-    --acv-ceu-500: #099BF6;
-    --acv-ceu-400: #05A8F8;
-    --acv-ceu-100: #E3F4FE;
-    --acv-azul-600: #005EC7;
-    --acv-azul-700: #00489A;
-
-    /* Superfícies e texto */
-    --acv-fundo: #F4F6FB;
-    --acv-superficie: #FFFFFF;
-    --acv-superficie-2: #F1F4F9;
-    --acv-linha: #DCE3EF;
-    --acv-linha-forte: #C3CDDF;
-    --acv-texto: #000B48;
-    --acv-texto-2: #22305E;
-    --acv-texto-suave: #4B5A78;
-    --acv-texto-menu: #B9C6E4;
-
-    /* Estados */
-    --acv-ok: #16683F;
-    --acv-ok-fundo: #E3F4EA;
-    --acv-atencao: #8A4B00;
-    --acv-atencao-fundo: #FFF1D6;
-    --acv-atencao-barra: #E5A100;
-    --acv-critico: #A61B1B;
-    --acv-critico-fundo: #FDE6E4;
-    --acv-neutro-fundo: #EDF1F8;
-
-    /* Ritmo */
-    --acv-raio-s: 6px;
-    --acv-raio: 10px;
-    --acv-raio-l: 14px;
-    --acv-sombra-1: 0 1px 2px rgba(0, 11, 72, .06), 0 1px 1px rgba(0, 11, 72, .04);
-    --acv-foco: 0 0 0 3px rgba(9, 155, 246, .45);
-    --acv-fonte: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --acv-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
-    color-scheme: light;
-}
+/* Tokens (cores, raios, foco, fontes): public/css/tokens.css, carregado antes desta folha. */
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -58,7 +16,9 @@ body.plt {
 }
 .plt a { color: var(--acv-azul-600); }
 .plt a:hover { color: var(--acv-azul-700); }
-.plt :focus-visible { outline: none; box-shadow: var(--acv-foco); border-radius: 4px; }
+.plt :focus-visible { outline: 3px solid var(--acv-foco-cor); outline-offset: 2px; border-radius: 4px; }
+/* Fundo escuro (barra lateral, faixa de destaque): o azul-céu é o que passa de 3:1 ali. */
+.plt .plt-lateral :focus-visible, .plt .pub-heroi :focus-visible { outline-color: var(--acv-foco-escuro); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pular { position: absolute; left: -9999px; }
 .pular:focus { left: 16px; top: 8px; z-index: 10; background: #fff; padding: 8px 12px; border-radius: var(--acv-raio-s); }
@@ -222,9 +182,9 @@ body.plt {
 .campo .ajuda { margin: 0; font-size: 12px; }
 .plt input:not([type="checkbox"]):not([type="radio"]), .plt select, .plt textarea {
     font: inherit; font-size: 14px; color: var(--acv-texto); background: var(--acv-superficie);
-    border: 1px solid var(--acv-linha-forte); border-radius: var(--acv-raio-s); padding: 8px 10px; min-height: 38px; width: 100%;
+    border: 1px solid var(--acv-linha-campo); border-radius: var(--acv-raio-s); padding: 8px 10px; min-height: 38px; width: 100%;
 }
-.plt input:focus, .plt select:focus, .plt textarea:focus { outline: none; border-color: var(--acv-ceu-500); box-shadow: var(--acv-foco); }
+.plt input:not([type="checkbox"]):not([type="radio"]):focus-visible, .plt select:focus-visible, .plt textarea:focus-visible { border-color: var(--acv-foco-cor); outline-offset: 1px; }
 .plt fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
 .plt legend { font-weight: 800; font-size: 14px; margin-bottom: 10px; padding: 0; color: var(--acv-marinho-800); }
 .grade2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 18px; }

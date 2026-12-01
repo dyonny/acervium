@@ -3,6 +3,7 @@
 O painel da plataforma (`/plataforma`) é o console da equipe que opera o Acervium. O visual parte da logomarca: um "A" branco sobre azul-marinho, com destaque em azul-céu.
 
 Arquivos:
+- **Tokens:** `backend/public/css/tokens.css` (compartilhado pelo sistema e pelo site/landing).
 - **Folha de estilo:** `backend/public/css/plataforma.css`.
 - **Layout:** `backend/resources/views/layouts/plataforma.blade.php`.
 - **Tokens:** `design-tokens.json`, nesta pasta.
@@ -68,7 +69,8 @@ Estas são as mesmas cores do protótipo (`prototipo/index.html`: `--navy`, `--n
 
 ## Acessibilidade
 
-- Foco visível em todo elemento interativo: anel azul-céu de 3 px (`--acv-foco`).
+- Foco visível em todo elemento interativo: contorno sólido de 3 px, `--acv-foco-cor` (azul-600, 5,7:1) em fundo claro e `--acv-foco-escuro` (céu-400, 7:1) em fundo marinho. O anel translúcido antigo (`--acv-foco`) ficava abaixo de 3:1.
+- Borda de campo de formulário: `--acv-linha-campo` `#7A88A6` (3,6:1 no branco). `--acv-linha-forte` segue para divisórias e botão secundário.
 - Link "Ir para o conteúdo", e regiões `aside`, `nav`, `main` e `footer`.
 - As barras são decorativas (`aria-hidden`); o valor também aparece em texto ou fica em `.sr`.
 - Até 900 px de largura, a barra lateral vira faixa horizontal no topo. Até 560 px, os indicadores ficam dois por linha.
