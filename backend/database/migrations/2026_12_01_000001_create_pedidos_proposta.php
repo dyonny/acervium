@@ -23,8 +23,10 @@ return new class extends Migration
             $table->string('whatsapp', 30)->nullable();
             $table->string('tamanho', 20);
             $table->text('mensagem')->nullable();
-            $table->timestamp('consentimento_em');
-            $table->timestamp('email_enviado_em')->nullable();
+            // dateTime, não timestamp: no MariaDB antigo (explicit_defaults_for_timestamp desligado) a primeira coluna
+            // timestamp NOT NULL ganha ON UPDATE CURRENT_TIMESTAMP e a data do consentimento seria reescrita.
+            $table->dateTime('consentimento_em');
+            $table->dateTime('email_enviado_em')->nullable();
             $table->timestamps();
 
             $table->index('created_at');

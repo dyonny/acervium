@@ -121,8 +121,13 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
   como `[PRAZO A DEFINIR]`; o contato do encarregado (DPO) segue `[CONTATO A DEFINIR]`. Revisão jurídica.
 - E-mail real de contato: confirmar `contato@acervium.com.br` (citado no formulário), definir `PROPOSTA_EMAIL`
   e configurar o envio de e-mail (`MAIL_MAILER`).
-- Textos de venda que o sistema ainda não cumpre: "Assinatura ICP-Brasil" (hoje só o assinador de teste) e
-  "cópia principal e réplica em data centers no país" (ainda sem armazenamento em nuvem).
+- Textos de venda: "Assinatura ICP-Brasil" e "réplica em data centers no país" saíram da landing (o sistema ainda
+  não faz). Voltam quando houver assinador ICP-Brasil real e armazenamento no Brasil.
+- **Pedidos de proposta fora do Brasil (decisão de 1º/12/2026, provisória):** o servidor atual (158.69.55.182) é da
+  OVH, fora do Brasil, e grava nome, e-mail e WhatsApp de quem pede proposta. Aceito por ora; muda junto com a
+  hospedagem no Brasil exigida pelo `CLAUDE.md`.
+- Domínio: `acervium.com.br` (sem www) aponta direto para o servidor, sem a Cloudflare, e o HTTPS falha. Ligar o proxy
+  da Cloudflare também nele (como no www) ou emitir o certificado no servidor; a canonical da landing usa esse endereço.
 - Servidor de produção com compressão e cache longo dos arquivos estáticos (o Lighthouse aponta isso no `php -S`).
 
 **Antes de qualquer exposição na internet**

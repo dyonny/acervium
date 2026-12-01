@@ -36,9 +36,9 @@
 <div class="deliver">
   <ul class="wrap" aria-label="O que a prefeitura recebe">
     <li><strong>PDF/A pesquisável</strong>Formato de arquivamento de longo prazo, com o texto de cada página.</li>
-    <li><strong>Assinatura ICP-Brasil</strong>Cada documento certificado, com o hash que prova a integridade.</li>
+    <li><strong>Assinatura digital</strong>Cada documento certificado, com o hash que prova a integridade.</li>
     <li><strong>13 metadados do Decreto</strong>Autor, data, tipo documental, prazo de guarda e os demais.</li>
-    <li><strong>Guardado no Brasil</strong>Cópia principal e réplica em data centers no país.</li>
+    <li><strong>Cópias de segurança</strong>Backup do acervo e conferência periódica da integridade de cada documento.</li>
     <li><strong>Portal da transparência</strong>Pedidos da LAI respondidos com o documento certo.</li>
   </ul>
 </div>
@@ -110,7 +110,7 @@
     <div class="offer">
       <div><h3>Implantação</h3><p>Diagnóstico do acervo, plano de classificação, tabela de temporalidade e capacitação dos servidores.</p></div>
       <div><h3>Digitalização</h3><p>Cobrada por página certificada, com medição mensal do que foi entregue.</p></div>
-      <div><h3>Assinatura</h3><p>Sistema com usuários ilimitados, armazenamento com réplica, portal LAI, suporte e atualizações.</p></div>
+      <div><h3>Assinatura</h3><p>Sistema com usuários ilimitados, armazenamento com cópia de segurança, portal LAI, suporte e atualizações.</p></div>
       <div><h3>Posto dedicado</h3><p>Quando o legado termina, um operador fica na prefeitura digitalizando os documentos novos.</p></div>
     </div>
     <div class="pilot">
@@ -125,7 +125,7 @@
     <h2 class="titulo-faq">Perguntas que os gestores fazem.</h2>
     <div class="faq">
       <details><summary>O papel é jogado fora depois da digitalização?</summary><p>Não automaticamente. O papel volta organizado ao arquivo. A eliminação só acontece se a prefeitura decidir, seguindo a tabela de temporalidade, a Comissão de Avaliação e o edital de ciência. Documentos de valor histórico ficam guardados para sempre.</p></details>
-      <details><summary>Onde ficam os arquivos digitais?</summary><p>Em armazenamento de nuvem no Brasil, com uma cópia principal e uma réplica, e com proteção contra apagamento dos documentos certificados.</p></details>
+      <details><summary>Onde ficam os arquivos digitais?</summary><p>No servidor do Acervium, com cópias de segurança e conferência periódica da integridade de cada documento. O arquivo certificado não muda; correção de metadado vira uma nova versão, registrada na auditoria.</p></details>
       <details><summary>Quanto tempo leva para digitalizar o acervo?</summary><p>Depende do volume. Uma estação com um operador certifica cerca de 50 mil páginas por mês. O diagnóstico da implantação mede o acervo e define o prazo e o número de operadores.</p></details>
       <details><summary>Os servidores precisam saber informática?</summary><p>A busca funciona como um buscador comum. A capacitação, presencial, cobre busca, captura do dia a dia, pedidos da LAI e permissões.</p></details>
       <details><summary>E se o contrato terminar?</summary><p>Os documentos são da prefeitura. Ao fim do contrato, o acervo é entregue em PDF/A com os metadados, num formato que qualquer outro sistema consegue ler.</p></details>
