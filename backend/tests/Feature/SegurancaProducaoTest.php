@@ -20,4 +20,62 @@ class SegurancaProducaoTest extends TestCase
         $this->get('/storage/qualquer.pdf')->assertNotFound();
         $this->put('/storage/qualquer.pdf', ['x' => 1])->assertStatus(404);
     }
+
+    /** @return array<string, string> */
+    private function pedidoProposta(string $nome): array
+    {
+        return ['nome' => $nome, 'orgao' => 'Prefeitura de Exemplo', 'email' => 'teste@prefeitura.exemplo.gov.br',
+            'tamanho' => 'nao_sei', 'consentimento' => '1'];
+    }
+
+    private function viaProxy(string $cliente, string $proxy = '10.0.0.5')
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $proxy])
+            ->withHeaders(['X-Forwarded-For' => $cliente, 'X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443']);
+    }
+
+    public function test_lista_de_proxies_vem_do_env_trusted_proxies(): void
+    {
+        try {
+            putenv('TRUSTED_PROXIES=10.0.0.5,10.0.0.0/8');
+            $this->assertSame('10.0.0.5,10.0.0.0/8', (require config_path('trustedproxy.php'))['proxies']);
+            putenv('TRUSTED_PROXIES=');
+            $this->assertNull((require config_path('trustedproxy.php'))['proxies'], 'Vazio: nenhum proxy confiável.');
+        } finally {
+            putenv('TRUSTED_PROXIES');
+        }
+        $this->assertNull(config('trustedproxy.proxies'), 'Nos testes (sem TRUSTED_PROXIES), nenhum proxy é confiável.');
+    }
+
+    public function test_sem_proxy_configurado_ninguem_forja_o_ip_pelo_cabecalho(): void
+    {
+        config(['trustedproxy.proxies' => null]);
+
+        // Cada envio diz ser de um IP diferente, mas o limite conta o IP real da conexão.
+        for ($i = 1; $i <= 5; $i++) {
+            $this->viaProxy("203.0.113.$i")->postJson('/proposta', $this->pedidoProposta("Pessoa $i"))->assertOk();
+        }
+        $this->viaProxy('203.0.113.99')->postJson('/proposta', $this->pedidoProposta('Pessoa 6'))->assertStatus(429);
+        $this->viaProxy('203.0.113.1')->get('/')->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_com_proxy_configurado_cada_cliente_tem_o_seu_limite_e_o_https_vale(): void
+    {
+        config(['trustedproxy.proxies' => '10.0.0.5']);
+
+        // Atrás do proxy, dois órgãos diferentes não dividem o limite de 5 pedidos por hora.
+        for ($i = 1; $i <= 5; $i++) {
+            $this->viaProxy('203.0.113.10')->postJson('/proposta', $this->pedidoProposta("Órgão A $i"))->assertOk();
+        }
+        $this->viaProxy('203.0.113.10')->postJson('/proposta', $this->pedidoProposta('Órgão A 6'))->assertStatus(429);
+        $this->viaProxy('198.51.100.20')->postJson('/proposta', $this->pedidoProposta('Órgão B 1'))->assertOk();
+
+        // O proxy termina o HTTPS: o Laravel reconhece e manda o HSTS.
+        $this->viaProxy('198.51.100.20')->get('/')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+        // Conexão direta de outro endereço não ganha a confiança do proxy: X-Forwarded-* ignorados.
+        // (URL com http:// explícito: o cliente de teste reaproveita o esquema https do pedido anterior.)
+        $this->viaProxy('203.0.113.77', proxy: '192.0.2.50')->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
+        $this->assertSame('192.0.2.50', request()->ip());
+    }
 }
