@@ -23,12 +23,53 @@ php artisan migrate:fresh --seed
 php artisan serve               # http://127.0.0.1:8000
 ```
 
+- Site público (landing): `http://127.0.0.1:8000/` sem estar conectado. Conectado, o mesmo endereço abre o Acervo.
 - Entrada: `http://127.0.0.1:8000/entrar`
 - Protótipo de design: `http://127.0.0.1:8000/prototipo`
+- Instalação que já tem dados: use `php artisan migrate` (só acrescenta tabelas), não `migrate:fresh`.
 - As senhas de demonstração são geradas a cada `migrate:fresh --seed` e gravadas em
   `backend/storage/app/demonstracao-credenciais.txt` (ignorado pelo Git). Não há senha padrão.
 
 Testes: `php artisan test` (dentro de `backend/`). O CI em `.github/workflows/testes.yml` roda os mesmos testes em cada push.
+
+## Site público (landing)
+
+A página de venda do Acervium (acervium.com.br) fica em `/` para quem não está conectado. Ela usa o mesmo
+visual do sistema e não consulta o acervo: a busca da página é de demonstração, com 12 documentos fictícios
+no próprio JavaScript.
+
+| O quê | Onde |
+|---|---|
+| Tokens visuais compartilhados (cores, fonte, raios, foco) | `backend/public/css/tokens.css`, usado pelo sistema (`plataforma.css`) e pelo site |
+| Página | `resources/views/layouts/site.blade.php`, `site/home.blade.php`, `site/partials/topo` e `rodape` |
+| CSS e JS (arquivos estáticos, sem inline, compatíveis com a CSP) | `public/css/site.css`, `public/js/site.js` |
+| Quem vê o site em `/` | `app/Http/Middleware/MostrarSiteAoVisitante.php` (antes de `auth`, ver `bootstrap/app.php`) |
+| Imagem de compartilhamento (Open Graph, 1200×630) | `public/img/acervium-og.png` |
+| Formulário "Pedir proposta" | `POST /proposta`, `app/Http/Controllers/PropostaController.php` |
+| Pedidos gravados | tabela `pedidos_proposta` (model `PedidoProposta`) |
+| E-mail de aviso à equipe | `app/Mail/NovoPedidoProposta.php`, enviado para `PROPOSTA_EMAIL` |
+| Texto de privacidade do formulário (RASCUNHO) | `/privacidade#pedidos-de-proposta` |
+| Comparação visual com o sistema | `docs/design/landing-x-sistema.png` |
+
+**Formulário de proposta**
+- Configure no `.env`: `PROPOSTA_EMAIL=` (quem recebe o aviso). Vazio: o pedido fica só no banco e o log avisa.
+  O e-mail só sai de verdade com um `MAIL_MAILER` real (hoje `log`).
+- Rode `php artisan migrate` para criar a tabela `pedidos_proposta`.
+- Com JavaScript, envia sem recarregar e mostra "Pedido enviado. Respondemos em até 2 dias úteis." numa região
+  `aria-live`. Sem JavaScript, o mesmo formulário funciona pelo envio normal.
+- Proteções: CSRF, campo-armadilha para robôs (`pagina_web`), limite de 5 pedidos válidos por hora por IP.
+- LGPD: consentimento obrigatório com link para a política. **O IP não é gravado**: só um HMAC dele, com a
+  `APP_KEY`, como chave do limite no cache, por 1 hora.
+
+**Testes do site**
+- PHPUnit: `tests/Feature/SiteTest.php` e `tests/Feature/PropostaTest.php`.
+- Navegador: `e2e/tests/site.spec.js` (larguras 1366, 768 e 390; busca, chips, âncoras, formulário, teclado e
+  axe). O teste do formulário faz um envio real; `e2e/preparar-usuarios.sh` zera o limite de envios.
+- Resultados da entrega (1º/12/2026):
+  - axe (WCAG 2.2 AA): nenhuma violação; contraste mínimo medido em 5,41:1.
+  - Lighthouse com `APP_ENV=production` no computador: 100 em desempenho, acessibilidade, boas práticas e SEO.
+  - Lighthouse no celular (mediana de 3 medições): desempenho 96 (de 89 a 97 entre as medições), as outras três
+    categorias 100.
 
 ## Níveis de acesso
 
@@ -73,6 +114,17 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
 - Exportação e portal só com documentos públicos aprovados (ainda não implementados).
 - Gestão de usuários pela interface de administração.
 
+**Site público (antes de publicar acervium.com.br)**
+- Logo nova: quando a marca for revisada, trocar `public/img/acervium-simbolo.png`, os favicons e a imagem
+  `public/img/acervium-og.png` (gerada com o símbolo atual).
+- Texto da política de privacidade: a seção "Pedidos de proposta" está marcada RASCUNHO e tem o prazo de guarda
+  como `[PRAZO A DEFINIR]`; o contato do encarregado (DPO) segue `[CONTATO A DEFINIR]`. Revisão jurídica.
+- E-mail real de contato: confirmar `contato@acervium.com.br` (citado no formulário), definir `PROPOSTA_EMAIL`
+  e configurar o envio de e-mail (`MAIL_MAILER`).
+- Textos de venda que o sistema ainda não cumpre: "Assinatura ICP-Brasil" (hoje só o assinador de teste) e
+  "cópia principal e réplica em data centers no país" (ainda sem armazenamento em nuvem).
+- Servidor de produção com compressão e cache longo dos arquivos estáticos (o Lighthouse aponta isso no `php -S`).
+
 **Antes de qualquer exposição na internet**
 - `APP_DEBUG=false`, `APP_URL` com HTTPS, `SESSION_SECURE_COOKIE=true`.
 - Trocar as senhas de demonstração ou desativar os usuários de teste.
@@ -86,6 +138,11 @@ backend/
   app/Models/Auditoria.php      trilha encadeada, somente leitura
   app/Http/Controllers/         login, API de documentos, explorador, protótipo
   app/Http/Middleware/CabecalhosSeguranca.php
+  app/Http/Middleware/MostrarSiteAoVisitante.php   site público em "/" para quem não está conectado
+  app/Http/Controllers/PropostaController.php      formulário de proposta do site
+  resources/views/site/         site público (landing)
+  public/css/tokens.css         tokens visuais do sistema e do site
+  public/css/site.css, public/js/site.js           estilo e script do site
   config/acervium.php           perfis e níveis
   database/migrations/          órgãos, fundos, tipos, séries, caixas, documentos, usuários, auditoria
   database/seeders/             dados fictícios (12.480 documentos, semente fixa)
