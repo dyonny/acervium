@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,6 +49,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // @ativo('css/site.css'): endereço do estático com a versão do conteúdo (App\Support\Ativo), para o
+        // cache do Nginx e da Cloudflare não entregar arquivo antigo depois de um deploy.
+        Blade::directive('ativo', fn (string $caminho) => "<?php echo e(\App\Support\Ativo::url({$caminho})); ?>");
+
         RateLimiter::for('login', function (Request $request) {
             $chave = mb_strtolower((string) $request->input('email')).'|'.$request->ip();
 

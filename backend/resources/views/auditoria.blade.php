@@ -50,5 +50,5 @@
         <button type="button" id="proxima" class="botao secundario" disabled>Próxima</button>
     </div>
 </section>
-<script src="{{ asset('js/auditoria.js') }}" defer></script>
+<script src="@ativo('js/auditoria.js')" defer></script>
 @endsection

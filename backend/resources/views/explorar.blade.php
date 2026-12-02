@@ -59,5 +59,5 @@
     <p class="ajuda" id="mensagem" role="status"></p>
 </section>
 
-<script src="{{ asset('js/explorar.js') }}" defer></script>
+<script src="@ativo('js/explorar.js')" defer></script>
 @endsection

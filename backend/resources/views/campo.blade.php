@@ -44,5 +44,5 @@
         <ul id="caixa-movimentos"></ul>
     </section>
 </section>
-<script src="{{ asset('js/campo.js') }}" defer></script>
+<script src="@ativo('js/campo.js')" defer></script>
 @endsection

@@ -106,5 +106,5 @@
         </div>
     </section>
 </section>
-<script src="{{ asset('js/gestao.js') }}" defer></script>
+<script src="@ativo('js/gestao.js')" defer></script>
 @endsection
