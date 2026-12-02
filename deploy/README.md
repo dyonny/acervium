@@ -62,6 +62,18 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 - Confirmar que o aviso "Demonstração – dados fictícios" aparece no sistema e no protótipo.
 - O banco é SQLite nesta fase. Dados reais exigem MariaDB, backup testado e os itens de produção do README principal.
 
+## Endurecimento do servidor
+
+- **Sessões cifradas:** `SESSION_ENCRYPT=true` no `backend/.env`, depois `php8.4 artisan config:cache`. Quem estiver
+  conectado precisa entrar de novo uma vez (as sessões antigas não são cifradas).
+- **Versão do PHP escondida:** o cabeçalho `X-Powered-By` mostra a versão do PHP. No servidor (vale para todos os
+  sites dele, sem efeito colateral):
+  ```bash
+  sed -i 's/^expose_php = On/expose_php = Off/' /etc/php/8.4/fpm/php.ini && systemctl reload php8.4-fpm
+  ```
+- **Senhas vazadas:** a troca de senha consulta `api.pwnedpasswords.com` (só os 5 primeiros caracteres do SHA-1 da
+  senha). O servidor precisa conseguir sair para a internet nesse endereço; se não conseguir, a senha é aceita.
+
 ## 7. Monitoramento e backup (Etapa 4)
 
 Scripts desta pasta:

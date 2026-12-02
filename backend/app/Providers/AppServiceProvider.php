@@ -15,6 +15,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Senhas vazadas (RegraSenha): consulta ao Have I Been Pwned com no máximo 5 s (o padrão do Laravel é 30 s).
+        $this->app->singleton(\Illuminate\Contracts\Validation\UncompromisedVerifier::class,
+            fn ($app) => new \Illuminate\Validation\NotPwnedVerifier($app[\Illuminate\Http\Client\Factory::class], 5));
+
         // Fila de OCR: Redis em produção (worker Python), memória em teste.
         $this->app->singleton(\App\Servicos\Ocr\FilaOcr::class, fn () => config('acervium.ocr.driver') === 'memoria'
             ? new \App\Servicos\Ocr\FilaOcrMemoria

@@ -144,6 +144,8 @@
     @php($erros = $errors->proposta)
     <form class="cform claro" id="cform" method="post" action="{{ route('proposta.enviar') }}" novalidate>
       @csrf
+      {{-- Armadilha de tempo (anti-robô): quando a página abriu, assinado. Ver App\Support\ArmadilhaTempo. --}}
+      <input type="hidden" name="carregado_em" value="{{ \App\Support\ArmadilhaTempo::carimbo() }}">
       <p class="obrigatorios full">Campos com <span aria-hidden="true">*</span><span class="sr">asterisco</span> são obrigatórios.</p>
       <div>
         <label for="f-nome">Nome <span aria-hidden="true">*</span></label>

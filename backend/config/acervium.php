@@ -38,6 +38,8 @@ return [
     // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
     'proposta_email' => env('PROPOSTA_EMAIL'),
 
+    // Limite geral de pedidos de proposta por dia (todos os IPs juntos), contra robô que troca de IP.
+    'proposta_limite_diario' => (int) env('PROPOSTA_LIMITE_DIARIO', 100),
     // LGPD: pedidos de proposta são apagados depois deste prazo (acervium:limpar-propostas, todo dia). Padrão: 2 anos.
     'proposta_retencao_dias' => (int) env('PROPOSTA_RETENCAO_DIAS', 730),
 
