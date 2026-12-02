@@ -1,6 +1,7 @@
 {{-- Ícones do painel da plataforma (traço 1.8, 24×24). Decorativos: o texto ao lado dá o nome. --}}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 @switch($i)
+    @case('propostas')<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>@break
     @case('painel')<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>@break
     @case('clientes')<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/>@break
     @case('mais')<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>@break
