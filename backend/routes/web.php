@@ -75,9 +75,19 @@ Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middlewa
 
 // Aplicação: tudo abaixo exige sessão autenticada
 // Página inicial: visitante vê o site público (landing); servidor conectado vê o Acervo.
-Route::get('/', [ExplorarController::class, 'index'])->middleware(['site.visitante', 'auth', 'orgao'])->name('inicio');
+Route::get('/', [ExplorarController::class, 'index'])->middleware(['site.visitante', 'auth', 'orgao', 'segundo.fator'])->name('inicio');
 
-Route::middleware(['auth', 'orgao'])->group(function () {
+Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
+    // Segurança da conta: segundo fator (aplicativo autenticador) e códigos de recuperação.
+    Route::get('/conta/seguranca', [\App\Http\Controllers\ContaSegurancaController::class, 'mostrar'])->name('conta.seguranca');
+    Route::get('/conta/seguranca/ativar', [\App\Http\Controllers\ContaSegurancaController::class, 'ativar'])->name('conta.seguranca.ativar');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/conta/seguranca/ativar', [\App\Http\Controllers\ContaSegurancaController::class, 'confirmar'])->name('conta.seguranca.confirmar');
+        Route::post('/conta/seguranca/codigos', [\App\Http\Controllers\ContaSegurancaController::class, 'novosCodigos'])->name('conta.seguranca.novos_codigos');
+        Route::post('/conta/seguranca/desativar', [\App\Http\Controllers\ContaSegurancaController::class, 'desativar'])->name('conta.seguranca.desativar');
+    });
+    Route::get('/conta/seguranca/codigos', [\App\Http\Controllers\ContaSegurancaController::class, 'codigos'])->name('conta.seguranca.codigos');
+
     Route::get('/auditoria', [AuditoriaPaginaController::class, 'index'])->name('auditoria');
     Route::get('/usuarios', [UsuariosPaginaController::class, 'index'])->name('usuarios');
     Route::get('/usuarios/novo', [UsuarioGestaoController::class, 'criar'])->name('usuarios.novo');
@@ -85,6 +95,7 @@ Route::middleware(['auth', 'orgao'])->group(function () {
     Route::get('/usuarios/{usuario}/editar', [UsuarioGestaoController::class, 'editar'])->name('usuarios.editar');
     Route::put('/usuarios/{usuario}', [UsuarioGestaoController::class, 'atualizar'])->name('usuarios.atualizar');
     Route::post('/usuarios/{usuario}/link-senha', [UsuarioGestaoController::class, 'reenviarLink'])->name('usuarios.link');
+    Route::post('/usuarios/{usuario}/segundo-fator', [UsuarioGestaoController::class, 'redefinirSegundoFator'])->name('usuarios.segundo_fator');
     // Aplicativo de campo: leitura do QR da caixa pelo celular (seção 13, item 13).
     Route::view('/campo', 'campo')->name('campo')->middleware('modulo:campo');
     // Telas das seções 12 e 13: os dados vêm da API, com a mesma regra de acesso no servidor.

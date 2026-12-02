@@ -15,14 +15,15 @@
 
         <section class="entrada-cartao" aria-labelledby="titulo-codigo">
             <h1 id="titulo-codigo">Código do autenticador</h1>
-            <p class="entrada-ajuda">O painel da plataforma pede um segundo fator. Abra o aplicativo autenticador do seu celular e digite o código de 6 dígitos do Acervium.</p>
+            <p class="entrada-ajuda">A sua conta tem segundo fator. Abra o aplicativo autenticador do seu celular e digite o código de 6 dígitos do Acervium.
+                Perdeu o celular? Digite um dos seus códigos de recuperação.</p>
 
             <form method="post" action="{{ route('entrar.codigo') }}" novalidate>
                 @csrf
                 <div class="entrada-campo">
-                    <label for="codigo">Código de 6 dígitos</label>
-                    <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code"
-                           required maxlength="6" autofocus
+                    <label for="codigo">Código de 6 dígitos (ou código de recuperação)</label>
+                    <input id="codigo" name="codigo" type="text" autocomplete="one-time-code"
+                           required maxlength="20" autofocus
                            @error('codigo') aria-invalid="true" aria-describedby="erro-codigo" @enderror>
                 </div>
                 @error('codigo')

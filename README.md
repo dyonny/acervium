@@ -93,6 +93,10 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
 - Autorização **no servidor**, dentro da consulta SQL, antes da paginação. Nada é filtrado depois.
 - Identificador público é o código do documento, nunca o id sequencial.
 - Login com limite de 5 tentativas por minuto, por par (e-mail, IP). Mensagem genérica de erro.
+- Segundo fator (aplicativo autenticador, TOTP): obrigatório para a equipe da plataforma e para admin e gestora das
+  prefeituras (config `acervium.segundo_fator_obrigatorio`), opcional para os demais perfis em "Segurança da conta".
+  Cadastro pelo QR na primeira entrada, 8 códigos de recuperação (só os hashes no banco, cada um vale uma vez) e
+  redefinição pelo admin do órgão para quem perdeu o celular. Cada código do aplicativo vale uma vez.
 - Auditoria append-only com hash encadeado (SHA-256). `Auditoria::verificarCadeia()` detecta alteração feita fora do modelo.
 - Cabeçalhos: CSP estrita (`default-src 'self'`, sem inline), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` nas páginas da aplicação.
 - Busca com `LIKE` escapado: curingas são tratados como texto.
@@ -106,7 +110,7 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
 
 **Bloqueadores para dados reais**
 - **MariaDB do XAMPP com tabelas de permissão corrompidas** (`mysql.db`, `mysql.tables_priv`, `mysql.proxies_priv`). Por isso o teste roda em SQLite. O reparo exige parar o servidor e pode afetar permissões de outros bancos do mesmo XAMPP. Fazer backup completo de `C:\xampp\mysql\data` antes.
-- Autenticação de dois fatores (TOTP, WebAuthn ou gov.br) e confirmação em duas etapas no servidor. Hoje existe só senha.
+- Login pelo gov.br e chave física (WebAuthn), além do aplicativo autenticador que já existe.
 - Armazenamento WORM (principal e réplica no Brasil), assinatura ICP-Brasil e carimbo do tempo.
 - Retenção calculada por documento (não fixa em 10 anos).
 - Graus de sigilo da LAI (TCI, autoridade, prazo) e parecer jurídico sobre LAI e LGPD.

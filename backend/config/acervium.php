@@ -38,6 +38,9 @@ return [
     // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
     'proposta_email' => env('PROPOSTA_EMAIL'),
 
+    // Perfis de prefeitura que precisam do segundo fator (aplicativo autenticador). Os demais podem ligar se quiserem.
+    'segundo_fator_obrigatorio' => ['admin', 'gestora'],
+
     // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
     'papel_plataforma' => 'Equipe da plataforma',
 

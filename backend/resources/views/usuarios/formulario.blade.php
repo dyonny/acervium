@@ -67,5 +67,27 @@
             <a href="{{ route('usuarios') }}">Cancelar</a>
         </div>
     </form>
+
+    @if ($modo === 'editar')
+        <h2>Segundo fator</h2>
+        @if (session('status'))
+            <p class="entrada-aviso" role="status">{{ session('status') }}</p>
+        @endif
+        @error('segundo_fator')<p class="erro" role="alert">{{ $message }}</p>@enderror
+        @if (\App\Support\SegundoFator::ativo($usuario))
+            <p class="ajuda">Aplicativo autenticador <strong>cadastrado</strong>. Se a pessoa perdeu o celular e os códigos de recuperação,
+                redefina: ela cadastra um novo autenticador na próxima entrada.</p>
+            @if ($usuario->id !== auth()->id())
+                <form method="post" action="{{ route('usuarios.segundo_fator', $usuario) }}">
+                    @csrf
+                    <div class="acoes"><button type="submit" class="botao secundario">Redefinir o autenticador</button></div>
+                </form>
+            @endif
+        @else
+            <p class="ajuda">Sem aplicativo autenticador.
+                @if (\App\Support\SegundoFator::obrigatorio($usuario)) O perfil exige: a pessoa cadastra na próxima entrada. @else Opcional para este perfil. @endif
+            </p>
+        @endif
+    @endif
 </section>
 @endsection
