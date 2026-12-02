@@ -35,6 +35,7 @@
                 <div class="plt-usuario">
                     <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($eu->name, 0, 1)) }}</span>
                     <span><b>{{ \Illuminate\Support\Str::limit($eu->name, 22) }}</b><small>{{ $eu->perfil === 'plataforma' ? config('acervium.papel_plataforma') : config('acervium.perfis.'.$eu->perfil.'.papel', $eu->perfil) }}</small></span>
+                    <a class="plt-conta" href="{{ route('conta.seguranca') }}">Segurança da conta</a>
                     <form method="post" action="{{ route('sair') }}">@csrf<button type="submit" class="plt-sair">Sair</button></form>
                 </div>
             @endauth

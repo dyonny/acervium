@@ -43,6 +43,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'totp_secret',
+        'codigos_recuperacao',
     ];
 
     /**
@@ -57,6 +58,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'ativo' => 'boolean',
             'totp_secret' => 'encrypted',
+            'codigos_recuperacao' => 'array', // hashes dos códigos de recuperação do segundo fator
         ];
     }
 }

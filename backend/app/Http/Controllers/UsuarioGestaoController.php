@@ -118,6 +118,22 @@ class UsuarioGestaoController extends Controller
         return redirect()->route('usuarios')->with('status', 'Link enviado para o e-mail do usuário.');
     }
 
+    /**
+     * Usuário perdeu o celular: o admin apaga o autenticador e os códigos de recuperação dele. Se o perfil exige
+     * segundo fator, ele cadastra um novo na próxima entrada. O admin não redefine o próprio (usa Segurança da conta).
+     */
+    public function redefinirSegundoFator(Request $request, User $usuario): RedirectResponse
+    {
+        $this->autorizar($request, $usuario);
+        if ($usuario->id === $request->user()->id) {
+            return back()->withErrors(['segundo_fator' => 'Para o seu próprio autenticador, use Segurança da conta.']);
+        }
+        \App\Support\SegundoFator::desligar($usuario);
+        Auditoria::registrar($request->user()->id, 'usuario.segundo_fator_redefinido', 'usuario:'.$usuario->id, [], $request->ip(), $request->userAgent());
+
+        return redirect()->route('usuarios.editar', $usuario)->with('status', 'Autenticador redefinido. A pessoa cadastra um novo na próxima entrada.');
+    }
+
     /** Admin do cliente; o usuário alvo, quando há, precisa ser do mesmo órgão (senão, 404). */
     private function autorizar(Request $request, ?User $alvo = null): void
     {

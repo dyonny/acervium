@@ -2,6 +2,7 @@
 // Rodam nos dois projetos (desktop e celular) definidos em playwright.config.js.
 // Precisam dos usuários de teste criados por e2e/preparar-usuarios.sh (variável E2E_SENHA).
 const { test, expect } = require('@playwright/test');
+const { passarPeloCodigo } = require('./apoio');
 
 const SENHA = process.env.E2E_SENHA;
 // Cinco contas de consulta em rodízio: o login aceita 5 tentativas por minuto por e-mail,
@@ -18,6 +19,8 @@ async function entrar(page, email, senha) {
   await page.fill('#email', email);
   await page.fill('#password', senha);
   await page.click('button[type=submit]');
+  await page.waitForLoadState('load');
+  await passarPeloCodigo(page, email); // admin e gestora têm segundo fator
 }
 
 test.beforeAll(() => {

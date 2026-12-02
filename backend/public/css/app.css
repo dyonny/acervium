@@ -118,3 +118,12 @@
 
 /* O atributo hidden sempre vence o display dos componentes (ex.: .botao inline-flex). */
 [hidden] { display: none !important; }
+
+/* Segurança da conta: QR do aplicativo autenticador e códigos de recuperação. */
+.passos-autenticador { padding-left: 20px; line-height: 1.6; }
+.passos-autenticador li { margin-bottom: 10px; }
+.qr-autenticador { display: block; margin: 10px 0; padding: 8px; background: #fff; border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); }
+.codigos-recuperacao { list-style: none; padding: 0; margin: 12px 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.codigos-recuperacao li { padding: 8px 12px; background: var(--acv-neutro-fundo); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-s); font-size: 15px; letter-spacing: .5px; }
+.plt-conta { font-size: 12px; color: var(--acv-texto-menu); }
+.plt .plt-conta:hover { color: #fff; }

@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'orgao' => \App\Http\Middleware\ExigeOrgao::class,
             'site.visitante' => \App\Http\Middleware\MostrarSiteAoVisitante::class,
+            'segundo.fator' => \App\Http\Middleware\ExigeSegundoFator::class,
             'plataforma' => \App\Http\Middleware\EhPlataforma::class,
             'modulo' => \App\Http\Middleware\ExigeModulo::class,
         ]);

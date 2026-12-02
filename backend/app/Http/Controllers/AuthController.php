@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\EhPlataforma;
 use App\Models\User;
 use App\Support\OrgaoAtual;
-use App\Support\Totp;
+use App\Support\SegundoFator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
@@ -101,8 +101,9 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'Usuário ou senha inválidos.']);
         }
 
-        // Equipe da plataforma: senha certa ainda não basta; falta o código do aplicativo autenticador.
-        if (OrgaoAtual::ehPlataforma($usuario)) {
+        // Equipe da plataforma e usuário de prefeitura com autenticador: senha certa ainda não basta; falta o código.
+        // (Perfil de prefeitura obrigado e ainda sem autenticador entra e cadastra: middleware ExigeSegundoFator.)
+        if (OrgaoAtual::ehPlataforma($usuario) || SegundoFator::ativo($usuario)) {
             Auth::logout();
             if (! $usuario->totp_secret) {
                 Auditoria::registrar($usuario->id, 'login.bloqueado', null, ['motivo' => 'sem_segundo_fator'], $ip, $agente);
@@ -130,10 +131,13 @@ class AuthController extends Controller
         return view('auth.codigo');
     }
 
-    /** Confere o código do autenticador (vale uma vez, por 5 minutos depois da senha, 5 tentativas). */
+    /**
+     * Confere o código do autenticador (vale uma vez, por 5 minutos depois da senha, 5 tentativas). Usuário de
+     * prefeitura também pode usar um código de recuperação (vale uma vez).
+     */
     public function confirmarCodigo(Request $request): RedirectResponse
     {
-        $dados = $request->validate(['codigo' => ['required', 'string', 'max:10']]);
+        $dados = $request->validate(['codigo' => ['required', 'string', 'max:20']]);
         $pendente = $request->session()->get(self::SESSAO_PENDENTE);
         if (! is_array($pendente) || ($pendente['expira'] ?? 0) < time()) {
             $request->session()->forget(self::SESSAO_PENDENTE);
@@ -148,11 +152,12 @@ class AuthController extends Controller
 
             return redirect()->route('entrar')->withErrors(['email' => 'Muitas tentativas com o código. Aguarde 15 minutos e entre de novo.']);
         }
-        $codigo = preg_replace('/\D/', '', $dados['codigo']) ?? '';
-        $valido = $usuario && $usuario->ativo && OrgaoAtual::ehPlataforma($usuario) && $usuario->totp_secret
-            && Totp::confere($usuario->totp_secret, $codigo)
-            // O mesmo código não serve duas vezes (alguém que o viu não entra depois).
-            && Cache::add('segundo-fator-usado:'.$usuario->id.':'.$codigo, true, 120);
+        $digitado = trim($dados['codigo']);
+        $recuperacao = (bool) preg_match('/[a-z]/i', $digitado);
+        $valido = $usuario && $usuario->ativo && $usuario->totp_secret && ($recuperacao
+            ? SegundoFator::usarCodigoDeRecuperacao($usuario, $digitado)
+            // O mesmo código do aplicativo não serve duas vezes (alguém que o viu não entra depois).
+            : SegundoFator::codigoValido($usuario, preg_replace('/\D/', '', $digitado) ?? ''));
         if (! $valido) {
             RateLimiter::hit($chave, self::JANELA_BLOQUEIO);
             Auditoria::registrar($pendente['id'], 'login.falha', null, ['etapa' => 'segundo_fator'], $request->ip(), $request->userAgent());
@@ -163,10 +168,19 @@ class AuthController extends Controller
         $request->session()->forget(self::SESSAO_PENDENTE);
         Auth::login($usuario);
         $request->session()->regenerate();
-        $request->session()->put(EhPlataforma::SESSAO_SEGUNDO_FATOR, ['id' => $usuario->id, 'em' => time()]);
-        Auditoria::registrar($usuario->id, 'login.ok', null, ['segundo_fator' => true], $request->ip(), $request->userAgent());
+        Auditoria::registrar($usuario->id, 'login.ok', null, ['segundo_fator' => true, 'recuperacao' => $recuperacao], $request->ip(), $request->userAgent());
+        if ($recuperacao) {
+            Auditoria::registrar($usuario->id, 'segundo_fator.recuperacao_usada', 'usuario:'.$usuario->id, ['restantes' => SegundoFator::codigosRestantes($usuario)], $request->ip(), $request->userAgent());
+        }
 
-        return redirect()->route('plataforma');
+        if (OrgaoAtual::ehPlataforma($usuario)) {
+            $request->session()->put(EhPlataforma::SESSAO_SEGUNDO_FATOR, ['id' => $usuario->id, 'em' => time()]);
+
+            return redirect()->route('plataforma');
+        }
+        SegundoFator::marcarConfirmado($request, $usuario);
+
+        return redirect()->intended(route('inicio'));
     }
 
     public function sair(Request $request): RedirectResponse

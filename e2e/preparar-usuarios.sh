@@ -47,6 +47,20 @@ if (getenv('E2E_TOTP_SEGREDO')) {
         \$p->forceFill(['totp_secret' => getenv('E2E_TOTP_SEGREDO')])->save();
     }
 }
+// Segundo fator: admin e gestoras de teste com o autenticador cadastrado (segredo E2E_TOTP_SEGREDO); obrigatório para esses perfis.
+if (getenv('E2E_TOTP_SEGREDO')) {
+    App\Models\User::query()->where('email', 'like', 'e2e-%')->whereIn('perfil', ['admin', 'gestora'])
+        ->where('email', 'not like', 'e2e-cadastro-2fa-%')->get()
+        ->each(fn (\$u) => \$u->forceFill(['totp_secret' => getenv('E2E_TOTP_SEGREDO'), 'codigos_recuperacao' => null])->save());
+}
+// Contas do teste de cadastro do autenticador (desktop 1, celular 2): sempre começam sem autenticador.
+for (\$i = 1; \$i <= 2; \$i++) {
+    \$u = App\Models\User::updateOrCreate(['email' => 'e2e-cadastro-2fa-'.\$i.'@teste.exemplo.gov.br'], [
+        'name' => 'E2E cadastro 2FA', 'password' => getenv('E2E_SENHA'), 'orgao_id' => \$orgao->id,
+        'perfil' => 'gestora', 'fundo_id' => null, 'ativo' => true,
+    ]);
+    \$u->forceFill(['totp_secret' => null, 'codigos_recuperacao' => null])->save();
+}
 echo 'USUARIOS_E2E_OK';
 " | grep -q USUARIOS_E2E_OK && echo "Usuários de teste prontos."
 
