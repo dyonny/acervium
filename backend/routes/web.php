@@ -27,23 +27,26 @@ Route::get('/apresentacao', [PaginasPublicasController::class, 'apresentacao'])-
 Route::get('/privacidade', [PaginasPublicasController::class, 'privacidade'])->name('privacidade');
 Route::get('/termos-lai', [PaginasPublicasController::class, 'termosLai'])->name('termos-lai');
 // Formulário de proposta do site público. O limite de 5 por hora por IP fica no controller (só conta envio válido).
-Route::post('/proposta', [\App\Http\Controllers\PropostaController::class, 'enviar'])->middleware('throttle:30,1')->name('proposta.enviar');
+// Limites (throttle): o 3º parâmetro dá a cada rota a sua própria contagem. Sem ele, todas as rotas contavam
+// juntas por IP (visitante) ou por usuário: o código do autenticador gastava a cota do "esqueci a senha", e
+// navegar pelos processos gastava a das ações (429 sem motivo). Teste: SegurancaProducaoTest.
+Route::post('/proposta', [\App\Http\Controllers\PropostaController::class, 'enviar'])->middleware('throttle:30,1,proposta')->name('proposta.enviar');
 
 // Portal LAI (seção 13, item 10): só versões tarjadas, revisadas e publicadas por um servidor.
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware('throttle:60,1,transparencia')->group(function () {
     Route::get('/transparencia', [PortalLaiController::class, 'index'])->name('transparencia');
     Route::get('/transparencia/{id}', [PortalLaiController::class, 'mostrar'])->whereNumber('id')->name('transparencia.mostrar');
 });
 
 // Estação de escaneamento sem internet (seção 13, item 12): autenticada pela assinatura HMAC do envio, sem sessão.
-Route::post('/api/estacao/recebimentos', [EstacaoController::class, 'receber'])->middleware('throttle:120,1');
+Route::post('/api/estacao/recebimentos', [EstacaoController::class, 'receber'])->middleware('throttle:120,1,estacao-receber');
 
 // Entrada e saída
 Route::get('/entrar', [AuthController::class, 'mostrarEntrar'])->name('entrar');
 Route::post('/entrar', [AuthController::class, 'entrar'])->middleware('throttle:login');
 // Segundo fator da equipe da plataforma (código do aplicativo autenticador).
 Route::get('/entrar/codigo', [AuthController::class, 'mostrarCodigo'])->name('entrar.codigo');
-Route::post('/entrar/codigo', [AuthController::class, 'confirmarCodigo'])->middleware('throttle:10,1');
+Route::post('/entrar/codigo', [AuthController::class, 'confirmarCodigo'])->middleware('throttle:30,1,entrar-codigo');
 
 // Painel da plataforma: só a equipe que opera o Acervium, com segundo fator. Nunca mostra conteúdo de documento.
 Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function () {
@@ -51,7 +54,7 @@ Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function 
     Route::get('/clientes/novo', [PlataformaController::class, 'novo'])->name('plataforma.novo');
     Route::post('/clientes', [PlataformaController::class, 'salvarCliente'])->name('plataforma.clientes.salvar');
     Route::get('/clientes/{orgao}', [PlataformaController::class, 'cliente'])->whereNumber('orgao')->name('plataforma.cliente');
-    Route::middleware('throttle:60,1')->whereNumber('orgao')->group(function () {
+    Route::middleware('throttle:60,1,plataforma-clientes')->whereNumber('orgao')->group(function () {
         Route::post('/clientes/{orgao}/cadastro', [PlataformaController::class, 'atualizarCadastro'])->name('plataforma.cliente.cadastro');
         Route::post('/clientes/{orgao}/contrato', [PlataformaController::class, 'salvarContrato'])->name('plataforma.cliente.contrato');
         Route::post('/clientes/{orgao}/aditivo', [PlataformaController::class, 'aditivo'])->name('plataforma.cliente.aditivo');
@@ -61,7 +64,7 @@ Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function 
         Route::post('/clientes/{orgao}/documentos', [PlataformaController::class, 'documento'])->name('plataforma.cliente.documento');
         Route::post('/clientes/{orgao}/locais', [PlataformaController::class, 'local'])->name('plataforma.cliente.local');
         Route::post('/clientes/{orgao}/medicao', [PlataformaController::class, 'medir'])->name('plataforma.cliente.medir');
-        Route::post('/clientes/{orgao}/integridade', [PlataformaController::class, 'integridade'])->middleware('throttle:3,10')->name('plataforma.cliente.integridade');
+        Route::post('/clientes/{orgao}/integridade', [PlataformaController::class, 'integridade'])->middleware('throttle:3,10,plataforma-integridade')->name('plataforma.cliente.integridade');
         Route::post('/clientes/{orgao}/devolucao', [PlataformaController::class, 'devolucao'])->name('plataforma.cliente.devolucao');
     });
 });
@@ -69,9 +72,9 @@ Route::post('/sair', [AuthController::class, 'sair'])->middleware('auth')->name(
 
 // Recuperação de senha e primeiro acesso (o link vai por e-mail; sem SMTP, fica no log)
 Route::get('/esqueci-senha', [SenhaController::class, 'esqueci'])->name('password.request');
-Route::post('/esqueci-senha', [SenhaController::class, 'enviarLink'])->middleware('throttle:5,1')->name('password.email');
+Route::post('/esqueci-senha', [SenhaController::class, 'enviarLink'])->middleware('throttle:5,1,esqueci-senha')->name('password.email');
 Route::get('/redefinir-senha/{token}', [SenhaController::class, 'redefinirForm'])->name('password.reset');
-Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middleware('throttle:10,1')->name('password.update');
+Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middleware('throttle:10,1,redefinir-senha')->name('password.update');
 
 // Aplicação: tudo abaixo exige sessão autenticada
 // Página inicial: visitante vê o site público (landing); servidor conectado vê o Acervo.
@@ -81,7 +84,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
     // Segurança da conta: segundo fator (aplicativo autenticador) e códigos de recuperação.
     Route::get('/conta/seguranca', [\App\Http\Controllers\ContaSegurancaController::class, 'mostrar'])->name('conta.seguranca');
     Route::get('/conta/seguranca/ativar', [\App\Http\Controllers\ContaSegurancaController::class, 'ativar'])->name('conta.seguranca.ativar');
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:10,1,conta-seguranca')->group(function () {
         Route::post('/conta/seguranca/ativar', [\App\Http\Controllers\ContaSegurancaController::class, 'confirmar'])->name('conta.seguranca.confirmar');
         Route::post('/conta/seguranca/codigos', [\App\Http\Controllers\ContaSegurancaController::class, 'novosCodigos'])->name('conta.seguranca.novos_codigos');
         Route::post('/conta/seguranca/desativar', [\App\Http\Controllers\ContaSegurancaController::class, 'desativar'])->name('conta.seguranca.desativar');
@@ -109,19 +112,19 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
         Route::get('/documentos/{codigo}', [DocumentoController::class, 'show'])
             ->where('codigo', '[A-Za-z0-9-]{4,20}');
         Route::get('/auditoria', [AuditoriaController::class, 'index']);
-        Route::get('/auditoria/integridade', [AuditoriaController::class, 'integridade'])->middleware('throttle:6,1');
+        Route::get('/auditoria/integridade', [AuditoriaController::class, 'integridade'])->middleware('throttle:6,1,auditoria-integridade');
 
         // Configuração por órgão (especificação, seção 3) e navegação do acervo conforme o modelo (D1).
         Route::get('/configuracao/organizacao', [ConfiguracaoController::class, 'mostrar']);
-        Route::put('/configuracao/organizacao', [ConfiguracaoController::class, 'atualizar'])->middleware('throttle:30,1');
+        Route::put('/configuracao/organizacao', [ConfiguracaoController::class, 'atualizar'])->middleware('throttle:30,1,configuracao');
         Route::get('/acervo/navegacao', [ConfiguracaoController::class, 'navegacao']);
 
         // Dossiês, busca por folha e ações arquivísticas (seções 4, 7, 10 e 11). Permissão no servidor.
         $codigoDossie = '[A-Za-z0-9-]{4,30}';
-        Route::get('/dossies', [DossieController::class, 'index'])->middleware('throttle:120,1');
-        Route::get('/dossies/{codigo}', [DossieController::class, 'show'])->where('codigo', $codigoDossie)->middleware('throttle:120,1');
-        Route::get('/busca/folhas', [DossieController::class, 'buscarFolhas'])->middleware('throttle:60,1');
-        Route::middleware('throttle:30,1')->group(function () use ($codigoDossie) {
+        Route::get('/dossies', [DossieController::class, 'index'])->middleware('throttle:120,1,dossies');
+        Route::get('/dossies/{codigo}', [DossieController::class, 'show'])->where('codigo', $codigoDossie)->middleware('throttle:120,1,dossie');
+        Route::get('/busca/folhas', [DossieController::class, 'buscarFolhas'])->middleware('throttle:60,1,busca-folhas');
+        Route::middleware('throttle:30,1,acoes-volume')->group(function () use ($codigoDossie) {
             Route::post('/dossies/{codigo}/volumes/{numero}/justificativa', [VolumeController::class, 'justificar'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
             Route::post('/dossies/{codigo}/volumes/{numero}/certificar', [VolumeController::class, 'certificar'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
             Route::post('/dossies/{codigo}/volumes/{numero}/metadados', [VolumeController::class, 'corrigirMetadado'])->where(['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}']);
@@ -131,18 +134,18 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
         // Seções 12 e 13: captura, custódia, LAI, gestão do contrato e assistente.
         $volume = ['codigo' => $codigoDossie, 'numero' => '[0-9]{1,4}'];
         $protocolo = '[A-Za-z0-9\/.-]{1,30}';
-        Route::get('/dossies/{codigo}/original', [CustodiaController::class, 'original'])->where('codigo', $codigoDossie)->middleware('throttle:120,1');
-        Route::get('/relacoes', [CustodiaController::class, 'porRelacao'])->middleware('throttle:60,1');
-        Route::get('/caixas/qr', [CustodiaController::class, 'caixaPorQr'])->middleware('throttle:60,1')->middleware('modulo:campo');
+        Route::get('/dossies/{codigo}/original', [CustodiaController::class, 'original'])->where('codigo', $codigoDossie)->middleware('throttle:120,1,original');
+        Route::get('/relacoes', [CustodiaController::class, 'porRelacao'])->middleware('throttle:60,1,relacoes');
+        Route::get('/caixas/qr', [CustodiaController::class, 'caixaPorQr'])->middleware('throttle:60,1,caixas-qr')->middleware('modulo:campo');
         Route::get('/gestao/alertas', [GestaoController::class, 'alertas']);
         Route::get('/gestao/produtividade', [GestaoController::class, 'produtividade']);
         Route::get('/gestao/medicao', [GestaoController::class, 'medicao']);
-        Route::get('/gestao/duplicatas', [GestaoController::class, 'duplicatas'])->middleware('throttle:10,1');
+        Route::get('/gestao/duplicatas', [GestaoController::class, 'duplicatas'])->middleware('throttle:10,1,duplicatas');
         Route::get('/gestao/exportacoes', [GestaoController::class, 'exportacoes'])->middleware('modulo:exportacao');
         Route::get('/lai/pedidos', [LaiController::class, 'index'])->middleware('modulo:portal_lai');
         Route::get('/assistente/propostas', [AssistenteController::class, 'index']);
         Route::get('/estacao/recebimentos', [EstacaoController::class, 'pendentes'])->middleware('modulo:estacao');
-        Route::middleware('throttle:30,1')->group(function () use ($codigoDossie, $volume, $protocolo) {
+        Route::middleware('throttle:30,1,acoes-gestao')->group(function () use ($codigoDossie, $volume, $protocolo) {
             Route::post('/dossies/{codigo}/volumes/{numero}/controle-imagem', [GestaoController::class, 'controleImagem'])->where($volume);
             Route::post('/dossies/{codigo}/volumes/{numero}/tarja', [LaiController::class, 'gerarTarja'])->where($volume)->middleware('modulo:portal_lai');
             Route::post('/dossies/{codigo}/emprestimos', [CustodiaController::class, 'emprestar'])->where('codigo', $codigoDossie);
@@ -162,7 +165,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
             Route::post('/estacao/recebimentos/{id}/vinculo', [EstacaoController::class, 'vincular'])->whereNumber('id')->middleware('modulo:estacao');
             Route::post('/assistente/propostas/{id}/decisao', [AssistenteController::class, 'decidir'])->whereNumber('id');
         });
-        Route::middleware('throttle:6,1')->group(function () {
+        Route::middleware('throttle:6,1,exportacoes')->group(function () {
             Route::post('/gestao/exportacoes', [GestaoController::class, 'exportar'])->middleware('modulo:exportacao');
             Route::post('/gestao/exportacoes/{id}/relatorio-devolucao', [GestaoController::class, 'relatorioDevolucao'])->whereNumber('id')->middleware('modulo:exportacao');
         });

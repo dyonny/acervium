@@ -142,4 +142,24 @@ class SegurancaProducaoTest extends TestCase
         $this->viaProxy('203.0.113.77', proxy: '192.0.2.50')->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
         $this->assertSame('192.0.2.50', request()->ip());
     }
+
+    public function test_cada_limite_de_tentativas_tem_contagem_propria(): void
+    {
+        // Toda rota com limite numérico (throttle:N,M) precisa do prefixo (throttle:N,M,nome); senão divide a contagem.
+        $semPrefixo = [];
+        foreach (Route::getRoutes() as $rota) {
+            foreach ($rota->gatherMiddleware() as $m) {
+                if (is_string($m) && preg_match('/^throttle:\d+,\d+$/', $m)) {
+                    $semPrefixo[] = $rota->uri().' ('.$m.')';
+                }
+            }
+        }
+        $this->assertSame([], $semPrefixo, 'Rotas com limite sem contagem própria.');
+
+        // O código do autenticador (muitos logins pelo mesmo IP de uma prefeitura) não gasta a cota do "esqueci a senha".
+        for ($i = 0; $i < 12; $i++) {
+            $this->post('/entrar/codigo', ['codigo' => '000000'])->assertRedirect(); // sem login pendente: volta ao login
+        }
+        $this->post('/esqueci-senha', ['email' => 'alguem@teste.exemplo.gov.br'])->assertRedirect()->assertSessionHas('status');
+    }
 }
