@@ -52,6 +52,8 @@ Route::post('/entrar/codigo', [AuthController::class, 'confirmarCodigo'])->middl
 Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function () {
     Route::get('/', [PlataformaController::class, 'painel'])->name('plataforma');
     Route::get('/clientes/novo', [PlataformaController::class, 'novo'])->name('plataforma.novo');
+    // Pedidos de proposta do site público (formulário da landing).
+    Route::get('/propostas', [PlataformaController::class, 'propostas'])->name('plataforma.propostas');
     Route::post('/clientes', [PlataformaController::class, 'salvarCliente'])->name('plataforma.clientes.salvar');
     Route::get('/clientes/{orgao}', [PlataformaController::class, 'cliente'])->whereNumber('orgao')->name('plataforma.cliente');
     Route::middleware('throttle:60,1,plataforma-clientes')->whereNumber('orgao')->group(function () {

@@ -17,18 +17,33 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    /** Falhas seguidas que bloqueiam o e-mail. */
+    /** Falhas seguidas, do mesmo IP, que bloqueiam o e-mail naquele IP. */
     public const MAX_FALHAS = 5;
 
     /** Segundos de bloqueio após a última falha (15 minutos). */
     public const JANELA_BLOQUEIO = 900;
 
+    /** Falhas no mesmo e-mail somando todos os IPs (ataque distribuído) que bloqueiam o e-mail em qualquer lugar. */
+    public const MAX_FALHAS_EMAIL = 20;
+
+    /** Janela do bloqueio geral do e-mail (1 hora). */
+    public const JANELA_BLOQUEIO_EMAIL = 3600;
+
     /** Sessão com o usuário da plataforma que acertou a senha e ainda precisa do código do autenticador. */
     public const SESSAO_PENDENTE = 'login.segundo_fator_pendente';
 
-    public static function chaveBloqueio(string $email): string
+    /**
+     * Bloqueio por e-mail e IP: quem erra a senha de outra pessoa de propósito trava só o próprio IP, não a conta.
+     * O bloqueio geral do e-mail (chaveBloqueioEmail) segura o ataque espalhado por muitos IPs.
+     */
+    public static function chaveBloqueio(string $email, string $ip): string
     {
-        return 'login-bloqueio:'.mb_strtolower(trim($email));
+        return 'login-bloqueio:'.mb_strtolower(trim($email)).'|'.$ip;
+    }
+
+    public static function chaveBloqueioEmail(string $email): string
+    {
+        return 'login-bloqueio-email:'.mb_strtolower(trim($email));
     }
 
     public function mostrarEntrar(): View
@@ -45,11 +60,13 @@ class AuthController extends Controller
 
         $ip = $request->ip();
         $agente = $request->userAgent();
-        $chave = self::chaveBloqueio($dados['email']);
+        $chave = self::chaveBloqueio($dados['email'], (string) $ip);
+        $chaveEmail = self::chaveBloqueioEmail($dados['email']);
 
-        // Bloqueio por e-mail: vale para cadastrado e não cadastrado, então não revela quem tem conta.
-        if (RateLimiter::tooManyAttempts($chave, self::MAX_FALHAS)) {
-            $minutos = (int) ceil(RateLimiter::availableIn($chave) / 60);
+        // Bloqueio (por e-mail e IP, e geral do e-mail): vale para cadastrado e não cadastrado, então não revela quem tem conta.
+        $bloqueadoAqui = RateLimiter::tooManyAttempts($chave, self::MAX_FALHAS);
+        if ($bloqueadoAqui || RateLimiter::tooManyAttempts($chaveEmail, self::MAX_FALHAS_EMAIL)) {
+            $minutos = (int) ceil(RateLimiter::availableIn($bloqueadoAqui ? $chave : $chaveEmail) / 60);
             if (Cache::add('auditoria:login-bloqueado:'.sha1(mb_strtolower($dados['email'])), true, self::JANELA_BLOQUEIO)) {
                 Auditoria::registrar(null, 'login.bloqueado_por_falhas', null, [], $ip, $agente, \App\Models\User::query()->where('email', $dados['email'])->value('orgao_id'));
             }
@@ -61,6 +78,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt(['email' => $dados['email'], 'password' => $dados['password']])) {
             RateLimiter::hit($chave, self::JANELA_BLOQUEIO);
+            RateLimiter::hit($chaveEmail, self::JANELA_BLOQUEIO_EMAIL);
             // E-mail de usuário conhecido: a falha vai para a trilha do órgão dele (o admin vê tentativas contra as contas).
             // Um registro por minuto por e-mail: tentativas em massa não enchem a trilha (que não se apaga).
             if (Cache::add('auditoria:login-falha:'.sha1(mb_strtolower($dados['email'])), true, 60)) {
@@ -71,6 +89,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'Usuário ou senha inválidos.']);
         }
 
+        // Login certo zera só o contador deste IP: o geral do e-mail segue contando um ataque espalhado por outros IPs.
         RateLimiter::clear($chave);
 
         $usuario = $request->user();

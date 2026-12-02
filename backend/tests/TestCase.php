@@ -9,6 +9,19 @@ abstract class TestCase extends BaseTestCase
 {
     /** actingAs() marca o segundo fator como confirmado (os testes do próprio segundo fator desligam). */
     protected bool $simularSegundoFatorConfirmado = true;
+    /** Resposta simulada do Have I Been Pwned (corpo e status). Padrão: nenhuma senha vazada. */
+    protected string $senhasVazadasCorpo = '';
+
+    protected int $senhasVazadasStatus = 200;
+
+    /** Nenhum teste fala com a internet: a consulta de senhas vazadas usa a resposta simulada acima. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        \Illuminate\Support\Facades\Http::fake([
+            'api.pwnedpasswords.com/*' => fn () => \Illuminate\Support\Facades\Http::response($this->senhasVazadasCorpo, $this->senhasVazadasStatus),
+        ]);
+    }
 
     /**
      * actingAs() como o login de verdade: além de pôr o usuário na guarda, grava na sessão a marca da senha dele

@@ -29,7 +29,7 @@ class Auditoria extends Model
         'lai.tarja', 'lai.publicada', 'lai.despublicada',
         // Painel da plataforma: o que a equipe da plataforma muda no cliente aparece na trilha do cliente.
         'plataforma.cliente_criado', 'plataforma.cliente_alterado', 'plataforma.contrato', 'plataforma.modulos', 'plataforma.implantacao',
-        'plataforma.preservacao', 'plataforma.encerramento', 'plataforma.integridade', 'plataforma.medicao',
+        'plataforma.preservacao', 'plataforma.encerramento', 'plataforma.integridade', 'plataforma.medicao', 'plataforma.propostas_consultadas',
         'plataforma.usuario_criado', 'plataforma.segundo_fator_renovado',
         'segundo_fator.ativado', 'segundo_fator.desativado', 'segundo_fator.codigos_gerados', 'segundo_fator.recuperacao_usada', 'usuario.segundo_fator_redefinido', 'devolucao.relatorio', 'caixa.movimentada', 'alertas.gerados', 'estacao.recebido', 'estacao.recusado', 'estacao.vinculado', 'caixa.lida',
         'assistente.proposta', 'assistente.decidida', 'devolucao', 'medicao.boletim', 'produtividade.consultada', 'duplicatas.consultadas',
