@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Acervium') — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
-    <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/plataforma.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="@ativo('fonts/fontes.css')">
+    <link rel="stylesheet" href="@ativo('css/tokens.css')">
+    <link rel="stylesheet" href="@ativo('css/plataforma.css')">
+    <link rel="stylesheet" href="@ativo('css/app.css')">
 </head>
 <body class="plt cli">
     <a class="pular" href="#principal">Ir para o conteúdo</a>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Código do autenticador — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
-    <link rel="stylesheet" href="{{ asset('css/entrar.css') }}">
+    <link rel="stylesheet" href="@ativo('css/entrar.css')">
 </head>
 <body class="entrada">
     <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>

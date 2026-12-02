@@ -79,5 +79,5 @@
         </form>
     </section>
 </section>
-<script src="{{ asset('js/lai.js') }}" defer></script>
+<script src="@ativo('js/lai.js')" defer></script>
 @endsection
