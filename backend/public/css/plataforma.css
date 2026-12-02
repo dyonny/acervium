@@ -51,7 +51,7 @@ body.plt {
 .plt-nav a svg { width: 18px; height: 18px; flex: none; }
 .plt .plt-nav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
 .plt .plt-nav a[aria-current="page"] { background: rgba(9, 155, 246, .16); color: #fff; box-shadow: inset 3px 0 0 var(--acv-ceu-400); }
-.plt-usuario { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, .1); padding: 14px 8px 0; display: flex; align-items: center; gap: 10px; }
+.plt-usuario { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, .1); padding: 14px 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .plt-usuario .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--acv-ceu-500); color: var(--acv-marinho-900); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
 .plt-usuario b { display: block; font-size: 13px; color: #fff; }
 .plt-usuario small { display: block; font-size: 12px; color: var(--acv-texto-menu); }
