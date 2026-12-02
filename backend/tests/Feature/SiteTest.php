@@ -95,6 +95,17 @@ class SiteTest extends TestCase
         $this->assertStringContainsString('data-cookies="abrir"', $declaracao, 'Dá para mudar a escolha depois.');
     }
 
+    public function test_logomarca_do_login_leva_de_volta_ao_site(): void
+    {
+        $html = $this->get('/entrar')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '#<a class="entrada-logo-link" href="'.preg_quote(route('inicio'), '#').'">\s*<img class="entrada-logo"[^>]*alt="Acervium: voltar à página inicial"#u',
+            $html
+        );
+        $this->get(route('inicio'))->assertOk()->assertViewIs('site.home'); // o visitante cai no site
+    }
+
     public function test_login_e_telas_de_quem_esta_conectado_ficam_sem_terceiros(): void
     {
         $login = $this->get('/entrar')->assertOk();

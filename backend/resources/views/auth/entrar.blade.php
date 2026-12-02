@@ -11,7 +11,10 @@
     <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
 
     <main class="entrada-centro">
-        <img class="entrada-logo" src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium — Sistema de Digitalização e Arquivo Público Municipal" width="520" height="170">
+        {{-- A logomarca leva de volta ao site (página inicial pública). --}}
+        <a class="entrada-logo-link" href="{{ route('inicio') }}">
+            <img class="entrada-logo" src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium: voltar à página inicial" width="520" height="170">
+        </a>
 
         <section class="entrada-cartao" aria-labelledby="titulo-entrada">
             <h1 id="titulo-entrada">Entrar no acervo</h1>
