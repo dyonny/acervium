@@ -54,7 +54,7 @@
                 <li><strong>O que não guardamos:</strong> o endereço IP. Ele é usado só para limitar o número de envios por hora, de forma cifrada, e é descartado em até uma hora.</li>
                 <li><strong>Para que usamos:</strong> responder ao pedido, preparar a proposta e combinar o diagnóstico do acervo. Não usamos para publicidade e não vendemos nem repassamos os dados.</li>
                 <li><strong>Base legal:</strong> o seu consentimento (art. 7º, I, da LGPD) e os procedimentos preliminares a um contrato (art. 7º, V).</li>
-                <li><strong>Por quanto tempo:</strong> <strong>[PRAZO A DEFINIR]</strong> depois da última conversa, ou até você pedir a exclusão.</li>
+                <li><strong>Por quanto tempo:</strong> 2 anos depois do pedido; depois disso ele é apagado automaticamente. Você pode pedir a exclusão antes.</li>
                 <li><strong>Seus direitos:</strong> você pode pedir acesso, correção ou exclusão dos dados, ou retirar o consentimento, pelo contato do encarregado abaixo.</li>
             </ul>
         </div>
