@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\NovoPedidoProposta;
 use App\Models\PedidoProposta;
+use App\Support\ArmadilhaTempo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,10 @@ use Throwable;
  * Formulário "Pedir proposta" do site público (POST /proposta).
  *
  * - Com JS, responde JSON e a página mostra a confirmação sem recarregar; sem JS, volta para /#contato.
- * - Campo-armadilha (honeypot) "pagina_web": invisível para pessoas; se vier preenchido, finge sucesso e não grava.
+ * - Anti-robô sem terceiros: campo-armadilha (honeypot) "pagina_web", invisível para pessoas, e armadilha de tempo
+ *   (ArmadilhaTempo: carimbo assinado de quando a página abriu; envio em menos de 3 s, sem carimbo ou com carimbo
+ *   forjado é de robô). Robô recebe a mesma confirmação, mas nada é gravado.
+ * - Limite geral de pedidos por dia (PROPOSTA_LIMITE_DIARIO, padrão 100), contra robô que troca de IP.
  * - Limite: 5 pedidos por hora por IP. A chave é um HMAC do IP (com a APP_KEY) e vive só no cache, por 1 hora.
  *   O IP não vai para o banco (LGPD).
  * - O pedido é gravado antes do e-mail: se o e-mail falhar, o pedido não se perde.
@@ -39,7 +43,12 @@ class PropostaController extends Controller
             return $this->erro($request, 429, "Recebemos muitos pedidos deste endereço na última hora. Tente de novo em {$minutos} min.");
         }
 
-        if (filled($request->input('pagina_web'))) {
+        $limiteDiario = max(1, (int) config('acervium.proposta_limite_diario'));
+        if (RateLimiter::tooManyAttempts('proposta:dia', $limiteDiario)) {
+            return $this->erro($request, 429, 'Recebemos muitos pedidos hoje. Tente de novo amanhã ou escreva para contato@acervium.com.br.');
+        }
+
+        if (filled($request->input('pagina_web')) || ! ArmadilhaTempo::pareceHumano($request->input(ArmadilhaTempo::CAMPO))) {
             RateLimiter::hit($chave, 3600);
 
             return $this->sucesso($request);
@@ -78,6 +87,7 @@ class PropostaController extends Controller
         $dados = $validador->safe()->except('consentimento');
         $pedido = PedidoProposta::query()->create([...$dados, 'consentimento_em' => now()]);
         RateLimiter::hit($chave, 3600);
+        RateLimiter::hit('proposta:dia', 86400);
         $this->avisarEquipe($pedido);
 
         return $this->sucesso($request);

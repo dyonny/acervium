@@ -38,6 +38,8 @@ class PropostaTest extends TestCase
             'nome' => 'Maria Teste', 'cargo' => 'Secretária de Administração', 'orgao' => 'Prefeitura de Exemplo',
             'uf' => 'MA', 'email' => 'maria.teste@prefeitura.exemplo.gov.br', 'whatsapp' => '(98) 99999-0000',
             'tamanho' => '100_500', 'mensagem' => 'Temos cerca de 300 caixas no arquivo.', 'consentimento' => '1', 'pagina_web' => '',
+            // Página aberta há 10 segundos (armadilha de tempo: pessoa, não robô).
+            'carregado_em' => \App\Support\ArmadilhaTempo::carimbo(time() - 10),
         ], $extra);
     }
 
@@ -158,5 +160,47 @@ class PropostaTest extends TestCase
         $this->assertStringContainsString('id="cform-status" role="status" aria-live="polite"', $html);
         $this->assertStringNotContainsString('mailto:', $html);
         $this->get('/privacidade')->assertSee('id="pedidos-de-proposta"', false)->assertSee('RASCUNHO');
+    }
+
+    public function test_armadilha_de_tempo_robo_rapido_sem_carimbo_ou_forjado_nao_grava(): void
+    {
+        $agora = time();
+        $forjado = ($agora - 60).'.'.str_repeat('a', 64);
+        $alterado = preg_replace('/^\d+/', (string) ($agora - 600), \App\Support\ArmadilhaTempo::carimbo($agora - 1));
+
+        foreach (['rápido demais' => \App\Support\ArmadilhaTempo::carimbo($agora - 1), 'sem carimbo' => null, 'forjado' => $forjado, 'hora trocada' => $alterado] as $caso => $carimbo) {
+            $dados = $this->pedido(['carregado_em' => $carimbo]);
+            if ($carimbo === null) {
+                unset($dados['carregado_em']);
+            }
+            $this->enviarJson($dados)->assertOk()->assertJsonPath('mensagem', PropostaController::CONFIRMACAO);
+            $this->assertSame(0, PedidoProposta::query()->count(), $caso);
+        }
+        Mail::assertNothingSent();
+
+        // Pessoa de verdade (página aberta há 3 s ou mais) grava normalmente.
+        $this->enviarJson($this->pedido(['carregado_em' => \App\Support\ArmadilhaTempo::carimbo($agora - 3)]), '10.7.7.7')->assertOk();
+        $this->assertSame(1, PedidoProposta::query()->count());
+    }
+
+    public function test_limite_geral_de_pedidos_por_dia_vale_para_todos_os_ips(): void
+    {
+        config(['acervium.proposta_limite_diario' => 2]);
+        RateLimiter::clear('proposta:dia');
+
+        $this->enviarJson($this->pedido(['nome' => 'Um']), '10.0.0.1')->assertOk();
+        $this->enviarJson($this->pedido(['nome' => 'Dois']), '10.0.0.2')->assertOk();
+        $this->enviarJson($this->pedido(['nome' => 'Três']), '10.0.0.3')->assertStatus(429)
+            ->assertJsonPath('mensagem', 'Recebemos muitos pedidos hoje. Tente de novo amanhã ou escreva para contato@acervium.com.br.');
+        $this->assertSame(2, PedidoProposta::query()->count());
+        RateLimiter::clear('proposta:dia');
+    }
+
+    public function test_formulario_leva_o_carimbo_da_armadilha_de_tempo(): void
+    {
+        $html = $this->get('/')->getContent();
+        $this->assertMatchesRegularExpression('/<input type="hidden" name="carregado_em" value="(\d+\.[0-9a-f]{64})">/', $html);
+        preg_match('/name="carregado_em" value="([^"]+)"/', $html, $m);
+        $this->assertSame(0, \App\Support\ArmadilhaTempo::segundosDesde($m[1]) <= 1 ? 0 : 1, 'Carimbo válido, da hora em que a página abriu.');
     }
 }

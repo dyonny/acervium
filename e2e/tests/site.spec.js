@@ -140,6 +140,8 @@ test('formulário: erros por campo e confirmação sem recarregar', async ({ pag
   await page.getByLabel('Tamanho aproximado do arquivo').selectOption({ label: '100 a 500 caixas' });
   await page.getByLabel(/Concordo que o Acervium/).check();
   const urlAntes = page.url();
+  // Armadilha de tempo do formulário: envio em menos de 3 s depois de abrir a página é tratado como robô (não grava).
+  await page.waitForTimeout(3200);
   await page.getByRole('button', { name: 'Enviar pedido de proposta' }).click();
 
   await expect(status, 'Se aparecer "muitos pedidos", rode e2e/preparar-usuarios.sh para zerar o limite.')

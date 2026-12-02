@@ -38,6 +38,9 @@ return [
     // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
     'proposta_email' => env('PROPOSTA_EMAIL'),
 
+    // Limite geral de pedidos de proposta por dia (todos os IPs juntos), contra robô que troca de IP.
+    'proposta_limite_diario' => (int) env('PROPOSTA_LIMITE_DIARIO', 100),
+
     // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
     'papel_plataforma' => 'Equipe da plataforma',
 

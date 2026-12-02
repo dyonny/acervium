@@ -26,10 +26,10 @@ class BloqueioContaTest extends TestCase
     }
 
     /** Simula as falhas seguidas que levam ao bloqueio, sem depender do limite por minuto. */
-    private function simularFalhas(string $email, int $quantidade): void
+    private function simularFalhas(string $email, int $quantidade, string $ip = '127.0.0.1'): void
     {
         for ($i = 0; $i < $quantidade; $i++) {
-            RateLimiter::hit(AuthController::chaveBloqueio($email), AuthController::JANELA_BLOQUEIO);
+            RateLimiter::hit(AuthController::chaveBloqueio($email, $ip), AuthController::JANELA_BLOQUEIO);
         }
     }
 
@@ -75,6 +75,36 @@ class BloqueioContaTest extends TestCase
         $this->post('/entrar', ['email' => $usuario->email, 'password' => 'senha-de-teste-123'])
             ->assertRedirect();
 
-        $this->assertFalse(RateLimiter::tooManyAttempts(AuthController::chaveBloqueio($usuario->email), AuthController::MAX_FALHAS));
+        $this->assertFalse(RateLimiter::tooManyAttempts(AuthController::chaveBloqueio($usuario->email, '127.0.0.1'), AuthController::MAX_FALHAS));
+    }
+
+    public function test_falhas_vindas_de_outro_ip_nao_travam_a_conta_do_dono(): void
+    {
+        $usuario = $this->usuario('dono@teste.exemplo.gov.br');
+        // Alguém, de outro IP, erra a senha dele de propósito até bloquear.
+        $this->simularFalhas($usuario->email, AuthController::MAX_FALHAS, '203.0.113.9');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->post('/entrar', ['email' => $usuario->email, 'password' => 'senha-de-teste-123'])->assertSessionHasErrors(['email']);
+        $this->assertFalse(Auth::check(), 'O IP que errou fica bloqueado.');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+            ->post('/entrar', ['email' => $usuario->email, 'password' => 'senha-de-teste-123'])->assertRedirect();
+        $this->assertTrue(Auth::check(), 'O dono, de outro lugar, entra normalmente.');
+    }
+
+    public function test_ataque_espalhado_por_muitos_ips_trava_o_email_em_qualquer_lugar(): void
+    {
+        $usuario = $this->usuario('alvo@teste.exemplo.gov.br');
+        // Falhas de verdade, cada uma de um IP diferente (nenhum IP chega ao limite de 5).
+        for ($i = 1; $i <= AuthController::MAX_FALHAS_EMAIL; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.20.0.'.$i])
+                ->post('/entrar', ['email' => $usuario->email, 'password' => 'errada-'.$i])->assertSessionHasErrors(['email']);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.8'])
+            ->post('/entrar', ['email' => $usuario->email, 'password' => 'senha-de-teste-123'])
+            ->assertSessionHasErrors(['email' => 'Conta temporariamente bloqueada por excesso de tentativas. Tente de novo em 60 min.']);
+        $this->assertFalse(Auth::check());
     }
 }
