@@ -57,6 +57,16 @@ body.entrada {
     box-shadow: 0 18px 40px rgba(3, 12, 40, 0.35);
 }
 
+/* Link da logomarca de volta ao site: o contorno de foco acompanha a borda arredondada da logo. */
+.entrada-logo-link {
+    display: block;
+    border-radius: 18px;
+}
+
+.entrada-logo-link:focus-visible {
+    outline-offset: 4px;
+}
+
 .entrada-cartao {
     width: min(440px, 92vw);
     background: #ffffff;
