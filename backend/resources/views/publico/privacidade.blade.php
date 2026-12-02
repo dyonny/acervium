@@ -64,12 +64,27 @@
         <div class="cartao-cab"><h2 id="estatisticas-titulo">Estatísticas de visitas do site <span class="plano essencial">RASCUNHO</span></h2></div>
         <div class="cartao-corpo">
             <p>Nas páginas públicas do site (a página inicial, esta política, a apresentação, os prazos da LAI e o portal da
-            transparência) usamos o <strong>Cloudflare Web Analytics</strong> para contar visitas e medir a velocidade das páginas.</p>
+            transparência) usamos o <strong>Cloudflare Web Analytics</strong> para contar visitas e medir a velocidade das páginas,
+            <strong>somente se você aceitar</strong> no aviso de cookies.</p>
             <ul>
                 <li><strong>Sem cookies</strong> e sem identificar quem visita: os números são agregados (página vista, origem da visita, país, tipo de navegador e tempo de carregamento).</li>
                 <li><strong>Não roda</strong> na tela de entrada nem nas telas de quem está conectado ao sistema.</li>
                 <li>A Cloudflare também é a rede que entrega o site e o protege de ataques.</li>
             </ul>
+        </div>
+    </section>
+
+    <section class="cartao" id="cookies" aria-labelledby="cookies-declaracao">
+        <div class="cartao-cab"><h2 id="cookies-declaracao">Declaração de Cookies <span class="plano essencial">RASCUNHO</span></h2></div>
+        <div class="cartao-corpo">
+            <p>O site usa só os cookies abaixo. Nenhum serve para publicidade nem para identificar você em outros sites.</p>
+            <ul>
+                <li><strong>acervium-session</strong> (necessário): mantém a sua sessão enquanto você navega. Expira quando a sessão termina.</li>
+                <li><strong>XSRF-TOKEN</strong> (necessário): protege o formulário de pedido de proposta e o login contra envio forjado. Expira com a sessão.</li>
+                <li><strong>acervium_estatisticas</strong> (necessário): guarda a sua escolha no aviso de cookies, por 1 ano.</li>
+            </ul>
+            <p>As estatísticas de visitas (Cloudflare Web Analytics) não usam cookies e só funcionam se você aceitar.
+            <button type="button" class="cookies-reabrir" data-cookies="abrir">Gerenciar cookies</button></p>
         </div>
     </section>
 

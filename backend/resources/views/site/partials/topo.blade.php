@@ -3,9 +3,9 @@
   <div class="wrap">
     <a class="brand" href="#inicio" aria-label="Acervium, início"><img src="{{ asset('img/acervium-simbolo.png') }}" alt="" width="34" height="34"><span>Acervium</span></a>
     <nav aria-label="Seções">
-      <a href="#como-funciona">Como funciona</a>
+      <a href="#como-funciona">Como Funciona</a>
       <a href="#organizacao">Organização</a>
-      <a href="#seguranca-juridica">Segurança jurídica</a>
+      <a href="#seguranca-juridica">Segurança Jurídica</a>
       <a href="#contratacao">Contratação</a>
       <a href="#perguntas">Perguntas</a>
     </nav>

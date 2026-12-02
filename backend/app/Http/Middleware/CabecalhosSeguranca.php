@@ -25,12 +25,16 @@ class CabecalhosSeguranca
         ."form-action 'self'; frame-ancestors 'none'";
 
     /**
-     * Estatísticas de visitas (Cloudflare Web Analytics, sem cookies): só nas páginas públicas e só para quem não
-     * está conectado. Nessas páginas a CSP aceita o script da Cloudflare e o envio das medições.
+     * Estatísticas de visitas (Cloudflare Web Analytics, sem cookies): só nas páginas públicas, só para quem não
+     * está conectado e só para quem aceitou no aviso de cookies (cookie acervium_estatisticas=sim). Nessas páginas
+     * a CSP aceita o script da Cloudflare e o envio das medições.
      * Login e telas de quem está conectado ficam sem terceiros: nelas vai Cache-Control no-transform, que faz a
      * Cloudflare não mexer no HTML (não injeta o script).
      */
-    private const ROTAS_COM_ESTATISTICAS = ['inicio', 'privacidade', 'apresentacao', 'termos-lai', 'transparencia', 'transparencia.mostrar'];
+    public const ROTAS_COM_ESTATISTICAS = ['inicio', 'privacidade', 'apresentacao', 'termos-lai', 'transparencia', 'transparencia.mostrar'];
+
+    /** Escolha do aviso de cookies (gravada pelo public/js/cookies.js; fora da criptografia de cookies). */
+    public const COOKIE_ESTATISTICAS = 'acervium_estatisticas';
 
     private const ESTATISTICAS_SCRIPT = 'https://static.cloudflareinsights.com';
 
@@ -44,7 +48,8 @@ class CabecalhosSeguranca
         $prototipo = config('acervium.prototipo') && str_starts_with($request->path(), 'prototipo');
 
         $estatisticas = ! $prototipo && $request->user() === null
-            && in_array($request->route()?->getName(), self::ROTAS_COM_ESTATISTICAS, true);
+            && in_array($request->route()?->getName(), self::ROTAS_COM_ESTATISTICAS, true)
+            && $request->cookie(self::COOKIE_ESTATISTICAS) === 'sim';
 
         $csp = $prototipo ? self::CSP_PROTOTIPO : self::CSP_APLICACAO;
         if ($estatisticas) {

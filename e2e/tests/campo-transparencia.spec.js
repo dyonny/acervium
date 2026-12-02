@@ -4,7 +4,7 @@
 // de demonstração semeado (caixa CX-PA-0458-2019); sem isso, só a parte de QR inválido roda.
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
-const { exigirSenha, vigiarConsole, entrar } = require('./apoio');
+const { exigirSenha, vigiarConsole, entrar, escolherCookies } = require('./apoio');
 
 const CHAVE_QR = process.env.E2E_QR_CHAVE;
 
@@ -23,6 +23,7 @@ test.beforeAll(() => exigirSenha());
 
 test('portal da transparência abre sem login e sem erro', async ({ page }) => {
   const erros = vigiarConsole(page);
+  await escolherCookies(page);
   await page.goto('/transparencia');
   await expect(page.getByRole('heading', { level: 1, name: 'Portal da transparência do arquivo' })).toBeVisible();
   await expect(page.getByText('Demonstração – dados fictícios')).toBeVisible();

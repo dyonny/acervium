@@ -50,12 +50,12 @@
       <p>A equipe trabalha dentro da prefeitura ou retira as caixas com registro. Cada processo é escaneado inteiro e vira um único documento, e a contagem de folhas é conferida antes da certificação.</p>
     </div>
     <ol class="flow">
-      <li><h3>Coleta</h3><p>As caixas saem do arquivo com etiqueta QR e registro de quem levou, quando e o que havia dentro.</p></li>
-      <li><h3>Preparação</h3><p>Grampos, dobras e rasgos são tratados. Cada processo ganha uma capa com QR que separa um do outro.</p></li>
-      <li><h3>Escaneamento</h3><p>Texto a 300 dpi, plantas e mapas a 600 dpi, sem compressão que perca informação.</p></li>
-      <li><h3>OCR e indexação</h3><p>O texto de cada página é lido e o documento recebe secretaria, tipo, data e assunto.</p></li>
-      <li><h3>Certificação</h3><p>Folhas declaradas e lidas são comparadas. Só então o volume é assinado e fica imutável.</p></li>
-      <li><h3>Busca e devolução</h3><p>O acervo entra no ar para os servidores. O papel volta organizado, em caixa nova.</p></li>
+      <li><div class="passo"><h3>Coleta</h3><p>As caixas saem do arquivo com etiqueta QR e registro de quem levou, quando e o que havia dentro.</p></div></li>
+      <li><div class="passo"><h3>Preparação</h3><p>Grampos, dobras e rasgos são tratados. Cada processo ganha uma capa com QR que separa um do outro.</p></div></li>
+      <li><div class="passo"><h3>Escaneamento</h3><p>Texto a 300 dpi, plantas e mapas a 600 dpi, sem compressão que perca informação.</p></div></li>
+      <li><div class="passo"><h3>OCR e indexação</h3><p>O texto de cada página é lido e o documento recebe secretaria, tipo, data e assunto.</p></div></li>
+      <li><div class="passo"><h3>Certificação</h3><p>Folhas declaradas e lidas são comparadas. Só então o volume é assinado e fica imutável.</p></div></li>
+      <li><div class="passo"><h3>Busca e devolução</h3><p>O acervo entra no ar para os servidores. O papel volta organizado, em caixa nova.</p></div></li>
     </ol>
   </div>
 </section>
@@ -111,7 +111,7 @@
       <div><h3>Implantação</h3><p>Diagnóstico do acervo, plano de classificação, tabela de temporalidade e capacitação dos servidores.</p></div>
       <div><h3>Digitalização</h3><p>Cobrada por página certificada, com medição mensal do que foi entregue.</p></div>
       <div><h3>Assinatura</h3><p>Sistema com usuários ilimitados, armazenamento com cópia de segurança, portal LAI, suporte e atualizações.</p></div>
-      <div><h3>Posto dedicado</h3><p>Quando o legado termina, um operador fica na prefeitura digitalizando os documentos novos.</p></div>
+      <div><h3>Posto Dedicado</h3><p>Quando o legado termina, um operador fica na prefeitura digitalizando os documentos novos.</p></div>
     </div>
     <div class="pilot">
       <p><strong>Comece por um piloto.</strong> Implantação e seis meses de sistema, num valor que cabe na dispensa por valor da Lei 14.133.</p>

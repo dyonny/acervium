@@ -1,0 +1,41 @@
+/* Aviso de cookies das páginas públicas (layouts site e publico). Cores e foco vêm de /css/tokens.css. */
+
+.cookies {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60;
+    max-width: 960px; margin: 0 auto; padding: 18px 20px;
+    background: var(--acv-superficie); color: var(--acv-texto);
+    border: 1px solid var(--acv-linha-forte); border-radius: var(--acv-raio-l);
+    box-shadow: 0 18px 40px -12px rgba(0, 8, 36, .45);
+    font: 15px/1.55 var(--acv-fonte);
+}
+.cookies[hidden] { display: none; }
+.cookies-titulo { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--acv-marinho-800); }
+.cookies-texto { margin: 0; max-width: none; color: var(--acv-texto-2); }
+.cookies-texto a { color: var(--acv-azul-600); font-weight: 700; }
+.cookies-gerenciar { margin: 14px 0 0; padding: 12px 14px; display: grid; gap: 10px; background: var(--acv-neutro-fundo); border-radius: var(--acv-raio); }
+.cookies-gerenciar[hidden] { display: none; }
+.cookies-opcao { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 14.5px; color: var(--acv-texto-2); }
+.cookies-opcao input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acv-azul-600); }
+.cookies-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.cookies-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 16px;
+    border-radius: var(--acv-raio-s); border: 1px solid transparent; font: 700 15px/1.2 var(--acv-fonte); cursor: pointer;
+}
+.cookies-btn[hidden] { display: none; }
+.cookies-btn-principal { background: var(--acv-ceu-500); color: var(--acv-marinho-900); }
+.cookies-btn-principal:hover { background: var(--acv-ceu-400); }
+.cookies-btn-contorno { background: var(--acv-superficie); color: var(--acv-marinho-800); border-color: var(--acv-linha-campo); }
+.cookies-btn-contorno:hover { border-color: var(--acv-marinho-800); }
+.cookies-btn-texto { background: transparent; color: var(--acv-azul-600); text-decoration: underline; padding-left: 6px; padding-right: 6px; margin-right: auto; }
+.cookies-btn-texto:hover { color: var(--acv-azul-700); }
+.cookies :focus-visible { outline: 3px solid var(--acv-foco-cor); outline-offset: 2px; border-radius: 4px; }
+
+/* Botão da Declaração de Cookies que reabre o aviso. */
+.cookies-reabrir { font: inherit; font-weight: 700; color: var(--acv-azul-600); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 560px) {
+    .cookies { left: 8px; right: 8px; bottom: 8px; padding: 14px 14px 12px; font-size: 14.5px; }
+    .cookies-acoes { justify-content: stretch; }
+    .cookies-btn { flex: 1 1 100%; }
+    .cookies-btn-texto { margin-right: 0; }
+}

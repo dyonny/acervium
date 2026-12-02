@@ -5,13 +5,15 @@
 // O envio real do formulário conta no limite de 5 por hora por IP; preparar-usuarios.sh zera esse limite.
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
-const { vigiarConsole } = require('./apoio');
+const { vigiarConsole, escolherCookies } = require('./apoio');
 
 const LARGURAS = [1366, 768, 390];
 const SECOES = ['como-funciona', 'organizacao', 'seguranca-juridica', 'contratacao', 'perguntas', 'contato'];
 
-test.beforeEach(({}, testInfo) => {
+test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'O próprio teste passa pelas três larguras.');
+  // Escolha já feita: o aviso de cookies não aparece (ele tem os testes próprios no fim deste arquivo).
+  if (!testInfo.title.startsWith('aviso de cookies')) await escolherCookies(page, 'nao');
 });
 
 // Pares de blocos que não podem se sobrepor (cada grupo: irmãos lado a lado ou empilhados).
@@ -201,4 +203,79 @@ test('axe: sem problemas sérios ou críticos de acessibilidade, inclusive contr
       .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
     expect(graves, `${largura}px`).toEqual([]);
   }
+});
+
+test('efeitos do mouse: etapas, caixas de contratação e níveis da organização', async ({ page }) => {
+  const erros = vigiarConsole(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/#como-funciona');
+
+  // Etapa: bolinha azul-escura com número branco e o texto em azul-claro.
+  const etapa = page.locator('.flow li').nth(2);
+  await etapa.hover();
+  await expect.poll(() => etapa.evaluate((li) => getComputedStyle(li, '::before').backgroundColor)).toBe('rgb(0, 11, 72)');
+  expect(await etapa.evaluate((li) => getComputedStyle(li, '::before').color)).toBe('rgb(255, 255, 255)');
+  await expect.poll(() => etapa.locator('.passo').evaluate((p) => getComputedStyle(p).backgroundColor)).toBe('rgb(227, 244, 254)');
+
+  // Caixas de contratação: fundo azul-claro.
+  const caixa = page.locator('.offer > div').nth(3);
+  await caixa.scrollIntoViewIfNeeded();
+  await caixa.hover();
+  await expect(caixa.locator('h3')).toHaveText('Posto Dedicado');
+  await expect.poll(() => caixa.evaluate((d) => getComputedStyle(d).backgroundColor)).toBe('rgb(227, 244, 254)');
+
+  // Níveis da organização: saltinho para cima.
+  const nivel = page.locator('.tree li').nth(3);
+  await nivel.scrollIntoViewIfNeeded();
+  await nivel.hover();
+  await expect.poll(() => nivel.evaluate((li) => getComputedStyle(li).transform)).not.toBe('none');
+
+  // Menu e rodapé com os textos novos.
+  await expect(page.locator('.top nav')).toContainText('Como Funciona');
+  await expect(page.locator('.top nav')).toContainText('Segurança Jurídica');
+  await expect(page.locator('footer')).toContainText('Acervium | Sistema de Digitalização e Arquivo Público Municipal');
+  await expect(page.locator('footer')).toContainText('Um produto desenvolvido pela WeZ | Agência Digital');
+  expect(erros).toEqual([]);
+});
+
+test('aviso de cookies: aparece na primeira visita, rejeitar fecha e a Declaração reabre', async ({ page }, testInfo) => {
+  const erros = vigiarConsole(page);
+  for (const largura of [1366, 390]) {
+    await page.context().clearCookies();
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto('/');
+    const aviso = page.locator('#aviso-cookies');
+    await expect(aviso).toBeVisible();
+    await expect(aviso).toContainText('Usamos cookies só para o site funcionar');
+    await expect(aviso.getByRole('link', { name: 'Declaração de Cookies' })).toHaveAttribute('href', /\/privacidade#cookies$/);
+
+    // Com o aviso aberto, o axe continua sem problemas sérios ou críticos.
+    const axe = await new AxeBuilder({ page }).include('#aviso-cookies').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), `${largura}px`).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath(`aviso-cookies-${largura}.png`) });
+
+    await aviso.getByRole('button', { name: 'Rejeitar cookies' }).click();
+    await expect(aviso).toBeHidden();
+    expect((await page.context().cookies()).find((c) => c.name === 'acervium_estatisticas')?.value).toBe('nao');
+    await page.reload();
+    await expect(page.locator('#aviso-cookies')).toBeHidden();
+  }
+
+  // Gerenciar: mostra as opções; marcar estatísticas e salvar grava "sim".
+  await page.context().clearCookies();
+  await page.goto('/privacidade');
+  const aviso = page.locator('#aviso-cookies');
+  await aviso.getByRole('button', { name: 'Gerenciar cookies' }).click();
+  await expect(aviso.getByRole('button', { name: 'Gerenciar cookies' })).toHaveAttribute('aria-expanded', 'true');
+  await aviso.getByLabel(/Estatísticas de visitas/).check();
+  await aviso.getByRole('button', { name: 'Salvar escolha' }).click();
+  await expect(aviso).toBeHidden();
+  expect((await page.context().cookies()).find((c) => c.name === 'acervium_estatisticas')?.value).toBe('sim');
+
+  // A Declaração de Cookies reabre o aviso, com a escolha atual marcada.
+  await page.locator('#cookies').getByRole('button', { name: 'Gerenciar cookies' }).click();
+  await expect(aviso).toBeVisible();
+  await aviso.getByRole('button', { name: 'Gerenciar cookies' }).click();
+  await expect(aviso.getByLabel(/Estatísticas de visitas/)).toBeChecked();
+  expect(erros).toEqual([]);
 });
