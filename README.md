@@ -97,7 +97,10 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
 - Cabeçalhos: CSP estrita (`default-src 'self'`, sem inline), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` nas páginas da aplicação.
 - Busca com `LIKE` escapado: curingas são tratados como texto.
 - Exibição do explorador sempre por `textContent`, nunca `innerHTML`.
-- Fontes servidas localmente; nenhuma requisição de terceiros.
+- Fontes servidas localmente. Única exceção a "nenhuma requisição de terceiros" (decisão de 1º/12/2026): as
+  estatísticas de visitas do Cloudflare Web Analytics, sem cookies, só nas páginas públicas e só para visitantes
+  (ver `CabecalhosSeguranca::ROTAS_COM_ESTATISTICAS`). Login e telas de quem está conectado mandam
+  `Cache-Control: no-transform`, e a Cloudflare não injeta o script nelas.
 
 ## Pendências
 

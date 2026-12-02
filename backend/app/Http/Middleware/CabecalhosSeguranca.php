@@ -24,6 +24,18 @@ class CabecalhosSeguranca
         ."img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
         ."form-action 'self'; frame-ancestors 'none'";
 
+    /**
+     * Estatísticas de visitas (Cloudflare Web Analytics, sem cookies): só nas páginas públicas e só para quem não
+     * está conectado. Nessas páginas a CSP aceita o script da Cloudflare e o envio das medições.
+     * Login e telas de quem está conectado ficam sem terceiros: nelas vai Cache-Control no-transform, que faz a
+     * Cloudflare não mexer no HTML (não injeta o script).
+     */
+    private const ROTAS_COM_ESTATISTICAS = ['inicio', 'privacidade', 'apresentacao', 'termos-lai', 'transparencia', 'transparencia.mostrar'];
+
+    private const ESTATISTICAS_SCRIPT = 'https://static.cloudflareinsights.com';
+
+    private const ESTATISTICAS_ENVIO = 'https://cloudflareinsights.com';
+
     public function handle(Request $request, Closure $next): Response
     {
         $resposta = $next($request);
@@ -31,7 +43,18 @@ class CabecalhosSeguranca
         // A CSP mais frouxa só vale com o protótipo ligado (em produção ele fica desligado e responde 404).
         $prototipo = config('acervium.prototipo') && str_starts_with($request->path(), 'prototipo');
 
-        $resposta->headers->set('Content-Security-Policy', $prototipo ? self::CSP_PROTOTIPO : self::CSP_APLICACAO);
+        $estatisticas = ! $prototipo && $request->user() === null
+            && in_array($request->route()?->getName(), self::ROTAS_COM_ESTATISTICAS, true);
+
+        $csp = $prototipo ? self::CSP_PROTOTIPO : self::CSP_APLICACAO;
+        if ($estatisticas) {
+            $csp = str_replace(
+                ["script-src 'self';", "connect-src 'self';"],
+                ["script-src 'self' ".self::ESTATISTICAS_SCRIPT.';', "connect-src 'self' ".self::ESTATISTICAS_ENVIO.';'],
+                $csp
+            );
+        }
+        $resposta->headers->set('Content-Security-Policy', $csp);
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');
         $resposta->headers->set('X-Frame-Options', 'DENY');
         $resposta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -46,7 +69,7 @@ class CabecalhosSeguranca
         }
 
         if (! $request->is('api/*') && ! $prototipo) {
-            $resposta->headers->set('Cache-Control', 'no-store, private');
+            $resposta->headers->set('Cache-Control', $estatisticas ? 'no-store, private' : 'no-store, private, no-transform');
         }
 
         return $resposta;

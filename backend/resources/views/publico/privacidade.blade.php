@@ -60,6 +60,19 @@
         </div>
     </section>
 
+    <section class="cartao" id="estatisticas" aria-labelledby="estatisticas-titulo">
+        <div class="cartao-cab"><h2 id="estatisticas-titulo">Estatísticas de visitas do site <span class="plano essencial">RASCUNHO</span></h2></div>
+        <div class="cartao-corpo">
+            <p>Nas páginas públicas do site (a página inicial, esta política, a apresentação, os prazos da LAI e o portal da
+            transparência) usamos o <strong>Cloudflare Web Analytics</strong> para contar visitas e medir a velocidade das páginas.</p>
+            <ul>
+                <li><strong>Sem cookies</strong> e sem identificar quem visita: os números são agregados (página vista, origem da visita, país, tipo de navegador e tempo de carregamento).</li>
+                <li><strong>Não roda</strong> na tela de entrada nem nas telas de quem está conectado ao sistema.</li>
+                <li>A Cloudflare também é a rede que entrega o site e o protege de ataques.</li>
+            </ul>
+        </div>
+    </section>
+
     <section class="cartao" aria-labelledby="direitos">
         <div class="cartao-cab"><h2 id="direitos">Seus direitos como titular</h2></div>
         <div class="cartao-corpo">
