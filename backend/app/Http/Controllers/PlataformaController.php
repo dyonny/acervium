@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\RegraArquivistica;
+use App\Models\Auditoria;
 use App\Models\ContatoCliente;
 use App\Models\Contrato;
 use App\Models\DocumentoImplantacao;
@@ -46,6 +47,24 @@ class PlataformaController extends Controller
         $resumos = Orgao::query()->orderBy('nome')->get()->map(fn (Orgao $o) => $this->painel->resumo($o));
 
         return view('plataforma.painel', ['resumos' => $resumos]);
+    }
+
+    /** Pedidos de proposta do site público (POST /proposta), do mais novo para o mais antigo. */
+    public function propostas(Request $request): View
+    {
+        $pedidos = \App\Models\PedidoProposta::query()->latest('id')->paginate(30);
+        // Dados pessoais de quem pediu proposta: a consulta fica na trilha (uma vez a cada 10 minutos por pessoa).
+        if (\Illuminate\Support\Facades\Cache::add('auditoria:propostas:'.$request->user()->id, true, 600)) {
+            Auditoria::registrar($request->user()->id, 'plataforma.propostas_consultadas', null, ['pagina' => $pedidos->currentPage()], $request->ip(), $request->userAgent());
+        }
+
+        return view('plataforma.propostas', [
+            'pedidos' => $pedidos,
+            'total' => \App\Models\PedidoProposta::query()->count(),
+            'ultimos30' => \App\Models\PedidoProposta::query()->where('created_at', '>=', now()->subDays(30))->count(),
+            'semAviso' => \App\Models\PedidoProposta::query()->whereNull('email_enviado_em')->count(),
+            'retencaoDias' => (int) config('acervium.proposta_retencao_dias'),
+        ]);
     }
 
     public function novo(): View

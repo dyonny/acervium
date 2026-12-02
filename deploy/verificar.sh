@@ -21,7 +21,7 @@ BACKUP_MAX_HORAS="${BACKUP_MAX_HORAS:-26}"
 falhas=0
 
 # 1) Páginas públicas e de entrada
-for rota in /entrar /apresentacao /privacidade /termos-lai; do
+for rota in / /entrar /apresentacao /privacidade /termos-lai; do
     if [[ -n "${VERIFICA_URL:-}" ]]; then
         codigo=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "${VERIFICA_URL}${rota}")
     else

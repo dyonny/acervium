@@ -24,6 +24,8 @@
                 <h2>Clientes</h2>
                 <a href="{{ route('plataforma') }}#clientes" @if (request()->routeIs('plataforma.cliente*')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'clientes']) Clientes</a>
                 <a href="{{ route('plataforma.novo') }}" @if (request()->routeIs('plataforma.novo')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'mais']) Novo cliente</a>
+                <h2>Site</h2>
+                <a href="{{ route('plataforma.propostas') }}" @if (request()->routeIs('plataforma.propostas')) aria-current="page" @endif>@include('plataforma._icone', ['i' => 'propostas']) Pedidos de proposta</a>
             </nav>
             @auth
                 <div class="plt-usuario">

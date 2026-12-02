@@ -38,6 +38,9 @@ return [
     // Para onde vai o aviso de cada pedido de proposta do site público (POST /proposta). Vazio: fica só no banco.
     'proposta_email' => env('PROPOSTA_EMAIL'),
 
+    // LGPD: pedidos de proposta são apagados depois deste prazo (acervium:limpar-propostas, todo dia). Padrão: 2 anos.
+    'proposta_retencao_dias' => (int) env('PROPOSTA_RETENCAO_DIAS', 730),
+
     // Rótulo do perfil da equipe da plataforma (fora de "perfis": o admin de cliente não pode atribuí-lo).
     'papel_plataforma' => 'Equipe da plataforma',
 

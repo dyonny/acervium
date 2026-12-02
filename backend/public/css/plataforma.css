@@ -265,6 +265,9 @@ body.plt {
 .destaque-num dd small { font-size: 13px; font-weight: 600; color: var(--acv-texto-suave); }
 .busca-portal { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .busca-portal .campo { flex: 1 1 320px; margin: 0; }
+/* Texto secundário em células de tabela e a mensagem dos pedidos de proposta. */
+.suave { color: var(--acv-texto-suave); font-size: 13px; }
+.mensagem-pedido { white-space: pre-wrap; margin: 6px 0 0; max-width: 42ch; font-size: 13px; color: var(--acv-texto-2); }
 .paginacao { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--acv-linha); font-size: 13px; color: var(--acv-texto-suave); }
 .hash { font-family: var(--acv-mono); font-size: 13px; word-break: break-all; }
 .texto-tarjado { font-family: var(--acv-mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 16px; margin: 0; max-height: 70vh; overflow: auto; }

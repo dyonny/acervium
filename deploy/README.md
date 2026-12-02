@@ -95,8 +95,45 @@ ALERTA_WEBHOOK=https://SEU-WEBHOOK-AQUI
 0 4 1 * * /var/www/acervium.com.br/app/deploy/restaurar-teste.sh >> /var/log/acervium-restauracao.log 2>&1
 ```
 
+**Tarefas agendadas do Laravel** (alertas de prazo, medição do armazenamento, integridade semanal, limpeza dos
+pedidos de proposta com mais de 2 anos e, com a chave do OCR configurada, os resultados do OCR). Rodam com o
+usuário do PHP do site (`www-data`), para os arquivos que elas criam continuarem graváveis pelo site:
+
+```bash
+sudo crontab -u www-data -e
+```
+
+```
+* * * * * cd /var/www/acervium.com.br/app/backend && php8.4 artisan schedule:run >> /dev/null 2>&1
+```
+
+Para conferir: `sudo -u www-data php8.4 /var/www/acervium.com.br/app/backend/artisan schedule:list`.
+
 **Cuidados**
 
 - Os backups ficam no próprio servidor. Se o servidor falhar por completo, eles se perdem junto. Por isso é preciso copiar a pasta `/var/backups/acervium` para fora do servidor (outro servidor, armazenamento em nuvem no Brasil). Essa cópia ainda não está automatizada: depende da escolha do local.
 - A cópia do `.env` contém a senha do banco e a chave da aplicação. Ela fica com permissão 600 e precisa seguir a mesma regra de guarda em qualquer lugar onde for copiada.
 - O teste de restauração só roda no servidor, com `sudo mysql`. Ainda não foi executado contra o MySQL real.
+
+## 8. E-mail (SMTP)
+
+O aviso de cada pedido de proposta do site vai para `PROPOSTA_EMAIL`. Sem SMTP configurado (`MAIL_MAILER=log`), o
+pedido fica só no banco e aparece no painel da plataforma (Pedidos de proposta).
+
+1. No `backend/.env` do servidor, preencha (a senha fica só ali, nunca no repositório):
+   ```
+   MAIL_MAILER=smtp
+   MAIL_HOST=<servidor SMTP>
+   MAIL_PORT=587
+   MAIL_USERNAME=<usuário>
+   MAIL_PASSWORD=<senha>
+   MAIL_SCHEME=null            # 587 com STARTTLS; use "smtps" na porta 465
+   MAIL_FROM_ADDRESS="nao-responder@acervium.com.br"
+   MAIL_FROM_NAME="Acervium"
+   PROPOSTA_EMAIL=<quem recebe os pedidos>
+   ```
+2. Recarregue a configuração: `php8.4 artisan config:cache && systemctl reload php8.4-fpm`.
+3. Teste o envio: `php8.4 artisan acervium:testar-email` (vai para o `PROPOSTA_EMAIL`) ou
+   `php8.4 artisan acervium:testar-email outro@endereco.com.br`. O comando mostra o servidor usado, nunca a senha.
+4. Para o e-mail não cair no spam, o domínio do remetente precisa de SPF e DKIM (e DMARC) apontando para o serviço de
+   SMTP escolhido, no DNS da Cloudflare.
