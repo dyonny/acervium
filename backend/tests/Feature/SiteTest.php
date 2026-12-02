@@ -46,20 +46,53 @@ class SiteTest extends TestCase
         $this->assertStringNotContainsString('fonts.googleapis.com', $html);
         $this->assertStringNotContainsString('base64', $html);
         $csp = $resposta->headers->get('Content-Security-Policy');
-        // Script: só do próprio site e o das estatísticas da Cloudflare (nada inline, nada de outros terceiros).
-        $this->assertStringContainsString("script-src 'self' https://static.cloudflareinsights.com;", $csp);
+        // Sem aceite no aviso de cookies: só scripts do próprio site, nada inline e nada de terceiros.
+        $this->assertStringContainsString("script-src 'self';", $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
     }
 
-    public function test_estatisticas_da_cloudflare_so_nas_paginas_publicas_para_visitantes(): void
+    public function test_estatisticas_so_para_quem_aceitou_no_aviso_de_cookies(): void
     {
         foreach (['/', '/privacidade', '/apresentacao', '/termos-lai', '/transparencia'] as $pagina) {
-            $resposta = $this->get($pagina)->assertOk();
+            // Sem escolha ou com recusa: CSP estrita e no-transform (a Cloudflare não injeta o script).
+            foreach ([null, 'nao'] as $escolha) {
+                $resposta = ($escolha ? $this->withUnencryptedCookie('acervium_estatisticas', $escolha) : $this)->get($pagina)->assertOk();
+                $this->assertStringNotContainsString('cloudflareinsights', $resposta->headers->get('Content-Security-Policy'), $pagina);
+                $this->assertStringContainsString('no-transform', $resposta->headers->get('Cache-Control'), $pagina);
+                $this->flushSession();
+                $this->defaultCookies = [];
+                $this->unencryptedCookies = [];
+            }
+            // Aceitou: a CSP aceita o script e o envio das estatísticas.
+            $resposta = $this->withUnencryptedCookie('acervium_estatisticas', 'sim')->get($pagina)->assertOk();
             $csp = $resposta->headers->get('Content-Security-Policy');
             $this->assertStringContainsString("script-src 'self' https://static.cloudflareinsights.com;", $csp, $pagina);
             $this->assertStringContainsString("connect-src 'self' https://cloudflareinsights.com;", $csp, $pagina);
             $this->assertStringNotContainsString('no-transform', $resposta->headers->get('Cache-Control'), $pagina);
+            $this->unencryptedCookies = [];
         }
+    }
+
+    public function test_aviso_de_cookies_nas_paginas_publicas_e_declaracao_na_privacidade(): void
+    {
+        foreach (['/', '/privacidade', '/transparencia'] as $pagina) {
+            $html = $this->get($pagina)->assertOk()->getContent();
+            $this->assertStringContainsString('id="aviso-cookies"', $html, $pagina);
+            foreach (['Gerenciar cookies', 'Rejeitar cookies', 'Aceitar cookies'] as $botao) {
+                $this->assertStringContainsString($botao.'</button>', $html, $pagina);
+            }
+            $this->assertStringContainsString('href="'.route('privacidade').'#cookies">Declaração de Cookies</a>', $html, $pagina);
+            $this->assertStringContainsString('js/cookies.js', $html, $pagina);
+        }
+        $this->get('/entrar')->assertOk()->assertDontSee('id="aviso-cookies"', false); // login sem aviso (sem estatísticas)
+        $this->get('/pagina-que-nao-existe')->assertNotFound()->assertDontSee('id="aviso-cookies"', false);
+
+        $declaracao = $this->get('/privacidade')->getContent();
+        $this->assertStringContainsString('id="cookies"', $declaracao);
+        foreach (['acervium-session', 'XSRF-TOKEN', 'acervium_estatisticas'] as $cookie) {
+            $this->assertStringContainsString('<strong>'.$cookie.'</strong>', $declaracao);
+        }
+        $this->assertStringContainsString('data-cookies="abrir"', $declaracao, 'Dá para mudar a escolha depois.');
     }
 
     public function test_logomarca_do_login_leva_de_volta_ao_site(): void
@@ -85,7 +118,8 @@ class SiteTest extends TestCase
             'orgao_id' => $orgao->id, 'perfil' => 'consulta', 'fundo_id' => null, 'ativo' => true,
         ]);
         foreach (['/', '/privacidade'] as $pagina) {
-            $resposta = $this->actingAs($usuario)->get($pagina)->assertOk();
+            // Mesmo quem aceitou as estatísticas antes de entrar fica sem terceiros nas telas do sistema.
+            $resposta = $this->actingAs($usuario)->withUnencryptedCookie('acervium_estatisticas', 'sim')->get($pagina)->assertOk();
             $this->assertStringNotContainsString('cloudflareinsights', $resposta->headers->get('Content-Security-Policy'), $pagina);
             $this->assertStringContainsString('no-transform', $resposta->headers->get('Cache-Control'), $pagina);
         }

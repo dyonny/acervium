@@ -110,6 +110,13 @@ section.block.sem-topo { padding-top: 0; }
 .flow li { counter-increment: s; position: relative; padding-right: 18px; }
 .flow li::before { content: counter(s); display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--acv-superficie); border: 2px solid var(--acv-azul-600); color: var(--acv-marinho-800); font-weight: 800; font-size: 18px; position: relative; margin-bottom: 18px; }
 .flow h3 { font-size: 18px; margin-bottom: 8px; }
+/* Etapa sob o mouse: bolinha azul-escura com número branco e o texto destacado em azul-claro.
+   O espaçamento do bloco é fixo (só a cor muda), então nada se mexe. */
+.flow li::before { transition: background-color .2s, border-color .2s, color .2s; }
+.flow li:hover::before { background: var(--acv-marinho-800); border-color: var(--acv-marinho-800); color: #fff; }
+.flow .passo { padding: 10px 12px; margin: -10px 0 0 -12px; border-radius: var(--acv-raio); transition: background-color .2s; }
+.flow li:hover .passo { background: var(--acv-ceu-100); }
+.flow .passo p { margin-bottom: 0; }
 .flow p { font-size: 15px; color: var(--acv-texto-suave); }
 @media (max-width: 980px) { .flow { grid-template-columns: 1fr 1fr; row-gap: 36px; } .flow::before { display: none; } }
 @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } }
@@ -121,6 +128,9 @@ section.block.sem-topo { padding-top: 0; }
 .tree { list-style: none; margin: 0; padding: 26px; background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); box-shadow: var(--acv-sombra-1); font-size: 15.5px; }
 .tree li { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 9px 0; align-items: baseline; border-bottom: 1px dashed var(--acv-linha); }
 .tree li:last-child { border-bottom: 0; }
+/* Nível sob o mouse dá um saltinho para cima (sem movimento para quem pede menos animação no sistema). */
+.tree li:hover { animation: saltar .35s ease-out forwards; }
+@keyframes saltar { 0% { transform: translateY(0); } 45% { transform: translateY(-6px); } 75% { transform: translateY(-1px); } 100% { transform: translateY(-3px); } }
 .tree .lvl { font-size: 13px; color: var(--acv-texto-suave); }
 .tree .val { position: relative; color: var(--acv-texto); }
 .tree li:nth-child(2) .val { padding-left: 14px; } .tree li:nth-child(3) .val { padding-left: 28px; } .tree li:nth-child(4) .val { padding-left: 42px; }
@@ -149,7 +159,8 @@ section.block.sem-topo { padding-top: 0; }
 
 /* Contratação */
 .offer { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); overflow: hidden; box-shadow: var(--acv-sombra-1); }
-.offer div { padding: 28px 24px; border-left: 1px solid var(--acv-linha); }
+.offer div { padding: 28px 24px; border-left: 1px solid var(--acv-linha); transition: background-color .2s; }
+.offer div:hover { background: var(--acv-ceu-100); }
 .offer div:first-child { border-left: 0; }
 .offer h3 { font-size: 19px; margin-bottom: 10px; }
 .offer p { font-size: 15.5px; color: var(--acv-texto-suave); margin: 0; }

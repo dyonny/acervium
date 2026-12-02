@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Session\Middleware\AuthenticateSession::class,
         ]);
 
+        // Escolha do aviso de cookies: gravada pelo JavaScript (public/js/cookies.js), então não vem criptografada.
+        $middleware->encryptCookies(except: [\App\Http\Middleware\CabecalhosSeguranca::COOKIE_ESTATISTICAS]);
+
         $middleware->redirectGuestsTo('/entrar?motivo=sessao');
         $middleware->alias([
             'orgao' => \App\Http\Middleware\ExigeOrgao::class,

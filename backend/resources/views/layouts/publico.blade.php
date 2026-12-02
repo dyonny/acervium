@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/plataforma.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cookies.css') }}">
 </head>
 <body class="plt">
     <a class="pular" href="#principal">Ir para o conteúdo</a>
@@ -52,5 +53,7 @@
             </footer>
         </div>
     </div>
+    @include('site.partials.aviso-cookies')
+    <script src="{{ asset('js/cookies.js') }}" defer></script>
 </body>
 </html>

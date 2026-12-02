@@ -38,4 +38,10 @@ async function entrar(page, email) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-module.exports = { gestora, consultaProto, exigirSenha, vigiarConsole, entrar };
+// Grava a escolha do aviso de cookies antes de abrir a página (o aviso fixo no rodapé não cobre os cliques dos testes).
+async function escolherCookies(page, valor = 'nao') {
+  const base = process.env.E2E_BASE_URL || 'http://127.0.0.1:8000';
+  await page.context().addCookies([{ name: 'acervium_estatisticas', value: valor, url: base }]);
+}
+
+module.exports = { gestora, consultaProto, exigirSenha, vigiarConsole, entrar, escolherCookies };

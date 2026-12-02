@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="{{ asset('fonts/fontes.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cookies.css') }}">
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -40,6 +41,9 @@
 
 @include('site.partials.rodape')
 
+@include('site.partials.aviso-cookies')
+
 <script src="{{ asset('js/site.js') }}" defer></script>
+<script src="{{ asset('js/cookies.js') }}" defer></script>
 </body>
 </html>
