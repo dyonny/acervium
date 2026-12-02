@@ -51,11 +51,34 @@ php artisan view:cache
 - Apagar ou mover `backend/storage/app/demonstracao-credenciais.txt` depois de anotar as senhas, e trocar as senhas dos usuários de demonstração.
 
 ## 6. Atualizações
+Roteiro usado no deploy de 1º/12/2026 (como root, no servidor). No zsh, cole como está e **não use `set -e`**
+(ele fecha a sessão SSH no primeiro erro).
+
 ```bash
-cd /var/www/acervium && git pull
-cd backend && composer install --no-dev --optimize-autoloader && php artisan migrate --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+# Backup antes de tudo
+DUMP=/var/backups/acervium/deploy-$(date +%F-%H%M).sql.gz
+mysqldump --single-transaction --routines acervium_db | gzip > "$DUMP" && ls -lh "$DUMP"
+
+cd /var/www/acervium.com.br/app
+git fetch -q origin && git --no-pager log --oneline -1 origin/master   # confira o commit
+php8.4 backend/artisan down
+git pull --ff-only
+cd backend
+COMPOSER_ALLOW_SUPERUSER=1 php8.4 "$(command -v composer)" install --no-dev --optimize-autoloader --no-interaction -q
+php8.4 artisan migrate --force
+php8.4 artisan config:cache && php8.4 artisan route:cache && php8.4 artisan view:cache
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R ug+rwX storage bootstrap/cache
+systemctl reload php8.4-fpm
+php8.4 artisan up
 ```
+
+- **Dono das pastas: sempre `www-data`.** O Nginx do Acervium usa `fastcgi_pass php84`, que é o pool `www-php84`
+  (`user = www-data`). O servidor tem vários sites, cada um com o seu usuário do PHP: **nunca** descubra o usuário
+  com `ps ... | head`, que pega o pool de outro site (foi o que causou o erro 500 no deploy de 1º/12/2026).
+- Migração nova que mexe em tabela existente: ensaiar antes numa cópia do banco (`acervium_ensaio`), como no deploy
+  de 1º/12/2026.
+- Conferir depois: `/` (landing), `/entrar`, `/privacidade` com 200; `/prototipo` com 404.
 
 ## Pendências antes de divulgar o link
 - Preencher os "[CONTATO A DEFINIR]" das páginas públicas.
