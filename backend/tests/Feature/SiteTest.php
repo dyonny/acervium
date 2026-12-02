@@ -45,7 +45,39 @@ class SiteTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $html, 'Sem atributos de evento (onclick, onsubmit).');
         $this->assertStringNotContainsString('fonts.googleapis.com', $html);
         $this->assertStringNotContainsString('base64', $html);
-        $this->assertStringContainsString("script-src 'self';", $resposta->headers->get('Content-Security-Policy'));
+        $csp = $resposta->headers->get('Content-Security-Policy');
+        // Script: só do próprio site e o das estatísticas da Cloudflare (nada inline, nada de outros terceiros).
+        $this->assertStringContainsString("script-src 'self' https://static.cloudflareinsights.com;", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
+    }
+
+    public function test_estatisticas_da_cloudflare_so_nas_paginas_publicas_para_visitantes(): void
+    {
+        foreach (['/', '/privacidade', '/apresentacao', '/termos-lai', '/transparencia'] as $pagina) {
+            $resposta = $this->get($pagina)->assertOk();
+            $csp = $resposta->headers->get('Content-Security-Policy');
+            $this->assertStringContainsString("script-src 'self' https://static.cloudflareinsights.com;", $csp, $pagina);
+            $this->assertStringContainsString("connect-src 'self' https://cloudflareinsights.com;", $csp, $pagina);
+            $this->assertStringNotContainsString('no-transform', $resposta->headers->get('Cache-Control'), $pagina);
+        }
+    }
+
+    public function test_login_e_telas_de_quem_esta_conectado_ficam_sem_terceiros(): void
+    {
+        $login = $this->get('/entrar')->assertOk();
+        $this->assertStringNotContainsString('cloudflareinsights', $login->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString('no-transform', $login->headers->get('Cache-Control'), 'A Cloudflare não injeta script no login.');
+
+        $orgao = Orgao::create(['nome' => 'Prefeitura de Teste', 'sigla' => 'TST', 'uf' => 'MA']);
+        $usuario = User::create([
+            'name' => 'Servidora', 'email' => 'servidora.csp@teste.exemplo.gov.br', 'password' => 'senha-de-teste-123',
+            'orgao_id' => $orgao->id, 'perfil' => 'consulta', 'fundo_id' => null, 'ativo' => true,
+        ]);
+        foreach (['/', '/privacidade'] as $pagina) {
+            $resposta = $this->actingAs($usuario)->get($pagina)->assertOk();
+            $this->assertStringNotContainsString('cloudflareinsights', $resposta->headers->get('Content-Security-Policy'), $pagina);
+            $this->assertStringContainsString('no-transform', $resposta->headers->get('Cache-Control'), $pagina);
+        }
     }
 
     public function test_site_nao_consulta_o_acervo(): void
