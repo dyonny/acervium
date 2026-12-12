@@ -1,0 +1,12 @@
+# Falsos positivos do gitleaks: valores fixos dos testes automáticos, sem segredo real.
+# - senhas inventadas em RecuperacaoSenhaTest.php e PlataformaTest.php;
+# - QR de exemplo assinado com a chave 'chave-de-teste' (QrAssinadoTest.php e worker/ocr/tests/test_ocr.py).
+24e6d5941127fc086a658524d1984f3a7a977fae:backend/tests/Feature/RecuperacaoSenhaTest.php:generic-api-key:128
+baa7e07c602d471b3bbae13ed1ae70af4fa49afc:backend/tests/Feature/RecuperacaoSenhaTest.php:generic-api-key:128
+cb9c16fd8d58ee0988392a1dd7b0ce0a62301ffd:backend/tests/Unit/QrAssinadoTest.php:generic-api-key:14
+cb9c16fd8d58ee0988392a1dd7b0ce0a62301ffd:worker/ocr/tests/test_ocr.py:generic-api-key:76
+f5ea4754c4000e93587b74c4e457a0dc8ad4ed61:backend/tests/Feature/PlataformaTest.php:generic-api-key:41
+f5ea4754c4000e93587b74c4e457a0dc8ad4ed61:backend/tests/Feature/PlataformaTest.php:generic-api-key:57
+f5ea4754c4000e93587b74c4e457a0dc8ad4ed61:backend/tests/Feature/PlataformaTest.php:generic-api-key:70
+f5ea4754c4000e93587b74c4e457a0dc8ad4ed61:backend/tests/Feature/PlataformaTest.php:generic-api-key:80
+f5ea4754c4000e93587b74c4e457a0dc8ad4ed61:backend/tests/Feature/PlataformaTest.php:generic-api-key:81
