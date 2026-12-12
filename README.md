@@ -123,7 +123,7 @@ Documento sem permissão responde **404 com o mesmo corpo** de um código inexis
   e configurar o envio de e-mail (`MAIL_MAILER`).
 - Textos de venda: "Assinatura ICP-Brasil" e "réplica em data centers no país" saíram da landing (o sistema ainda
   não faz). Voltam quando houver assinador ICP-Brasil real e armazenamento no Brasil.
-- **Pedidos de proposta fora do Brasil (decisão de 1º/12/2026, provisória):** o servidor atual (158.69.55.182) é da
+- **Pedidos de proposta fora do Brasil (decisão de 1º/12/2026, provisória):** o servidor atual (XX.XXX.XX.XX) é da
   OVH, fora do Brasil, e grava nome, e-mail e WhatsApp de quem pede proposta. Aceito por ora; muda junto com a
   hospedagem no Brasil exigida pelo `CLAUDE.md`.
 - Domínio: `acervium.com.br` (sem www) aponta direto para o servidor, sem a Cloudflare, e o HTTPS falha. Ligar o proxy
