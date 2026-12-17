@@ -12,7 +12,9 @@
 </head>
 <body class="plt">
     <a class="pular" href="#principal">Ir para o conteúdo</a>
-    <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    @if (config('acervium.demonstracao'))
+        <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    @endif
     <div class="plt-app">
         <aside class="plt-lateral" aria-label="Acervium">
             <a class="plt-marca" href="{{ route('apresentacao') }}">

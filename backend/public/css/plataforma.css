@@ -32,7 +32,8 @@ body.plt {
 }
 
 /* Estrutura: barra lateral + área principal */
-.plt-app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 28px); }
+.plt-app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+.plt-demo ~ .plt-app { min-height: calc(100vh - 28px); }
 .plt-lateral {
     background: linear-gradient(180deg, var(--acv-marinho-700) 0%, var(--acv-marinho-800) 55%, var(--acv-marinho-900) 100%);
     color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 20px 14px;

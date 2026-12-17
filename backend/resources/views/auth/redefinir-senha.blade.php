@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="@ativo('css/entrar.css')">
 </head>
 <body class="entrada">
-    <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
+    @if (config('acervium.demonstracao'))
+        <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
+    @endif
 
     <main class="entrada-centro">
         <img class="entrada-logo" src="{{ asset('img/acervium-logomarca.png') }}" alt="Acervium — Sistema de Digitalização e Arquivo Público Municipal" width="430" height="140">

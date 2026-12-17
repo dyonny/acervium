@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="@ativo('css/entrar.css')">
 </head>
 <body class="entrada">
-    <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
+    @if (config('acervium.demonstracao'))
+        <div class="faixa-demo" role="note">Demonstração – dados fictícios</div>
+    @endif
 
     <main class="entrada-centro">
         {{-- A logomarca leva de volta ao site (página inicial pública). --}}
