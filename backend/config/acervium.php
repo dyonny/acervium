@@ -20,6 +20,8 @@
 
 return [
 
+    // Faixa "Demonstração – dados fictícios" no topo das telas (layouts e telas de login).
+    // Ligada por padrão (protótipo e testes). Em produção com cliente real: ACERVIUM_DEMONSTRACAO=false.
     'demonstracao' => env('ACERVIUM_DEMONSTRACAO', true),
 
     'versao' => '4.0.0',

@@ -12,7 +12,9 @@
 </head>
 <body class="plt cli">
     <a class="pular" href="#principal">Ir para o conteúdo</a>
-    <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    @if (config('acervium.demonstracao'))
+        <div class="plt-demo" role="note">Demonstração – dados fictícios</div>
+    @endif
     @php($eu = auth()->user())
     @php($orgaoAtual = $eu?->orgao_id ? \App\Models\Orgao::query()->find($eu->orgao_id) : null)
     <div class="plt-app">
