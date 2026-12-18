@@ -41,6 +41,12 @@ return Application::configure(basePath: dirname(__DIR__))
             before: \App\Http\Middleware\MostrarSiteAoVisitante::class,
             prepend: \App\Http\Middleware\CabecalhosSeguranca::class,
         );
+        // O endereço do cliente decide antes do site e do "auth": no endereço do cliente a raiz leva ao login e
+        // /plataforma responde 404 (sem isso, "auth" e o site rodariam primeiro). Fica depois da sessão.
+        $middleware->prependToPriorityList(
+            before: \App\Http\Middleware\MostrarSiteAoVisitante::class,
+            prepend: \App\Http\Middleware\IdentificaClientePeloEndereco::class,
+        );
 
         // A estação de escaneamento não tem sessão: autentica cada envio pela assinatura HMAC (seção 13, item 12).
         $middleware->validateCsrfTokens(except: ['api/estacao/recebimentos']);
