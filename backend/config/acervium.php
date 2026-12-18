@@ -101,6 +101,19 @@ return [
             'perfis' => ['gestora', 'comissao', 'consulta', 'ouvidoria', 'operador', 'auditor', 'admin'],
         ],
         [
+            'chave' => 'captura',
+            'rotulo' => 'Enviar documentos',
+            'rota' => 'captura',
+            'perfis' => ['gestora', 'operador', 'admin'],
+        ],
+        [
+            'chave' => 'estrutura',
+            'rotulo' => 'Estrutura do acervo',
+            'rota' => 'estrutura',
+            'perfis' => ['gestora', 'admin'],
+            'orgao_inteiro' => true,
+        ],
+        [
             'chave' => 'auditoria',
             'rotulo' => 'Auditoria',
             'rota' => 'auditoria',

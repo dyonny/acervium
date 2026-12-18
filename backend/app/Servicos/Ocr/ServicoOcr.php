@@ -83,6 +83,24 @@ class ServicoOcr
             if ($volume->certificado()) {
                 throw new RegraArquivistica('Volume certificado não recebe OCR novo.');
             }
+            // Volume enviado pelo navegador ou pela estação chega sem páginas: cada página do PDF vira a frente de uma
+            // folha, a partir da folha inicial do volume, e a quantidade vira as folhas lidas (confere com as declaradas).
+            $folhasCriadas = null;
+            if (! Pagina::query()->where('volume_id', $volume->id)->whereNotNull('ordem_no_pdf')->exists()) {
+                $agora = now();
+                $linhas = [];
+                foreach ($paginas as $p) {
+                    $ordem = is_array($p) ? (int) ($p['ordem_no_pdf'] ?? 0) : 0;
+                    if ($ordem >= 1 && ! isset($linhas[$ordem])) {
+                        $linhas[$ordem] = ['volume_id' => $volume->id, 'ordem_no_pdf' => $ordem, 'numero_folha' => $volume->folha_inicial + $ordem - 1,
+                            'lado' => 'frente', 'verso_em_branco' => false, 'created_at' => $agora, 'updated_at' => $agora];
+                    }
+                }
+                foreach (array_chunk(array_values($linhas), 500) as $bloco) {
+                    Pagina::query()->insert($bloco);
+                }
+                $folhasCriadas = count($linhas);
+            }
             foreach ($paginas as $p) {
                 if (! is_array($p)) {
                     continue;
@@ -99,7 +117,7 @@ class ServicoOcr
                 'status' => $volume->status === 'capturado' ? 'em_conferencia' : $volume->status,
                 // Só aceita como PDF/A o caminho que este servidor pediu; o PDF/A é o que se certifica (D4).
                 'caminho_pdfa' => ($resultado['saida'] ?? null) === $this->saidaEsperada($volume->id) ? $resultado['saida'] : $volume->caminho_pdfa,
-            ]);
+            ] + ($folhasCriadas !== null ? ['folhas_lidas' => $folhasCriadas] : []));
 
             return $volume;
         });

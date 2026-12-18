@@ -98,6 +98,23 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
 
     Route::get('/auditoria', [AuditoriaPaginaController::class, 'index'])->name('auditoria');
     Route::get('/usuarios', [UsuariosPaginaController::class, 'index'])->name('usuarios');
+
+    // Estrutura do acervo (fundos e plano de classificação) e envio de documentos pelo navegador.
+    Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
+    Route::get('/enviar', [\App\Http\Controllers\CapturaController::class, 'index'])->name('captura');
+    Route::middleware('throttle:60,1,estrutura')->group(function () {
+        Route::post('/acervo/estrutura/fundos', [\App\Http\Controllers\EstruturaController::class, 'salvarFundo'])->name('estrutura.fundo.salvar');
+        Route::put('/acervo/estrutura/fundos/{fundo}', [\App\Http\Controllers\EstruturaController::class, 'atualizarFundo'])->whereNumber('fundo')->name('estrutura.fundo.atualizar');
+        Route::post('/acervo/estrutura/classes', [\App\Http\Controllers\EstruturaController::class, 'salvarClasse'])->name('estrutura.classe.salvar');
+        Route::put('/acervo/estrutura/classes/{classe}', [\App\Http\Controllers\EstruturaController::class, 'atualizarClasse'])->whereNumber('classe')->name('estrutura.classe.atualizar');
+        Route::post('/acervo/estrutura/classes/importar', [\App\Http\Controllers\EstruturaController::class, 'importarClasses'])->name('estrutura.classes.importar');
+    });
+    Route::middleware('throttle:120,1,captura')->group(function () {
+        Route::post('/enviar/dossie', [\App\Http\Controllers\CapturaController::class, 'novoDossie'])->name('captura.dossie');
+        Route::post('/enviar/volume', [\App\Http\Controllers\CapturaController::class, 'novoVolume'])->name('captura.volume');
+        Route::post('/enviar/volumes/{volume}/justificativa', [\App\Http\Controllers\CapturaController::class, 'justificar'])->whereNumber('volume')->name('captura.justificar');
+        Route::post('/enviar/volumes/{volume}/certificar', [\App\Http\Controllers\CapturaController::class, 'certificar'])->whereNumber('volume')->name('captura.certificar');
+    });
     Route::get('/usuarios/novo', [UsuarioGestaoController::class, 'criar'])->name('usuarios.novo');
     Route::post('/usuarios', [UsuarioGestaoController::class, 'salvar'])->name('usuarios.salvar');
     Route::get('/usuarios/{usuario}/editar', [UsuarioGestaoController::class, 'editar'])->name('usuarios.editar');
