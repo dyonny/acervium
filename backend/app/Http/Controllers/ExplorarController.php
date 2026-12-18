@@ -2,21 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Fundo;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
-use Illuminate\View\View;
 
 class ExplorarController extends Controller
 {
-    public function index(): View
-    {
-        return view('explorar', [
-            // Só as secretarias do órgão do usuário (multi-órgão).
-            'fundos' => Fundo::query()->where('orgao_id', \App\Support\OrgaoAtual::exigir(auth()->user()))->orderBy('nome_curto')->get(['sigla', 'nome_curto']),
-        ]);
-    }
-
     /**
      * Protótipo de design (página única com dados simulados no navegador).
      * Exige sessão: o protótipo abre já no perfil do usuário logado, sem seletor.

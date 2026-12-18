@@ -6,6 +6,7 @@ use App\Models\Auditoria;
 use App\Models\Classe;
 use App\Models\Dossie;
 use App\Models\Fundo;
+use App\Models\Volume;
 use App\Support\Acesso;
 use App\Support\OrgaoAtual;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +26,68 @@ class AcervoController extends Controller
         'sem_certificacao' => 'Sem certificação',
         'bloqueado' => 'Bloqueado',
     ];
+
+    /** Quantos volumes o explorador carrega de uma vez (acima disso, os filtros de Processos dão conta). */
+    public const LIMITE_EXPLORADOR = 5000;
+
+    /**
+     * Acervo › Documentos (protótipo, tela "acervo"): explorador com pastas Secretaria › Série › Ano, filtros com
+     * contagem, visões salvas, gráfico por ano, lista e prévia, teclado e Tela cheia. Cada item é um volume que o perfil
+     * pode abrir; os dados vão na própria página e o navegador filtra sem nova consulta.
+     */
+    public function explorar(Request $request): View
+    {
+        $usuario = $request->user();
+        $orgao = OrgaoAtual::exigir($usuario);
+
+        $volumes = Volume::query()
+            ->join('dossies', 'dossies.id', '=', 'volumes.dossie_id')
+            ->whereIn('volumes.dossie_id', Acesso::aplicarDossies(Dossie::query(), $usuario)->select('dossies.id'))
+            ->with(['dossie' => fn ($q) => $q->withCount('volumes')->with(['fundo:id,sigla,nome_curto', 'classe:id,codigo,nome,prazo_descricao,destinacao', 'caixa:id,codigo,deposito'])])
+            ->orderByDesc('dossies.ano')->orderBy('dossies.codigo')->orderBy('volumes.numero_volume')
+            ->limit(self::LIMITE_EXPLORADOR + 1)
+            ->get(['volumes.*']);
+        $cortado = $volumes->count() > self::LIMITE_EXPLORADOR;
+        $volumes = $volumes->take(self::LIMITE_EXPLORADOR);
+
+        Auditoria::registrar($usuario->id, 'acervo.explorado', null, ['quantidade' => $volumes->count()], $request->ip(), $request->userAgent());
+
+        $itens = $volumes->map(function (Volume $v) {
+            $d = $v->dossie;
+
+            return [
+                'i' => $v->id,
+                'c' => $d->codigo,
+                'v' => $v->numero_volume,
+                'nv' => $d->volumes_count,
+                'nat' => $d->natureza,
+                'num' => $d->numero,
+                't' => $v->meta_titulo ?: $d->assunto,
+                'as' => $d->assunto,
+                'int' => $d->interessado,
+                'tp' => $v->meta_tipo_documental ?: 'Sem tipo informado',
+                'ci' => $d->classe_id,
+                'cl' => trim(($d->classe?->codigo ?? '').' '.($d->classe?->nome ?? '')),
+                'sec' => $d->fundo?->sigla ?? '—',
+                'secn' => $d->fundo?->nome_curto ?? '—',
+                'ano' => $d->ano,
+                'pg' => (int) ($v->folhas_lidas ?: $v->folhas_declaradas),
+                'st' => $v->status,
+                'sig' => $d->sigilo,
+                'cx' => $d->caixa?->codigo,
+                'dep' => $d->caixa?->deposito,
+                'prazo' => $d->classe?->prazo_descricao,
+                'dest' => $d->classe?->destinacao,
+                'u' => route('leitor', [$d->codigo, 'volume' => $v->numero_volume]),
+                'tx' => route('leitor.texto', [$d->codigo, $v->numero_volume, 1]),
+            ];
+        })->values();
+
+        return view('acervo', [
+            'dados' => ['itens' => $itens, 'cortado' => $cortado, 'limite' => self::LIMITE_EXPLORADOR, 'anoAtual' => (int) now()->year],
+            'fundos' => Fundo::query()->where('orgao_id', $orgao)->orderBy('nome_curto')->get(['sigla', 'nome_curto']),
+        ]);
+    }
 
     public function processos(Request $request): View
     {
