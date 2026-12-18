@@ -18,7 +18,7 @@ class CabecalhosSeguranca
 {
     private const CSP_APLICACAO = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
         ."font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
-        ."form-action 'self'; frame-ancestors 'none'";
+        ."form-action 'self'; frame-ancestors 'self'";
 
     private const CSP_PROTOTIPO = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
         ."img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
@@ -59,14 +59,11 @@ class CabecalhosSeguranca
                 $csp
             );
         }
-        // O PDF da Conferência abre num quadro da própria página (ao lado dos campos): só ele aceita quadro, e só do próprio site.
-        $quadroProprio = in_array($request->route()?->getName(), ['digitalizacao.pdf', 'leitor.pdf'], true);
-        if ($quadroProprio) {
-            $csp = str_replace("frame-ancestors 'none'", "frame-ancestors 'self'", $csp);
-        }
+        // Quadro só do próprio site, nunca de outro: o PDF abre ao lado dos campos (Conferência, leitor) e a Tela cheia
+        // contínua (public/js/tela-cheia.js) põe o sistema numa moldura para trocar de tela sem sair da tela cheia.
         $resposta->headers->set('Content-Security-Policy', $csp);
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');
-        $resposta->headers->set('X-Frame-Options', $quadroProprio ? 'SAMEORIGIN' : 'DENY');
+        $resposta->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $resposta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // A câmera só é liberada na página de leitura do QR da caixa (/campo), e só para o próprio site.
         $camera = $request->path() === 'campo' ? 'camera=(self)' : 'camera=()';

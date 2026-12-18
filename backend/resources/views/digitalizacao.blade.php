@@ -4,10 +4,7 @@
 
 @section('conteudo')
 <section class="usuarios digitalizacao" id="digitalizacao" aria-labelledby="t-dig" @if ($aguardando->where('status', 'na_fila')->isNotEmpty()) data-aguardando-ocr @endif>
-    <div class="leitor-cab dig-cab">
-        <h1 id="t-dig">Digitalização</h1>
-        <div class="acoes"><button type="button" class="btn btn-secundario btn-sm" id="dig-cheia" aria-pressed="false" hidden>Tela cheia</button></div>
-    </div>
+    <h1 id="t-dig">Digitalização</h1>
     <p class="ajuda dig-ajuda">Escaneie e envie os PDFs, sem preencher nada. O sistema lê o texto (OCR), encontra número, ano, assunto, interessado e datas, e manda para a <a href="{{ route('digitalizacao.conferencia') }}">Conferência</a>, onde você só confere e completa o que ele não achou.</p>
 
     @if (session('status'))<p class="aviso ok" role="status">{{ session('status') }}</p>@endif

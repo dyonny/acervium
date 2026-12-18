@@ -21,7 +21,7 @@
     @if ($emSuporte)
         <div class="cli-suporte" role="status">
             <span>Você está no sistema de <b>{{ $orgaoAtual?->nome_curto ?: $orgaoAtual?->nome }}</b> como equipe da plataforma, com perfil de administrador. Tudo o que for feito fica na auditoria.</span>
-            <form method="post" action="{{ route('plataforma.acesso.sair') }}">@csrf<button type="submit">Voltar ao painel da plataforma</button></form>
+            <form method="post" action="{{ route('plataforma.acesso.sair') }}" target="_top">@csrf<button type="submit">Voltar ao painel da plataforma</button></form>
         </div>
     @endif
     <div class="plt-app">
@@ -55,6 +55,7 @@
                     <p class="migalhas">Acervium · @yield('titulo', 'Acervo')</p>
                     <p class="cli-orgao">{{ $orgaoAtual?->nome ?? 'Acervium' }}</p>
                 </div>
+                @auth<button type="button" class="btn btn-secundario btn-sm cli-tela-cheia" data-tela-cheia aria-pressed="false" hidden>Tela cheia</button>@endauth
             </header>
             <main id="principal" class="plt-conteudo" tabindex="-1">
                 @yield('conteudo')
@@ -65,5 +66,6 @@
             </footer>
         </div>
     </div>
+    <script src="@ativo('js/tela-cheia.js')" defer></script>
 </body>
 </html>
