@@ -124,6 +124,42 @@ body.entrada {
     background: #ffffff;
 }
 
+/* Senha com o olho de mostrar/ocultar dentro do campo, à direita. */
+.entrada-senha {
+    position: relative;
+    display: flex;
+}
+
+.entrada-senha input {
+    flex: 1;
+    min-width: 0;
+    padding-right: 52px;
+}
+
+.entrada-olho {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ajuda);
+    cursor: pointer;
+}
+
+.entrada-olho:hover { color: var(--marca-azul); }
+.entrada-olho[hidden] { display: none; }
+.entrada-olho .olho-fechado { display: none; }
+.entrada-olho[aria-pressed="true"] .olho-aberto { display: none; }
+.entrada-olho[aria-pressed="true"] .olho-fechado { display: block; }
+
 .entrada-campo input[aria-invalid="true"] {
     border-color: var(--erro);
 }
