@@ -83,7 +83,7 @@
                     @if ($v->status === 'capturado')
                         <span class="selo atencao">Aguardando o OCR</span>
                     @else
-                        <small>Folhas: {{ $v->folhas_declaradas }} declaradas, {{ $v->folhas_lidas ?? '—' }} lidas</small>
+                        <small>Folhas: {{ $v->folhas_declaradas }} declaradas, {{ $v->folhas_lidas ?? '—' }} lidas · <a class="abrir" href="{{ route('leitor', $v->dossie->codigo) }}">Abrir<span class="sr"> {{ $v->dossie->codigo }}</span></a></small>
                         @if ($v->nato_digital)<span class="selo marca">Nasceu digital: a certificação pode ser dispensada</span>@endif
                         @if (! $podeCertificar)
                             <span class="selo">Aguarda a gestão do arquivo certificar</span>
@@ -123,6 +123,7 @@
                 <article class="ficha {{ $v->certificado() ? 'ok' : 'sem' }}">
                     <b class="nome">{{ $v->dossie->codigo }} · vol. {{ $v->numero_volume }}</b>
                     <small>{{ \Illuminate\Support\Str::limit($v->dossie->assunto, 80) }}</small>
+                    <a class="abrir" href="{{ route('leitor', [$v->dossie->codigo, 'volume' => $v->numero_volume]) }}">Abrir no leitor<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></a>
                     @if ($v->certificado())
                         <small>Certificado {{ $v->certificado_em?->diffForHumans(["options" => \Carbon\CarbonInterface::JUST_NOW]) }}</small>
                     @else

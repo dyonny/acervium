@@ -101,6 +101,12 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
 
     // Estrutura do acervo (fundos e plano de classificação) e envio de documentos pelo navegador.
     Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
+    // Leitor do processo: estrutura, visor folha a folha com o PDF, texto do OCR e metadados (mesma regra da API).
+    Route::middleware('throttle:240,1,leitor')->group(function () {
+        Route::get('/acervo/processos/{codigo}', [\App\Http\Controllers\LeitorController::class, 'mostrar'])->where('codigo', '[A-Za-z0-9-]{4,30}')->name('leitor');
+        Route::get('/acervo/processos/{codigo}/volumes/{numero}/pdf', [\App\Http\Controllers\LeitorController::class, 'pdf'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->name('leitor.pdf');
+        Route::get('/acervo/processos/{codigo}/volumes/{numero}/paginas/{ordem}', [\App\Http\Controllers\LeitorController::class, 'texto'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}', 'ordem' => '[0-9]{1,5}'])->name('leitor.texto');
+    });
     Route::get('/enviar', [\App\Http\Controllers\CapturaController::class, 'index'])->name('captura');
     // Digitalização: escanear primeiro, conferir depois (fila de captura com OCR e campos sugeridos).
     Route::get('/digitalizacao', [\App\Http\Controllers\DigitalizacaoController::class, 'index'])->name('digitalizacao');

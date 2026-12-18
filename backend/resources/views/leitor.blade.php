@@ -1,0 +1,110 @@
+@extends('layouts.app')
+
+@php
+    $titulo = ($dossie->natureza === 'processo' ? 'Processo ' : 'Documento ').($dossie->numero ?: $dossie->codigo);
+    $rotuloStatus = ['capturado' => 'Aguardando OCR', 'em_conferencia' => 'Aguardando certificação', 'certificado' => 'Certificado', 'sem_certificacao' => 'Sem certificação', 'bloqueado' => 'Bloqueado'];
+    $seloStatus = ['capturado' => 'atencao', 'em_conferencia' => 'atencao', 'certificado' => 'ok', 'sem_certificacao' => 'marca', 'bloqueado' => 'critico'];
+    $sigilo = ['publico' => ['Público', 'ok'], 'restrito' => ['Restrito', 'atencao'], 'sigiloso' => ['Sigiloso', 'critico']][$dossie->sigilo] ?? [$dossie->sigilo, ''];
+    $indice = max(0, (int) $folhas->search(fn ($f) => $f['folha'] === $folhaInicial));
+    $atual = $folhas[$indice] ?? null;
+    $pdf = $temPdf ? route('leitor.pdf', [$dossie->codigo, $volume->numero_volume]) : null;
+@endphp
+
+@section('titulo', $titulo)
+
+@section('conteudo')
+<section class="leitor" id="leitor" aria-labelledby="t-leitor"
+    data-folhas='@json($folhas)' data-indice="{{ $indice }}" data-pdf="{{ $pdf }}" data-termo="{{ $termo }}"
+    data-texto="{{ route('leitor.texto', [$dossie->codigo, $volume->numero_volume, '__ORDEM__']) }}">
+    <p class="proc-cam">Acervo › {{ $dossie->fundo?->sigla }} · {{ $dossie->fundo?->nome_curto }} › {{ $dossie->classe?->codigo }} {{ $dossie->classe?->nome }} › <b>{{ $dossie->codigo }}</b>
+        <span class="selo {{ $sigilo[1] }}">{{ $sigilo[0] }}</span></p>
+    <div class="leitor-cab">
+        <div>
+            <h1 id="t-leitor">{{ $titulo }}</h1>
+            <p class="ajuda">{{ $dossie->assunto }}@if ($dossie->interessado) · Interessado: {{ $dossie->interessado }}@endif · {{ $dossie->ano }}</p>
+        </div>
+        <div class="acoes">
+            <button type="button" class="btn btn-secundario btn-sm" id="tela-cheia" aria-pressed="false" hidden>Tela cheia</button>
+            <a class="btn btn-secundario btn-sm" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('inicio') }}">Voltar</a>
+        </div>
+    </div>
+
+    <div class="proc">
+        <aside class="proc-lado cartao" aria-label="Estrutura do processo">
+            <h2 id="t-vols">Volumes</h2>
+            <ul class="proc-lista" aria-labelledby="t-vols">
+                @foreach ($dossie->volumes as $v)
+                    <li><a href="{{ route('leitor', [$dossie->codigo, 'volume' => $v->numero_volume]) }}" @if ($v->id === $volume->id) aria-current="true" @endif>
+                        <span><b>Volume {{ $v->numero_volume }}</b><small>fl. {{ $v->folha_inicial }}–{{ $v->folha_final }}</small></span>
+                        <span class="selo {{ $seloStatus[$v->status] ?? '' }}">{{ $rotuloStatus[$v->status] ?? $v->status }}</span></a></li>
+                @endforeach
+            </ul>
+            <h2 id="t-pecas">Peças do volume {{ $volume->numero_volume }}</h2>
+            @if ($volume->pecas->isEmpty())
+                <p class="vazio">Nenhuma peça marcada neste volume.</p>
+            @else
+                <ol class="proc-lista" aria-labelledby="t-pecas">
+                    @foreach ($volume->pecas->sortBy('pagina_inicial') as $p)
+                        <li><a href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $p->pagina_inicial]) }}" data-ir-folha="{{ $p->pagina_inicial }}">
+                            <span><b>{{ $p->titulo }}</b></span><small>fl. {{ $p->pagina_inicial === $p->pagina_final ? $p->pagina_inicial : $p->pagina_inicial.'–'.$p->pagina_final }}</small></a></li>
+                    @endforeach
+                </ol>
+            @endif
+        </aside>
+
+        <section class="proc-visor" aria-label="Visualizador do volume {{ $volume->numero_volume }}">
+            @if (! $pdf)
+                <div class="cartao"><p class="vazio">O PDF deste volume ainda não está disponível (aguardando captura ou OCR).</p></div>
+            @else
+                <div class="visor-barra">
+                    <a class="btn btn-secundario btn-sm" id="fl-ant" href="{{ $indice > 0 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice - 1]['folha']]) : '#' }}" @if ($indice === 0) aria-disabled="true" @endif>‹ Anterior</a>
+                    <span class="visor-pos" id="visor-pos" aria-live="polite">
+                        @if ($atual)<b>Folha {{ $atual['folha'] }}{{ $atual['lado'] === 'verso' ? ' verso' : '' }}</b> · página {{ $atual['ordem'] }} do PDF @else Volume {{ $volume->numero_volume }} @endif
+                    </span>
+                    <a class="btn btn-secundario btn-sm" id="fl-prox" href="{{ $indice < $folhas->count() - 1 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice + 1]['folha']]) : '#' }}" @if ($indice >= $folhas->count() - 1) aria-disabled="true" @endif>Próxima ›</a>
+                    <form class="visor-ir" method="get" action="{{ route('leitor', $dossie->codigo) }}" id="ir-folha">
+                        <input type="hidden" name="volume" value="{{ $volume->numero_volume }}">
+                        <label for="folha" class="sr">Ir para a folha</label>
+                        <input id="folha" name="folha" inputmode="numeric" placeholder="Folha" size="6">
+                        <button type="submit" class="btn btn-secundario btn-sm">Ir</button>
+                    </form>
+                </div>
+                <iframe class="visor-pdf" id="visor-pdf" src="{{ $pdf }}#page={{ $atual['ordem'] ?? 1 }}" title="PDF do volume {{ $volume->numero_volume }} de {{ $dossie->codigo }}"></iframe>
+                <div class="visor-tags" id="visor-tags">
+                    @if ($atual && $atual['conf'] !== null)<span class="selo {{ $atual['conf'] < 0.9 ? 'atencao' : 'ok' }}">OCR {{ round($atual['conf'] * 100) }}%</span>@endif
+                </div>
+                <details class="cartao visor-texto" id="visor-texto" @if ($termo) open @endif>
+                    <summary>Texto do OCR desta folha</summary>
+                    <pre class="ocr-texto" id="ocr-texto">Abra para carregar o texto.</pre>
+                </details>
+            @endif
+        </section>
+
+        <aside class="proc-meta cartao" aria-labelledby="t-meta">
+            <h2>Situação</h2>
+            <p><span class="selo {{ $seloStatus[$volume->status] ?? '' }}">{{ $rotuloStatus[$volume->status] ?? $volume->status }}</span></p>
+            @if ($volume->certificado())
+                <dl class="meta-lista">
+                    <dt>Certificado em</dt><dd>{{ $volume->certificado_em?->format('d/m/Y H:i') }}</dd>
+                    <dt>Assinatura</dt><dd>{{ ($volume->assinatura_info['tipo'] ?? '') === 'teste' ? 'Teste (sem ICP-Brasil)' : ($volume->assinatura_info['tipo'] ?? '—') }}</dd>
+                    <dt>Hash SHA-256</dt><dd class="mono" title="{{ $volume->hash_sha256 }}">{{ \Illuminate\Support\Str::limit((string) $volume->hash_sha256, 20) }}</dd>
+                </dl>
+            @elseif ($volume->semCertificacao())
+                <p class="ajuda">{{ \App\Models\Volume::MOTIVOS_SEM_CERTIFICACAO[$volume->motivo_sem_certificacao] ?? '' }}@if ($volume->observacao_sem_certificacao). {{ $volume->observacao_sem_certificacao }}@endif</p>
+                <p class="ajuda">Sem certificação, esta cópia não substitui o papel.</p>
+            @endif
+            <dl class="meta-lista">
+                <dt>Folhas</dt><dd>{{ $volume->folhas_declaradas }} declaradas, {{ $volume->folhas_lidas ?? '—' }} lidas</dd>
+                @if ($volume->ocr_motor)<dt>OCR</dt><dd>{{ $volume->ocr_motor }}</dd>@endif
+            </dl>
+            <h2 id="t-meta">Metadados (Decreto 10.278)</h2>
+            <dl class="meta-lista">
+                @foreach ($metadados as $rotulo => $valor)
+                    <dt>{{ $rotulo }}</dt><dd>{{ $valor instanceof \DateTimeInterface ? $valor->format('d/m/Y H:i') : (filled($valor) ? \Illuminate\Support\Str::limit((string) $valor, 90) : '—') }}</dd>
+                @endforeach
+            </dl>
+        </aside>
+    </div>
+</section>
+<script src="@ativo('js/leitor.js')" defer></script>
+@endsection
