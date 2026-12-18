@@ -5,11 +5,13 @@
  * - Enquanto houver arquivo no OCR, a página se atualiza sozinha a cada 20 s (se ninguém estiver digitando).
  * - Conferência: Enter passa para o próximo campo; Ctrl+Enter confirma.
  * - Formulários com data-confirmar pedem confirmação antes.
+ * - Tela cheia: a página ocupa a tela; na tela cheia, a atualização troca só a esteira, sem recarregar.
  */
 (function () {
     'use strict';
 
     document.querySelectorAll('form[data-confirmar]').forEach(function (f) {
+        f.dataset.confirmaLigado = '1';
         f.addEventListener('submit', function (e) {
             if (!window.confirm(f.getAttribute('data-confirmar'))) { e.preventDefault(); }
         });
@@ -117,11 +119,61 @@
         });
     }
 
+    /* Tela cheia: a página ocupa a tela toda, com as quatro etapas lado a lado. */
+    var pagina = document.getElementById('digitalizacao');
+    var cheia = document.getElementById('dig-cheia');
+    var emTelaCheia = function () { return pagina && document.fullscreenElement === pagina; };
+    if (pagina && cheia && pagina.requestFullscreen) {
+        cheia.hidden = false;
+        cheia.addEventListener('click', function () {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else { pagina.requestFullscreen().catch(function () { window.alert('Este navegador não permitiu a tela cheia.'); }); }
+        });
+        document.addEventListener('fullscreenchange', function () {
+            var ligada = emTelaCheia();
+            cheia.textContent = ligada ? 'Sair da tela cheia' : 'Tela cheia';
+            cheia.setAttribute('aria-pressed', ligada ? 'true' : 'false');
+        });
+    }
+
+    /*
+     * Atualização automática enquanto o OCR lê. Recarregar a página tiraria da tela cheia,
+     * então, na tela cheia, só a esteira é trocada pela versão nova, sem recarregar.
+     */
+    var atualizarEsteira = function () {
+        return fetch(window.location.href, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+            .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+            .then(function (html) {
+                var nova = new DOMParser().parseFromString(html, 'text/html');
+                var esteiraNova = nova.querySelector('.esteira');
+                var esteira = document.querySelector('.esteira');
+                if (!esteiraNova || !esteira) { throw new Error('sem esteira'); }
+                var abertos = Array.prototype.map.call(esteira.querySelectorAll('details[open] form'), function (f) { return f.getAttribute('action'); });
+                esteiraNova.querySelectorAll('details form').forEach(function (f) {
+                    if (abertos.indexOf(f.getAttribute('action')) >= 0) { f.closest('details').open = true; }
+                });
+                esteira.replaceWith(document.importNode(esteiraNova, true));
+                pagina.querySelectorAll('form[data-confirmar]').forEach(function (f) {
+                    if (f.dataset.confirmaLigado) { return; }
+                    f.dataset.confirmaLigado = '1';
+                    f.addEventListener('submit', function (e) {
+                        if (!window.confirm(f.getAttribute('data-confirmar'))) { e.preventDefault(); }
+                    });
+                });
+                var novaPagina = nova.getElementById('digitalizacao');
+                return !!(novaPagina && novaPagina.hasAttribute('data-aguardando-ocr'));
+            });
+    };
+
     if (document.querySelector('[data-aguardando-ocr]')) {
         setTimeout(function recarregar() {
             var escolhidos = form && document.getElementById('pdfs').files.length;
             var digitando = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
-            if (escolhidos || digitando) { setTimeout(recarregar, 20000); } else { window.location.reload(); }
+            if (escolhidos || digitando) { setTimeout(recarregar, 20000); return; }
+            if (!emTelaCheia()) { window.location.reload(); return; }
+            atualizarEsteira()
+                .then(function (continua) { if (continua) { setTimeout(recarregar, 20000); } })
+                .catch(function () { setTimeout(recarregar, 20000); });
         }, 20000);
     }
 
