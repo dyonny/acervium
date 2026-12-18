@@ -153,3 +153,7 @@
     cursor: pointer;
 }
 .cli-suporte button:hover { background: #ffffff; color: #7a2e0e; }
+
+/* Estrutura do acervo e Enviar documentos: formulários seguidos dentro do mesmo cartão. */
+.cartao-corpo.separado { border-top: 1px solid var(--acv-linha); }
+.cartao-corpo h3 { margin: 0 0 12px; font-size: 15px; }

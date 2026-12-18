@@ -22,7 +22,7 @@
     @else
     <section class="cartao" aria-labelledby="t-novo">
         <div class="cartao-cab"><div><h2 id="t-novo">Novo documento</h2><p>Um PDF por volume. Arquivos de até {{ $maxMb }} MB; processo maior, escaneie em volumes.</p></div></div>
-        <form method="post" action="{{ route('captura.dossie') }}" enctype="multipart/form-data">
+        <form class="cartao-corpo" method="post" action="{{ route('captura.dossie') }}" enctype="multipart/form-data">
             @csrf
             <div class="grade2">
                 <div class="campo"><label for="fundo_id">Fundo</label><select id="fundo_id" name="fundo_id" required>@foreach ($fundos as $f)<option value="{{ $f->id }}" @selected((int) old('fundo_id') === $f->id)>{{ $f->sigla }} - {{ $f->nome_curto }}</option>@endforeach</select></div>
@@ -47,13 +47,13 @@
                 <label class="marcar"><input type="checkbox" name="contem_dado_pessoal" value="1" @checked(old('contem_dado_pessoal'))> Contém dado pessoal</label>
                 <label class="marcar"><input type="checkbox" name="contem_dado_saude" value="1" @checked(old('contem_dado_saude'))> Contém dado de saúde</label>
             </div>
-            <p><button type="submit" class="btn">Enviar documento</button></p>
+            <p><button type="submit" class="btn btn-primario">Enviar documento</button></p>
         </form>
     </section>
 
     <section class="cartao" aria-labelledby="t-volume">
         <div class="cartao-cab"><div><h2 id="t-volume">Novo volume em dossiê existente</h2><p>Continuação de um processo já enviado. Os metadados repetem os do volume anterior.</p></div></div>
-        <form method="post" action="{{ route('captura.volume') }}" enctype="multipart/form-data">
+        <form class="cartao-corpo" method="post" action="{{ route('captura.volume') }}" enctype="multipart/form-data">
             @csrf
             <div class="grade2">
                 <div class="campo"><label for="dossie">Código do dossiê</label><input id="dossie" name="dossie" value="{{ old('dossie') }}" required maxlength="30" list="lista-dossies" placeholder="PA-0123-2014">
@@ -83,7 +83,7 @@
                         <td>
                             @if ($podeCertificar && $v->status === 'em_conferencia')
                                 @if ($v->contagemLiberada())
-                                    <form method="post" action="{{ route('captura.certificar', $v) }}">@csrf<button type="submit" class="btn btn-sm">Certificar<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></button></form>
+                                    <form method="post" action="{{ route('captura.certificar', $v) }}">@csrf<button type="submit" class="btn btn-primario btn-sm">Certificar<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></button></form>
                                 @else
                                     <form method="post" action="{{ route('captura.justificar', $v) }}">@csrf
                                         <label for="just-{{ $v->id }}" class="sr">Justificativa da diferença de folhas</label>
