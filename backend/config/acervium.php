@@ -95,6 +95,12 @@ return [
     */
     'menu' => [
         [
+            'chave' => 'painel',
+            'rotulo' => 'Painel',
+            'rota' => 'painel',
+            'perfis' => ['gestora', 'comissao', 'consulta', 'ouvidoria', 'operador', 'auditor', 'admin'],
+        ],
+        [
             'chave' => 'acervo',
             'rotulo' => 'Acervo',
             'rota' => 'inicio',

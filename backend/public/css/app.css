@@ -401,3 +401,31 @@
 .tela-cheia .plt-rodape, .tela-cheia .plt-demo { display: none; }
 .cli-topo { display: flex; align-items: center; gap: 12px; }
 .cli-topo .cli-tela-cheia { margin-left: auto; }
+
+/* Painel do arquivo (protótipo, tela "painel"): resumo, certificação por fundo, atenção, meta e evolução. */
+.painel-arquivo .kpis { margin: 4px 0 18px; }
+.kpi .kpi-d { font-size: 12px; margin-top: 4px; }
+.painel-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .painel-grade { grid-template-columns: minmax(0, 1fr); } }
+.painel-bloco { padding: 16px 18px; min-width: 0; }
+.painel-bloco h2 { margin: 0 0 10px; font-size: 17px; }
+.painel-bloco .ajuda { margin: -4px 0 10px; font-size: 13px; }
+.painel-bloco .vazio { margin: 0; color: var(--acv-texto-suave); }
+.painel-fundos { width: 100%; }
+.painel-fundos td { vertical-align: middle; }
+.painel-fundos td:nth-child(2) { width: 48%; }
+.painel-fundos .barra-rotulo { display: block; margin: 4px 0 0; }
+.painel-fundos .sigla { font-family: var(--acv-fonte-mono, monospace); font-size: 12px; color: var(--acv-texto-suave); margin-right: 4px; }
+.painel-fundos .num { text-align: right; font-variant-numeric: tabular-nums; }
+.painel-atencao { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.painel-atencao li { font-size: 14px; line-height: 1.45; }
+.painel-atencao small { color: var(--acv-texto-suave); }
+.painel-meta-l { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; margin: 0 0 6px; }
+.painel-meta-l span:last-child { font-variant-numeric: tabular-nums; color: var(--acv-texto-suave); }
+.evo { display: flex; align-items: flex-end; gap: 10px; height: 170px; }
+.evo-c { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.evo-v { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--acv-texto-suave); }
+.evo-b { flex: 1; width: 100%; max-width: 46px; display: flex; align-items: flex-end; background: var(--acv-superficie-2); border-radius: 6px; overflow: hidden; }
+.evo-b i { display: block; width: 100%; background: var(--acv-ceu-500); border-radius: 6px 6px 0 0; }
+.evo-m { font-size: 12px; color: var(--acv-texto-suave); }
+.alt-0 { height: 0%; } .alt-5 { height: 5%; } .alt-10 { height: 10%; } .alt-15 { height: 15%; } .alt-20 { height: 20%; } .alt-25 { height: 25%; } .alt-30 { height: 30%; } .alt-35 { height: 35%; } .alt-40 { height: 40%; } .alt-45 { height: 45%; } .alt-50 { height: 50%; } .alt-55 { height: 55%; } .alt-60 { height: 60%; } .alt-65 { height: 65%; } .alt-70 { height: 70%; } .alt-75 { height: 75%; } .alt-80 { height: 80%; } .alt-85 { height: 85%; } .alt-90 { height: 90%; } .alt-95 { height: 95%; } .alt-100 { height: 100%; }
