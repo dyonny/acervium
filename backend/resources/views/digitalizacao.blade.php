@@ -42,7 +42,7 @@
             @forelse ($aguardando as $c)
                 <article class="ficha {{ $c->status === 'ocr_falhou' ? 'falhou' : '' }}">
                     <b class="nome">{{ $c->arquivo }}</b>
-                    <small>{{ number_format($c->bytes / 1048576, 1, ',', '.') }} MB · enviado {{ $c->created_at?->diffForHumans() }}@if ($c->enviadoPor) por {{ $c->enviadoPor->name }}@endif</small>
+                    <small>{{ number_format($c->bytes / 1048576, 1, ',', '.') }} MB · enviado {{ $c->created_at?->diffForHumans(["options" => \Carbon\CarbonInterface::JUST_NOW]) }}@if ($c->enviadoPor) por {{ $c->enviadoPor->name }}@endif</small>
                     @if ($c->status === 'ocr_falhou')
                         <p class="erro">{{ $c->erro ?: 'O OCR falhou.' }}</p>
                         <div class="ficha-acoes">
@@ -124,10 +124,10 @@
                     <b class="nome">{{ $v->dossie->codigo }} · vol. {{ $v->numero_volume }}</b>
                     <small>{{ \Illuminate\Support\Str::limit($v->dossie->assunto, 80) }}</small>
                     @if ($v->certificado())
-                        <small>Certificado {{ $v->certificado_em?->diffForHumans() }}</small>
+                        <small>Certificado {{ $v->certificado_em?->diffForHumans(["options" => \Carbon\CarbonInterface::JUST_NOW]) }}</small>
                     @else
                         <span class="selo marca" title="{{ $v->observacao_sem_certificacao }}">Sem certificação: {{ mb_strtolower(\App\Models\Volume::MOTIVOS_SEM_CERTIFICACAO[$v->motivo_sem_certificacao] ?? '') }}</span>
-                        <small>Arquivado {{ $v->arquivado_em?->diffForHumans() }}</small>
+                        <small>Arquivado {{ $v->arquivado_em?->diffForHumans(["options" => \Carbon\CarbonInterface::JUST_NOW]) }}</small>
                         @if ($podeCertificar)
                             <form method="post" action="{{ route('captura.certificar', $v) }}">@csrf<input type="hidden" name="voltar" value="digitalizacao"><button type="submit" class="btn btn-sm btn-secundario">Certificar agora<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></button></form>
                         @endif
