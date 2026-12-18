@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CabecalhosSeguranca::class,
             // Trocou a senha (redefinição por e-mail ou outra), as outras sessões abertas caem no pedido seguinte.
             \Illuminate\Session\Middleware\AuthenticateSession::class,
+            // Endereço próprio do cliente (ex.: institutojk.acervium.com.br): só os usuários daquele órgão entram por ele.
+            \App\Http\Middleware\IdentificaClientePeloEndereco::class,
         ]);
 
         // Escolha do aviso de cookies: gravada pelo JavaScript (public/js/cookies.js), então não vem criptografada.
@@ -38,6 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(
             before: \App\Http\Middleware\MostrarSiteAoVisitante::class,
             prepend: \App\Http\Middleware\CabecalhosSeguranca::class,
+        );
+        // O endereço do cliente decide antes do site e do "auth": no endereço do cliente a raiz leva ao login e
+        // /plataforma responde 404 (sem isso, "auth" e o site rodariam primeiro). Fica depois da sessão.
+        $middleware->prependToPriorityList(
+            before: \App\Http\Middleware\MostrarSiteAoVisitante::class,
+            prepend: \App\Http\Middleware\IdentificaClientePeloEndereco::class,
         );
 
         // A estação de escaneamento não tem sessão: autentica cada envio pela assinatura HMAC (seção 13, item 12).

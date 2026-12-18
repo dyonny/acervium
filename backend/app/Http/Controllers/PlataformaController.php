@@ -236,6 +236,12 @@ class PlataformaController extends Controller
 
     private function regrasCadastro(?Orgao $orgao): array
     {
+        // Endereço próprio do cliente: minúsculas, sem "https://" nem barra, antes de validar e de comparar.
+        // Só quando o campo vem no formulário: sem ele, o endereço já salvo não pode virar null.
+        if (request()->has('endereco_acesso')) {
+            request()->merge(['endereco_acesso' => \App\Support\ClienteDoEndereco::normalizar(request()->input('endereco_acesso'))]);
+        }
+
         return [
             'nome' => ['required', 'string', 'max:180'],
             'nome_curto' => ['nullable', 'string', 'max:80'],
@@ -245,7 +251,13 @@ class PlataformaController extends Controller
             'uf' => ['required', 'string', 'size:2', 'alpha'],
             'municipio' => ['nullable', 'string', 'max:120'],
             'codigo_ibge' => ['nullable', 'digits:7'],
-            'endereco_acesso' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9.-]+$/'],
+            'endereco_acesso' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/',
+                Rule::unique('orgaos', 'endereco_acesso')->ignore($orgao?->id),
+                function (string $atributo, mixed $valor, \Closure $falha): void {
+                    if (\App\Support\ClienteDoEndereco::ehPrincipal((string) $valor)) {
+                        $falha('Esse é o endereço principal do Acervium. Use um endereço próprio do cliente, ex.: rosario.'.\App\Support\ClienteDoEndereco::dominioPrincipal().'.');
+                    }
+                }],
             'caixas_estimadas' => ['nullable', 'integer', 'min:0'],
             'metros_lineares' => ['nullable', 'numeric', 'min:0'],
             'paginas_estimadas' => ['nullable', 'integer', 'min:0'],

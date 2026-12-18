@@ -81,6 +81,12 @@ body.entrada {
     color: var(--marca-escura);
 }
 
+.entrada-orgao {
+    margin: -6px 0 10px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
 .entrada-ajuda {
     margin: 0 0 22px;
     color: var(--ajuda);

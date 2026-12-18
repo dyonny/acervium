@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Http\Middleware\EhPlataforma;
 use App\Models\User;
+use App\Support\ClienteDoEndereco;
 use App\Support\OrgaoAtual;
 use App\Support\SegundoFator;
 use Illuminate\Support\Facades\Auth;
@@ -101,6 +102,15 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'Usuário ou senha inválidos.']);
         }
 
+        // Endereço próprio do cliente: no endereço de um órgão só entram usuários dele, e quem é de órgão com endereço
+        // próprio não entra pelo principal. A senha já conferiu, então a mensagem pode dizer o motivo.
+        if ($motivo = ClienteDoEndereco::motivoRecusa($request, $usuario)) {
+            Auth::logout();
+            Auditoria::registrar($usuario->id, 'login.bloqueado', null, ['motivo' => 'endereco_de_acesso', 'endereco' => $request->getHost()], $ip, $agente);
+
+            throw ValidationException::withMessages(['email' => $motivo]);
+        }
+
         // Equipe da plataforma e usuário de prefeitura com autenticador: senha certa ainda não basta; falta o código.
         // (Perfil de prefeitura obrigado e ainda sem autenticador entra e cadastra: middleware ExigeSegundoFator.)
         if (OrgaoAtual::ehPlataforma($usuario) || SegundoFator::ativo($usuario)) {
@@ -166,6 +176,9 @@ class AuthController extends Controller
         }
         RateLimiter::clear($chave);
         $request->session()->forget(self::SESSAO_PENDENTE);
+        if ($motivo = ClienteDoEndereco::motivoRecusa($request, $usuario)) {
+            return redirect()->route('entrar')->withErrors(['email' => $motivo]);
+        }
         Auth::login($usuario);
         $request->session()->regenerate();
         Auditoria::registrar($usuario->id, 'login.ok', null, ['segundo_fator' => true, 'recuperacao' => $recuperacao], $request->ip(), $request->userAgent());

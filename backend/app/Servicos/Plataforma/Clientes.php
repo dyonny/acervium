@@ -198,6 +198,10 @@ class Clientes
         if (isset($campos['uf'])) {
             $campos['uf'] = mb_strtoupper(trim($campos['uf']));
         }
+        if (array_key_exists('endereco_acesso', $campos)) {
+            // Vazio vira null: o índice único aceita vários clientes sem endereço próprio.
+            $campos['endereco_acesso'] = \App\Support\ClienteDoEndereco::normalizar($campos['endereco_acesso']);
+        }
 
         return $campos;
     }
