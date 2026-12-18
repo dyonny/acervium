@@ -14,8 +14,8 @@ class MensagensPortuguesTest extends TestCase
         App::setLocale('pt_BR');
         $v = Validator::make(['assunto' => '', 'destinacao' => 'talvez'], ['assunto' => 'required', 'destinacao' => 'in:eliminacao,guarda_permanente']);
 
-        $this->assertSame('O campo assunto é obrigatório.', $v->errors()->first('assunto'));
-        $this->assertSame('O valor escolhido em destinação não é válido.', $v->errors()->first('destinacao'));
+        $this->assertSame('O campo assunto está vazio: preencha-o para continuar.', $v->errors()->first('assunto'));
+        $this->assertSame('O valor escolhido em destinação não é válido: escolha uma das opções da lista.', $v->errors()->first('destinacao'));
     }
 
     public function test_classe_superior_inexistente_explica_o_que_fazer(): void
