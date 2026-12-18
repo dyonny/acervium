@@ -46,7 +46,7 @@
                     @if ($resultado['total'] === 0)
                         nenhuma
                     @else
-                        {{ number_format($resultado['total'], 0, ',', '.') }} {{ $resultado['total'] === 1 ? 'folha' : 'folhas' }}@if ($resultado['total'] > count($resultado['folhas'])), mostrando as {{ count($resultado['folhas']) }} primeiras: refine a busca para ver as outras@endif
+                        {{ number_format($resultado['total'], 0, ',', '.') }} {{ $resultado['total'] === 1 ? 'folha' : 'folhas' }}{{ $resultado['total'] > count($resultado['folhas']) ? ', mostrando as '.count($resultado['folhas']).' primeiras: refine a busca para ver as outras' : '' }}
                     @endif
                 </span>
             </h2>
@@ -56,8 +56,8 @@
                         <li>
                             <a href="{{ route('leitor', [$f['dossie'], 'volume' => $f['volume'], 'folha' => $f['folha'], 'termo' => $q]) }}">{{ $f['rotulo'] }}</a>
                             <span class="res-info">
-                                @if ($f['peca']) · {{ $f['peca'] }}@endif
-                                @if ($f['secretaria']) · {{ $f['secretaria'] }}@endif
+                                {{ $f['peca'] ? '· '.$f['peca'] : '' }}
+                                {{ $f['secretaria'] ? '· '.$f['secretaria'] : '' }}
                             </span>
                             @isset($acesso[$f['sigilo']])<span class="selo {{ $acesso[$f['sigilo']][1] }}">{{ $acesso[$f['sigilo']][0] }}</span>@endisset
                             {{-- Cada parte é escapada com e(); só a marcação <mark> é nossa. --}}
@@ -66,7 +66,7 @@
                     @endforeach
                 </ol>
             @else
-                <p class="vazio">Nenhuma folha com "{{ $q }}"@if ($filtrando) com esses filtros@endif. Tente outro termo{{ $filtrando ? ', tire um filtro' : '' }} ou <a href="{{ route('acervo.processos') }}">abra a lista de processos</a>.</p>
+                <p class="vazio">Nenhuma folha com "{{ $q }}"{{ $filtrando ? ' com esses filtros' : '' }}. Tente outro termo{{ $filtrando ? ', tire um filtro' : '' }} ou <a href="{{ route('acervo.processos') }}">abra a lista de processos</a>.</p>
             @endif
         </section>
     @endif
