@@ -33,7 +33,7 @@
             <thead>
                 <tr>
                     <th scope="col">Cliente</th><th scope="col">Situação</th><th scope="col">Plano</th><th scope="col">Contrato até</th>
-                    <th scope="col">Armazenamento</th><th scope="col" class="num">Páginas no mês</th><th scope="col">Implantação</th><th scope="col">Alertas</th>
+                    <th scope="col">Armazenamento</th><th scope="col" class="num">Páginas no mês</th><th scope="col">Implantação</th><th scope="col">Sistema</th><th scope="col">Alertas</th>
                 </tr>
             </thead>
             <tbody>
@@ -72,13 +72,20 @@
                         <td class="num">{{ $num($r['paginas_mes']) }}@if ($r['franquia_paginas_mes'])<br><small class="ajuda">de {{ $num($r['franquia_paginas_mes']) }}</small>@endif</td>
                         <td>{{ $r['implantacao']['feitas'] }} de {{ $r['implantacao']['total'] }}</td>
                         <td>
+                            @if (in_array($r['situacao'], \App\Support\OrgaoAtual::SITUACOES_SEM_ACESSO, true))
+                                <small class="ajuda">Sem acesso</small>
+                            @else
+                                <form method="post" action="{{ route('plataforma.cliente.acessar', $r['id']) }}">@csrf<button type="submit" class="btn btn-secundario btn-sm">Acessar<span class="sr"> o sistema de {{ $r['nome'] }}</span></button></form>
+                            @endif
+                        </td>
+                        <td>
                             @if ($c)<span class="selo critico">{{ $c }} crítico(s)</span>@endif
                             @if ($a)<span class="selo atencao">{{ $a }} de atenção</span>@endif
                             @if (! $c && ! $a)<span class="selo ok">Nenhum</span>@endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="vazio">Nenhum cliente cadastrado. Comece em “Novo cliente”.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhum cliente cadastrado. Comece em “Novo cliente”.</td></tr>
                 @endforelse
             </tbody>
         </table>

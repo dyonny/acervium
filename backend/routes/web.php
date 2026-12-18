@@ -67,6 +67,9 @@ Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->group(function 
         Route::post('/clientes/{orgao}/locais', [PlataformaController::class, 'local'])->name('plataforma.cliente.local');
         Route::post('/clientes/{orgao}/medicao', [PlataformaController::class, 'medir'])->name('plataforma.cliente.medir');
         Route::post('/clientes/{orgao}/integridade', [PlataformaController::class, 'integridade'])->middleware('throttle:3,10,plataforma-integridade')->name('plataforma.cliente.integridade');
+        // Acesso da equipe ao sistema do cliente, como administrador dele (App\Support\AcessoSuporte).
+        Route::post('/clientes/{orgao}/acessar', [PlataformaController::class, 'acessarCliente'])->name('plataforma.cliente.acessar');
+        Route::post('/acesso-cliente/sair', [PlataformaController::class, 'sairDoCliente'])->name('plataforma.acesso.sair');
         Route::post('/clientes/{orgao}/devolucao', [PlataformaController::class, 'devolucao'])->name('plataforma.cliente.devolucao');
     });
 });
