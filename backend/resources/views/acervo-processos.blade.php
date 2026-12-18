@@ -15,7 +15,7 @@
     <p class="ajuda">Processos e documentos com volumes, peças e folhas. Cada volume é um PDF/A; abra um processo para ler folha a folha.</p>
     @include('_abas-acervo', ['aba' => 'processos'])
 
-    <form class="filtros" method="get" action="{{ route('inicio') }}" role="search" aria-label="Filtrar processos">
+    <form class="filtros" method="get" action="{{ route('acervo.processos') }}" role="search" aria-label="Filtrar processos">
         <div class="campo">
             <label for="q">Código, número, assunto ou interessado</label>
             <input id="q" name="q" type="search" maxlength="120" value="{{ $filtros['q'] ?? '' }}" autocomplete="off">
@@ -66,7 +66,7 @@
             </select>
         </div>
         <button type="submit" class="botao">Filtrar</button>
-        @if ($filtrando)<a class="botao secundario" href="{{ route('inicio') }}">Limpar</a>@endif
+        @if ($filtrando)<a class="botao secundario" href="{{ route('acervo.processos') }}">Limpar</a>@endif
     </form>
 
     <p class="ajuda" role="status">
