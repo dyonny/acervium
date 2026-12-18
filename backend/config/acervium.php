@@ -111,6 +111,7 @@ return [
             'rotulo' => 'Estrutura do acervo',
             'rota' => 'estrutura',
             'perfis' => ['gestora', 'admin'],
+            'orgao_inteiro' => true,
         ],
         [
             'chave' => 'auditoria',

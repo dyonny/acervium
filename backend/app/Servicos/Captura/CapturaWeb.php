@@ -120,9 +120,9 @@ final class CapturaWeb
             'folha_inicial' => $inicial, 'folha_final' => $inicial + $folhas - 1, 'folhas_declaradas' => $folhas,
             'caminho_objeto' => $caminho, 'status' => 'capturado',
             'meta_assunto' => mb_substr($dossie->assunto, 0, 255),
-            'meta_autor' => mb_substr((string) ($d['autor'] ?: ($orgao?->nome ?? '')), 0, 180),
+            'meta_autor' => mb_substr((string) (($d['autor'] ?? null) ?: ($orgao?->nome ?? '')), 0, 180),
             'meta_data_digitalizacao' => Carbon::now(),
-            'meta_local_digitalizacao' => mb_substr((string) ($d['local'] ?: self::localPadrao($orgao)), 0, 180),
+            'meta_local_digitalizacao' => mb_substr((string) (($d['local'] ?? null) ?: self::localPadrao($orgao)), 0, 180),
             'meta_identificador' => mb_substr($dossie->codigo.'-V'.$numero, 0, 60),
             'meta_responsavel_digitalizacao' => mb_substr($usuario->name, 0, 120),
             'meta_titulo' => mb_substr($titulo, 0, 255),
@@ -130,7 +130,7 @@ final class CapturaWeb
             'meta_classe' => mb_substr($classe->rotulo(), 0, 160),
             'meta_data_producao_original' => mb_substr((string) ($d['data_producao'] ?? ''), 0, 30),
             'meta_destinacao_prevista' => $classe->permanente() ? 'Guarda permanente' : 'Eliminação',
-            'meta_genero' => mb_substr((string) ($d['genero'] ?: 'Textual'), 0, 60),
+            'meta_genero' => mb_substr((string) (($d['genero'] ?? null) ?: 'Textual'), 0, 60),
             'meta_prazo_guarda' => mb_substr(self::prazoGuarda($classe), 0, 120),
         ]);
     }

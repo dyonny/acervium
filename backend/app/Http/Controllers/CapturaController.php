@@ -28,16 +28,16 @@ class CapturaController extends Controller
         $orgao = $this->autorizar($request);
         $situacao = $request->query('situacao', 'pendentes');
         $volumes = Volume::query()->with('dossie:id,codigo,assunto,orgao_id')
-            ->whereHas('dossie', fn ($q) => $q->where('orgao_id', $orgao))
+            ->whereHas('dossie', fn ($q) => $q->where('orgao_id', $orgao)->when($request->user()->fundo_id, fn ($q, $f) => $q->where('fundo_id', $f)))
             ->when($situacao === 'pendentes', fn ($q) => $q->where('status', '!=', 'certificado'))
             ->when($situacao === 'certificados', fn ($q) => $q->where('status', 'certificado'))
             ->orderByDesc('id')->limit(100)->get();
         $orgaoModelo = Orgao::query()->find($orgao);
 
         return view('captura', [
-            'fundos' => Fundo::query()->where('orgao_id', $orgao)->where('ativa', true)->orderBy('sigla')->get(['id', 'sigla', 'nome_curto']),
+            'fundos' => Fundo::query()->where('orgao_id', $orgao)->where('ativa', true)->when($request->user()->fundo_id, fn ($q, $f) => $q->whereKey($f))->orderBy('sigla')->get(['id', 'sigla', 'nome_curto']),
             'classes' => Classe::query()->where('orgao_id', $orgao)->orderBy('codigo')->get(['id', 'codigo', 'nome']),
-            'dossies' => Dossie::query()->where('orgao_id', $orgao)->orderByDesc('id')->limit(300)->get(['id', 'codigo', 'assunto']),
+            'dossies' => Dossie::query()->where('orgao_id', $orgao)->when($request->user()->fundo_id, fn ($q, $f) => $q->where('fundo_id', $f))->orderByDesc('id')->limit(300)->get(['id', 'codigo', 'assunto']),
             'volumes' => $volumes,
             'situacao' => $situacao,
             'podeCertificar' => Menu::permite($request->user(), 'estrutura'),
@@ -60,6 +60,9 @@ class CapturaController extends Controller
             'assunto' => ['required', 'string', 'max:255'],
             'sigilo' => ['required', Rule::in(['publico', 'restrito', 'sigiloso'])],
         ] + $this->regrasVolume(true));
+        if ($request->user()->fundo_id && (int) $d['fundo_id'] !== (int) $request->user()->fundo_id) {
+            return back()->withInput()->withErrors(['fundo_id' => 'Você só envia documentos do seu fundo.']);
+        }
         $d['contem_dado_pessoal'] = $request->boolean('contem_dado_pessoal');
         $d['contem_dado_saude'] = $request->boolean('contem_dado_saude');
 
@@ -70,7 +73,8 @@ class CapturaController extends Controller
     {
         $orgao = $this->autorizar($request);
         $d = $request->validate(['dossie' => ['required', 'string', 'max:30']] + $this->regrasVolume(false));
-        $dossie = Dossie::query()->where('orgao_id', $orgao)->where('codigo', mb_strtoupper(trim($d['dossie'])))->first();
+        $dossie = Dossie::query()->where('orgao_id', $orgao)->where('codigo', mb_strtoupper(trim($d['dossie'])))
+            ->when($request->user()->fundo_id, fn ($q, $f) => $q->where('fundo_id', $f))->first();
         if (! $dossie) {
             return back()->withInput()->withErrors(['dossie' => 'Dossiê '.$d['dossie'].' não encontrado neste órgão.']);
         }
