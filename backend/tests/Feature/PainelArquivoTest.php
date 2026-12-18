@@ -71,7 +71,9 @@ class PainelArquivoTest extends TestCase
 
     public function test_certificado_nesta_semana_aparece_no_cartao(): void
     {
-        Volume::query()->where('status', 'certificado')->orderBy('id')->first()->update(['certificado_em' => Carbon::now()->subDay()]);
+        // certificado_em é protegido no modelo (só a certificação grava); aqui simula uma certificação de ontem.
+        \Illuminate\Support\Facades\DB::table('volumes')->where('id', Volume::query()->where('status', 'certificado')->orderBy('id')->value('id'))
+            ->update(['certificado_em' => Carbon::now()->subDay()]);
 
         $this->como($this->usuario('gestora'))->get(route('painel'))->assertOk()->assertSee('+1 nesta semana');
     }
