@@ -328,26 +328,12 @@
         this.setAttribute('aria-expanded', aberto ? 'true' : 'false');
     });
 
-    /* Tela cheia: o explorador ocupa a tela, com pastas, lista e prévia lado a lado; ← → trocam de volume. */
-    var cheia = $('ex-cheia');
-    if (raiz.requestFullscreen) {
-        cheia.hidden = false;
-        cheia.addEventListener('click', function () {
-            if (document.fullscreenElement) { document.exitFullscreen(); }
-            else { raiz.requestFullscreen().catch(function () { window.alert('Este navegador não permitiu a tela cheia.'); }); }
-        });
-        document.addEventListener('fullscreenchange', function () {
-            var ligada = document.fullscreenElement === raiz;
-            cheia.textContent = ligada ? 'Sair da tela cheia' : 'Tela cheia';
-            cheia.setAttribute('aria-pressed', ligada ? 'true' : 'false');
-            desenhar();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (document.fullscreenElement !== raiz) { return; }
-            if (e.target.closest && (e.target.closest('#ex-lista') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) { return; }
-            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); ativar(EX.act + (e.key === 'ArrowRight' ? 1 : -1), true); }
-        });
-    }
+    /* Tela cheia (public/js/tela-cheia.js, botão no topo): pastas, lista e prévia lado a lado; ← → trocam de volume. */
+    document.addEventListener('keydown', function (e) {
+        if (!document.documentElement.classList.contains('tela-cheia')) { return; }
+        if (e.target.closest && (e.target.closest('#ex-lista') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) { return; }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); ativar(EX.act + (e.key === 'ArrowRight' ? 1 : -1), true); }
+    });
     if (window.ResizeObserver) { new ResizeObserver(function () { desenhar(); }).observe($('ex-lista')); }
 
     atualizar(true);

@@ -13,7 +13,6 @@
             @if (\App\Support\Menu::permite(auth()->user(), 'captura'))
                 <a class="btn btn-secundario btn-sm" href="{{ route('digitalizacao') }}">Digitalizar</a>
             @endif
-            <button type="button" class="btn btn-secundario btn-sm" id="ex-cheia" aria-pressed="false" hidden>Tela cheia</button>
         </div>
     </div>
     @include('_abas-acervo', ['aba' => 'documentos'])
