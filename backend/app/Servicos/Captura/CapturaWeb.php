@@ -41,26 +41,68 @@ final class CapturaWeb
      */
     public function novoDossie(int $orgaoId, User $usuario, array $d, UploadedFile $pdf, ?string $ip = null): array
     {
-        $fundo = Fundo::query()->where('orgao_id', $orgaoId)->where('ativa', true)->find($d['fundo_id']);
-        $classe = Classe::query()->where('orgao_id', $orgaoId)->find($d['classe_id']);
+        $this->fundoEClasse($orgaoId, $d);
+        $caminho = $this->guardarPdf($orgaoId, $pdf);
+        $volume = DB::transaction(fn () => $this->dossieComVolume($orgaoId, $usuario, $d, $caminho));
+
+        return $this->depoisDeCriar($volume, $usuario, $ip);
+    }
+
+    /**
+     * Dossiê novo com o primeiro volume, para um PDF que já está guardado (usado também pela conferência da
+     * Digitalização). Chame dentro de uma transação; não pede OCR.
+     *
+     * @param  array<string, mixed>  $d  os mesmos campos de novoDossie
+     */
+    public function dossieComVolume(int $orgaoId, User $usuario, array $d, string $caminho): Volume
+    {
+        [$fundo, $classe] = $this->fundoEClasse($orgaoId, $d);
+        $dossie = Dossie::query()->create([
+            'codigo' => $this->codigo($orgaoId, $d['natureza'], $d['numero'] ?? null, (int) $d['ano']),
+            'orgao_id' => $orgaoId, 'fundo_id' => $fundo->id, 'classe_id' => $classe->id,
+            'natureza' => $d['natureza'], 'numero' => $d['numero'] ?? null, 'ano' => (int) $d['ano'],
+            'interessado' => $d['interessado'] ?? null, 'assunto' => $d['assunto'], 'sigilo' => $d['sigilo'],
+            'contem_dado_pessoal' => (bool) ($d['contem_dado_pessoal'] ?? false), 'contem_dado_saude' => (bool) ($d['contem_dado_saude'] ?? false),
+        ]);
+
+        return $this->criarVolume($dossie, $usuario, $d, $caminho);
+    }
+
+    /**
+     * Volume novo num dossiê existente, para um PDF já guardado (conferência da Digitalização). Os metadados
+     * que faltarem repetem os do último volume. Chame dentro de uma transação; não pede OCR.
+     *
+     * @param  array<string, mixed>  $d
+     */
+    public function volumeEmDossie(Dossie $dossie, User $usuario, array $d, string $caminho): Volume
+    {
+        return $this->criarVolume($dossie, $usuario, $this->herdarDoAnterior($dossie, $d), $caminho);
+    }
+
+    /** @return array{0: Fundo, 1: Classe} */
+    private function fundoEClasse(int $orgaoId, array $d): array
+    {
+        $fundo = Fundo::query()->where('orgao_id', $orgaoId)->where('ativa', true)->find($d['fundo_id'] ?? 0);
+        $classe = Classe::query()->where('orgao_id', $orgaoId)->find($d['classe_id'] ?? 0);
         if (! $fundo || ! $classe) {
             throw new RegraArquivistica('Escolha um fundo ativo e uma classe do plano de classificação deste órgão.');
         }
-        $caminho = $this->guardarPdf($orgaoId, $pdf);
 
-        $volume = DB::transaction(function () use ($orgaoId, $usuario, $d, $fundo, $classe, $caminho) {
-            $dossie = Dossie::query()->create([
-                'codigo' => $this->codigo($orgaoId, $d['natureza'], $d['numero'] ?? null, (int) $d['ano']),
-                'orgao_id' => $orgaoId, 'fundo_id' => $fundo->id, 'classe_id' => $classe->id,
-                'natureza' => $d['natureza'], 'numero' => $d['numero'] ?? null, 'ano' => (int) $d['ano'],
-                'interessado' => $d['interessado'] ?? null, 'assunto' => $d['assunto'], 'sigilo' => $d['sigilo'],
-                'contem_dado_pessoal' => (bool) ($d['contem_dado_pessoal'] ?? false), 'contem_dado_saude' => (bool) ($d['contem_dado_saude'] ?? false),
-            ]);
+        return [$fundo, $classe];
+    }
 
-            return $this->criarVolume($dossie, $usuario, $d, $caminho);
-        });
+    /** @param  array<string, mixed>  $d */
+    private function herdarDoAnterior(Dossie $dossie, array $d): array
+    {
+        $anterior = $dossie->volumes()->orderByDesc('numero_volume')->first();
+        foreach (['tipo_documental' => 'meta_tipo_documental', 'data_producao' => 'meta_data_producao_original', 'autor' => 'meta_autor',
+            'local' => 'meta_local_digitalizacao', 'genero' => 'meta_genero'] as $campo => $coluna) {
+            if (blank($d[$campo] ?? null)) {
+                $d[$campo] = $anterior?->{$coluna};
+            }
+        }
 
-        return $this->depoisDeCriar($volume, $usuario, $ip);
+        return $d;
     }
 
     /**
@@ -72,13 +114,7 @@ final class CapturaWeb
      */
     public function novoVolume(Dossie $dossie, User $usuario, array $d, UploadedFile $pdf, ?string $ip = null): array
     {
-        $anterior = $dossie->volumes()->orderByDesc('numero_volume')->first();
-        foreach (['tipo_documental' => 'meta_tipo_documental', 'data_producao' => 'meta_data_producao_original', 'autor' => 'meta_autor',
-            'local' => 'meta_local_digitalizacao', 'genero' => 'meta_genero'] as $campo => $coluna) {
-            if (blank($d[$campo] ?? null)) {
-                $d[$campo] = $anterior?->{$coluna};
-            }
-        }
+        $d = $this->herdarDoAnterior($dossie, $d);
         $caminho = $this->guardarPdf((int) $dossie->orgao_id, $pdf);
         $volume = DB::transaction(fn () => $this->criarVolume($dossie, $usuario, $d, $caminho));
 
@@ -97,6 +133,9 @@ final class CapturaWeb
         $repetido = Volume::query()->where('caminho_objeto', $caminho)->with('dossie:id,codigo')->first();
         if ($repetido) {
             throw new RegraArquivistica('Este PDF já foi enviado: está no dossiê '.$repetido->dossie->codigo.', volume '.$repetido->numero_volume.'.');
+        }
+        if (\App\Models\Captura::query()->where('orgao_id', $orgaoId)->where('sha256', $sha)->exists()) {
+            throw new RegraArquivistica('Este PDF já está na Digitalização: confira-o lá, na fila de conferência.');
         }
         Storage::disk('local')->putFileAs('entrada/web/'.$orgaoId, $pdf, $sha.'.pdf');
 

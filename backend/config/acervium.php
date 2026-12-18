@@ -102,8 +102,14 @@ return [
         ],
         [
             'chave' => 'captura',
-            'rotulo' => 'Enviar documentos',
-            'rota' => 'captura',
+            'rotulo' => 'Digitalização',
+            'rota' => 'digitalizacao',
+            'perfis' => ['gestora', 'operador', 'admin'],
+        ],
+        [
+            'chave' => 'conferencia',
+            'rotulo' => 'Conferência',
+            'rota' => 'digitalizacao.conferencia',
             'perfis' => ['gestora', 'operador', 'admin'],
         ],
         [

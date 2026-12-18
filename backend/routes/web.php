@@ -102,6 +102,10 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
     // Estrutura do acervo (fundos e plano de classificação) e envio de documentos pelo navegador.
     Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
     Route::get('/enviar', [\App\Http\Controllers\CapturaController::class, 'index'])->name('captura');
+    // Digitalização: escanear primeiro, conferir depois (fila de captura com OCR e campos sugeridos).
+    Route::get('/digitalizacao', [\App\Http\Controllers\DigitalizacaoController::class, 'index'])->name('digitalizacao');
+    Route::get('/digitalizacao/conferencia/{captura?}', [\App\Http\Controllers\DigitalizacaoController::class, 'conferencia'])->whereNumber('captura')->name('digitalizacao.conferencia');
+    Route::get('/digitalizacao/{captura}/pdf', [\App\Http\Controllers\DigitalizacaoController::class, 'pdf'])->whereNumber('captura')->name('digitalizacao.pdf');
     Route::middleware('throttle:60,1,estrutura')->group(function () {
         Route::post('/acervo/estrutura/fundos', [\App\Http\Controllers\EstruturaController::class, 'salvarFundo'])->name('estrutura.fundo.salvar');
         Route::put('/acervo/estrutura/fundos/{fundo}', [\App\Http\Controllers\EstruturaController::class, 'atualizarFundo'])->whereNumber('fundo')->name('estrutura.fundo.atualizar');
@@ -114,6 +118,10 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
         Route::post('/enviar/volume', [\App\Http\Controllers\CapturaController::class, 'novoVolume'])->name('captura.volume');
         Route::post('/enviar/volumes/{volume}/justificativa', [\App\Http\Controllers\CapturaController::class, 'justificar'])->whereNumber('volume')->name('captura.justificar');
         Route::post('/enviar/volumes/{volume}/certificar', [\App\Http\Controllers\CapturaController::class, 'certificar'])->whereNumber('volume')->name('captura.certificar');
+        Route::post('/digitalizacao', [\App\Http\Controllers\DigitalizacaoController::class, 'enviar'])->name('digitalizacao.enviar');
+        Route::post('/digitalizacao/{captura}/conferir', [\App\Http\Controllers\DigitalizacaoController::class, 'conferir'])->whereNumber('captura')->name('digitalizacao.conferir');
+        Route::post('/digitalizacao/{captura}/ocr', [\App\Http\Controllers\DigitalizacaoController::class, 'ocr'])->whereNumber('captura')->name('digitalizacao.ocr');
+        Route::post('/digitalizacao/{captura}/descartar', [\App\Http\Controllers\DigitalizacaoController::class, 'descartar'])->whereNumber('captura')->name('digitalizacao.descartar');
     });
     Route::get('/usuarios/novo', [UsuarioGestaoController::class, 'criar'])->name('usuarios.novo');
     Route::post('/usuarios', [UsuarioGestaoController::class, 'salvar'])->name('usuarios.salvar');

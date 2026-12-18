@@ -128,13 +128,15 @@ class CapturaController extends Controller
 
     private function executar(callable $acao, string $ok): RedirectResponse
     {
+        // A certificação também é feita pela coluna "Certificação" da Digitalização, que volta para lá.
+        $destino = request()->input('voltar') === 'digitalizacao' ? 'digitalizacao' : 'captura';
         try {
             $acao();
         } catch (RegraArquivistica $e) {
-            return redirect()->route('captura')->withErrors(['certificacao' => $e->getMessage()]);
+            return redirect()->route($destino)->withErrors(['certificacao' => $e->getMessage()]);
         }
 
-        return redirect()->route('captura')->with('status', $ok);
+        return redirect()->route($destino)->with('status', $ok);
     }
 
     private function volumeDoOrgao(Request $request, Volume $volume, bool $certificar): void

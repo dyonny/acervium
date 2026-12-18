@@ -59,9 +59,14 @@ class CabecalhosSeguranca
                 $csp
             );
         }
+        // O PDF da Conferência abre num quadro da própria página (ao lado dos campos): só ele aceita quadro, e só do próprio site.
+        $quadroProprio = $request->route()?->getName() === 'digitalizacao.pdf';
+        if ($quadroProprio) {
+            $csp = str_replace("frame-ancestors 'none'", "frame-ancestors 'self'", $csp);
+        }
         $resposta->headers->set('Content-Security-Policy', $csp);
         $resposta->headers->set('X-Content-Type-Options', 'nosniff');
-        $resposta->headers->set('X-Frame-Options', 'DENY');
+        $resposta->headers->set('X-Frame-Options', $quadroProprio ? 'SAMEORIGIN' : 'DENY');
         $resposta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // A câmera só é liberada na página de leitura do QR da caixa (/campo), e só para o próprio site.
         $camera = $request->path() === 'campo' ? 'camera=(self)' : 'camera=()';

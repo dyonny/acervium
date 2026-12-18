@@ -157,3 +157,60 @@
 /* Estrutura do acervo e Enviar documentos: formulários seguidos dentro do mesmo cartão. */
 .cartao-corpo.separado { border-top: 1px solid var(--acv-linha); }
 .cartao-corpo h3 { margin: 0 0 12px; font-size: 15px; }
+
+/* Digitalização: área de soltar, lista de envios e esteira de etapas (como no protótipo). */
+.soltar { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 28px 16px; border: 2px dashed var(--acv-linha-forte); border-radius: var(--acv-raio-l); background: var(--acv-superficie-2); text-align: center; cursor: pointer; }
+.soltar b { font-size: 16px; color: var(--acv-marinho-800); }
+.soltar span { color: var(--acv-texto-suave); font-size: 14px; }
+.soltar input { margin-top: 10px; max-width: 100%; }
+.soltar.sobre, .soltar:focus-within { border-color: var(--acv-azul-600); background: var(--acv-ceu-100); }
+.envios { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.envios:empty { display: none; }
+.envios li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 12px; border-radius: var(--acv-raio); background: var(--acv-neutro-fundo); font-size: 14px; }
+.envios li b { overflow-wrap: anywhere; }
+.envios li.ok { background: var(--acv-ok-fundo); color: var(--acv-ok); }
+.envios li.erro { background: var(--acv-critico-fundo); color: var(--acv-critico); }
+.envios li.andando { background: var(--acv-atencao-fundo); color: var(--acv-atencao); }
+.herda { margin: 16px 0 4px; }
+.herda summary { cursor: pointer; font-weight: 600; color: var(--acv-marinho-800); }
+.herda[open] summary { margin-bottom: 10px; }
+.esteira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; margin-top: 8px; }
+@media (max-width: 1100px) { .esteira { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .esteira { grid-template-columns: minmax(0, 1fr); } }
+.etapa { background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); padding: 12px; display: grid; gap: 10px; }
+.etapa h2 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.etapa h2 span { font-size: 12px; font-weight: 700; background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: 999px; padding: 1px 9px; color: var(--acv-texto-suave); }
+.etapa .vazio { margin: 0; font-size: 13px; color: var(--acv-texto-suave); }
+.ficha { background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 10px 12px; display: grid; gap: 4px; box-shadow: var(--acv-sombra-1); }
+.ficha .nome { overflow-wrap: anywhere; font-size: 14px; }
+.ficha small { color: var(--acv-texto-suave); font-size: 12px; }
+.ficha.falhou { border-color: var(--acv-critico); }
+.ficha.ok { border-left: 3px solid var(--acv-ok); }
+.ficha .erro { margin: 2px 0; color: var(--acv-critico); font-size: 13px; }
+.ficha .selo { justify-self: start; }
+.ficha-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.ficha form { margin: 0; }
+.ficha .justificar { display: grid; gap: 6px; margin-top: 4px; }
+.ficha .justificar label { font-size: 12px; font-weight: 700; }
+
+/* Conferência: fila à esquerda; PDF e campos lado a lado. */
+.conf { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .conf { grid-template-columns: minmax(0, 1fr); } }
+.conf-fila { padding: 12px; display: grid; gap: 4px; max-height: 80vh; overflow: auto; }
+.conf-fila h2 { margin: 0 0 6px; font-size: 15px; }
+.conf-fila a { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--acv-raio); text-decoration: none; color: var(--acv-texto); border: 1px solid transparent; }
+.conf-fila a:hover { background: var(--acv-superficie-2); }
+.conf-fila a[aria-current] { background: var(--acv-ceu-100); border-color: var(--acv-azul-600); }
+.conf-fila b { font-size: 14px; overflow-wrap: anywhere; }
+.conf-fila small { font-size: 12px; color: var(--acv-texto-suave); }
+.conf-cab h2 { margin: 0; overflow-wrap: anywhere; }
+.conf-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 10px; }
+@media (max-width: 1250px) { .conf-lado { grid-template-columns: minmax(0, 1fr); } }
+.conf-pdf { display: grid; gap: 6px; position: sticky; top: 12px; }
+.conf-pdf iframe { width: 100%; height: 78vh; min-height: 420px; border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); background: var(--acv-superficie-2); }
+.conf-pdf a { font-size: 13px; }
+.conf-campos .campo label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.conf-campos .selo { font-size: 11px; font-weight: 600; }
+.conf-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 16px; }
+.conf-rodape .herda { margin: 0; flex: 1 1 400px; }
+.ocr-texto { white-space: pre-wrap; max-height: 320px; overflow: auto; background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 12px; font-size: 13px; }
