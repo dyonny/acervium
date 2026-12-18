@@ -64,6 +64,25 @@ class ProvedoresTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "arquivo corrompido"):
             OcrmypdfTesseract(executar=falha).processar(Path("e.pdf"), Path("s.pdf"))
 
+    def test_pdf_que_ja_tem_texto_tenta_de_novo_com_skip_text_e_usa_o_texto_do_pdf(self):
+        comandos = []
+
+        def executar(c, **_):
+            comandos.append(c)
+            if "--skip-text" not in c:
+                return SimpleNamespace(returncode=6, stdout="", stderr="TaggedPDFError: This PDF is marked as a Tagged PDF.")
+            Path(c[c.index("--sidecar") + 1]).write_text("[OCR skipped on page(s) 1]\fTexto escaneado da folha 2\f", encoding="utf-8")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        lidas = []
+        r = OcrmypdfTesseract(executar=executar, ler_texto=lambda pdf, i: lidas.append(i) or "Comunicado digital").processar(
+            Path("e.pdf"), Path("s.pdf"), total_paginas=2)
+        self.assertEqual(len(comandos), 2)
+        self.assertIn("--skip-text", comandos[1])
+        self.assertLess(comandos[1].index("--skip-text"), comandos[1].index("--"), "a opção vem antes do fim das opções")
+        self.assertEqual(r.paginas, ["Comunicado digital", "Texto escaneado da folha 2"])
+        self.assertEqual(lidas, [0])
+
     def test_paddle_e_opcional_e_vem_desligado(self):
         with self.assertRaises(ModuloDesligado):
             PaddleOcrVl().processar(Path("e.pdf"), Path("s.pdf"))
