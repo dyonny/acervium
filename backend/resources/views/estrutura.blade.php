@@ -34,7 +34,7 @@
         </div>
 
         @php($ef = $editarFundo)
-        <form id="form-fundo" method="post" action="{{ $ef ? route('estrutura.fundo.atualizar', $ef) : route('estrutura.fundo.salvar') }}">
+        <form id="form-fundo" class="cartao-corpo" method="post" action="{{ $ef ? route('estrutura.fundo.atualizar', $ef) : route('estrutura.fundo.salvar') }}">
             @csrf
             @if ($ef) @method('PUT') @endif
             <h3>{{ $ef ? 'Editar fundo '.$ef->sigla : 'Novo fundo' }}</h3>
@@ -44,7 +44,7 @@
                 <div class="campo"><label for="f-curto">Nome curto</label><input id="f-curto" name="nome_curto" value="{{ old('nome_curto', $ef?->nome_curto) }}" maxlength="80"></div>
                 @if ($ef)<div class="campo"><label class="marcar"><input type="checkbox" name="ativa" value="1" @checked(old('ativa', $ef->ativa))> Ativo (aparece no envio de documentos)</label></div>@endif
             </div>
-            <p><button type="submit" class="btn">{{ $ef ? 'Salvar fundo' : 'Cadastrar fundo' }}</button> @if ($ef)<a href="{{ route('estrutura') }}">Cancelar</a>@endif</p>
+            <p><button type="submit" class="btn btn-primario">{{ $ef ? 'Salvar fundo' : 'Cadastrar fundo' }}</button> @if ($ef)<a href="{{ route('estrutura') }}">Cancelar</a>@endif</p>
         </form>
     </section>
 
@@ -71,7 +71,7 @@
 
         @php($ec = $editarClasse)
         @php($travada = $ec && $ec->dossies_count > 0)
-        <form id="form-classe" method="post" action="{{ $ec ? route('estrutura.classe.atualizar', $ec) : route('estrutura.classe.salvar') }}">
+        <form id="form-classe" class="cartao-corpo separado" method="post" action="{{ $ec ? route('estrutura.classe.atualizar', $ec) : route('estrutura.classe.salvar') }}">
             @csrf
             @if ($ec) @method('PUT') @endif
             <h3>{{ $ec ? 'Editar classe '.$ec->codigo : 'Nova classe' }}</h3>
@@ -87,10 +87,10 @@
                 <div class="campo"><label for="c-desc">Prazo como está na tabela</label><input id="c-desc" name="prazo_descricao" value="{{ old('prazo_descricao', $ec?->prazo_descricao) }}" maxlength="120" placeholder="5 anos + 47 anos" @disabled($travada)></div>
                 <div class="campo"><label class="marcar"><input type="checkbox" name="valor_historico" value="1" @checked(old('valor_historico', $ec?->valor_historico)) @disabled($travada)> Tem valor histórico</label></div>
             </div>
-            <p><button type="submit" class="btn">{{ $ec ? 'Salvar classe' : 'Cadastrar classe' }}</button> @if ($ec)<a href="{{ route('estrutura') }}">Cancelar</a>@endif</p>
+            <p><button type="submit" class="btn btn-primario">{{ $ec ? 'Salvar classe' : 'Cadastrar classe' }}</button> @if ($ec)<a href="{{ route('estrutura') }}">Cancelar</a>@endif</p>
         </form>
 
-        <form method="post" action="{{ route('estrutura.classes.importar') }}" enctype="multipart/form-data">
+        <form class="cartao-corpo separado" method="post" action="{{ route('estrutura.classes.importar') }}" enctype="multipart/form-data">
             @csrf
             <h3>Importar planilha (CSV)</h3>
             <p class="ajuda">Uma classe por linha, com o cabeçalho <code>codigo;nome;pai;corrente;intermediario;evento;prazo;destinacao;historico</code>. Destinação: <code>eliminacao</code> ou <code>guarda permanente</code>; histórico: <code>sim</code> ou <code>não</code>. Com qualquer erro, nada é importado; código que já existe fica como está.</p>
