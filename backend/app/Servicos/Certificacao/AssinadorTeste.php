@@ -76,11 +76,18 @@ class AssinadorTeste implements Assinador
         $this->certificadoPem = $pem;
     }
 
-    /** No Windows (XAMPP), o PHP não acha o openssl.cnf sozinho; no Linux o padrão do sistema basta. */
+    /**
+     * No Windows (XAMPP), o PHP não acha o openssl.cnf sozinho; no Linux o padrão do sistema basta. O caminho do XAMPP
+     * só é procurado no Windows: no servidor, o open_basedir proíbe olhar fora da aplicação e o is_file() viraria erro.
+     */
     private static function arquivoOpenssl(): ?string
     {
-        foreach ([getenv('OPENSSL_CONF') ?: null, dirname(PHP_BINARY).'/extras/openssl/openssl.cnf'] as $caminho) {
-            if ($caminho && is_file($caminho)) {
+        $candidatos = [getenv('OPENSSL_CONF') ?: null];
+        if (PHP_OS_FAMILY === 'Windows') {
+            $candidatos[] = dirname(PHP_BINARY).'/extras/openssl/openssl.cnf';
+        }
+        foreach ($candidatos as $caminho) {
+            if ($caminho && @is_file($caminho)) {
                 return $caminho;
             }
         }
