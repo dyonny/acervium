@@ -25,9 +25,15 @@
 
     var destacar = function (t) {
         var frag = document.createDocumentFragment();
-        var palavras = termo.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+        // Como a busca: sem diferença de maiúsculas e acentos ("licitacao" destaca "licitação"); sem palavras de ligação.
+        var paradas = ['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'as', 'os', 'em', 'no', 'na', 'para', 'por', 'com'];
+        var semAcento = function (w) { return w.normalize ? w.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : w; };
+        var letras = { a: '[aáàâãä]', e: '[eéèêë]', i: '[iíìîï]', o: '[oóòôõö]', u: '[uúùûü]', c: '[cç]', n: '[nñ]' };
+        var palavras = termo.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1 && paradas.indexOf(w) < 0; });
         if (!palavras.length) { frag.appendChild(document.createTextNode(t)); return frag; }
-        var re = new RegExp('(' + palavras.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+        var re = new RegExp('(' + palavras.map(function (w) {
+            return semAcento(w).split('').map(function (ch) { return letras[ch] || ch.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('');
+        }).join('|') + ')', 'gi');
         t.split(re).forEach(function (parte, k) {
             if (k % 2) { var m = document.createElement('mark'); m.textContent = parte; frag.appendChild(m); }
             else { frag.appendChild(document.createTextNode(parte)); }

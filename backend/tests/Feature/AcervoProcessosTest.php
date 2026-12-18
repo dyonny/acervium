@@ -75,6 +75,60 @@ class AcervoProcessosTest extends TestCase
         $this->assertStringNotContainsString('PA-0077-2012', $html);
     }
 
+    public function test_busca_nas_folhas_aponta_a_folha_e_abre_o_leitor_nela_com_o_termo(): void
+    {
+        $resposta = $this->como($this->usuario('gestora'))->get(route('acervo.busca', ['q' => 'disciplinar']))
+            ->assertOk()->assertViewIs('acervo-busca')
+            ->assertSee('Processo 0077/2012, volume 1, fl. 1')
+            ->assertSee('Portaria de instauração')
+            ->assertSee('<mark>disciplinar.</mark>', false)
+            ->assertSee('Sigiloso')
+            ->assertSee(e(route('leitor', ['PA-0077-2012', 'volume' => 1, 'folha' => 1, 'termo' => 'disciplinar'])), false);
+        $this->assertStringContainsString('aria-current="page">Busca nas folhas', $resposta->getContent());
+
+        $registro = Auditoria::query()->where('acao', 'busca.folhas')->sole();
+        $this->assertSame('acervo', $registro->detalhes['tela']);
+        $this->assertSame(120, $registro->detalhes['total']);
+    }
+
+    public function test_busca_nas_folhas_so_mostra_o_que_o_perfil_pode_abrir(): void
+    {
+        $this->como($this->usuario('consulta', 'SEFIN'))->get(route('acervo.busca', ['q' => 'disciplinar']))
+            ->assertOk()->assertSee('Nenhuma folha com')->assertDontSee('0077/2012');
+    }
+
+    public function test_busca_nas_folhas_sem_termo_so_mostra_o_formulario_e_mascara_numeros_na_auditoria(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $this->como($gestora)->get(route('acervo.busca'))->assertOk()->assertSee('O que você procura?')->assertDontSee('Nenhuma folha');
+        $this->assertSame(0, Auditoria::query()->where('acao', 'busca.folhas')->count());
+
+        $this->como($gestora)->get(route('acervo.busca', ['q' => 'matrícula 0000']))->assertOk();
+        $this->assertSame('matrícula ####', Auditoria::query()->where('acao', 'busca.folhas')->sole()->detalhes['termo']);
+    }
+
+    public function test_busca_nas_folhas_recusa_secretaria_de_outro_orgao(): void
+    {
+        $outro = \App\Models\Orgao::query()->create(['nome' => 'Câmara Municipal de Teste', 'sigla' => 'CMT', 'uf' => 'MA', 'tipo' => 'camara']);
+        $fundo = Fundo::query()->create(['orgao_id' => $outro->id, 'sigla' => 'CMT', 'nome' => 'Câmara', 'nome_curto' => 'Câmara']);
+
+        $this->como($this->usuario('gestora'))->get(route('acervo.busca', ['q' => 'obra', 'fundo' => $fundo->id]))
+            ->assertSessionHasErrors('fundo');
+    }
+
+    public function test_trecho_fica_em_volta_do_termo_e_destaca_sem_acento(): void
+    {
+        $texto = implode(' ', array_fill(0, 60, 'palavra')).' Contrato da LICITAÇÃO nº 12 '.implode(' ', array_fill(0, 60, 'fim'));
+        $trecho = \App\Busca\Trecho::recortar($texto, ['licitacao']);
+
+        $this->assertStringStartsWith('… ', $trecho);
+        $this->assertStringEndsWith(' …', $trecho);
+        $this->assertStringContainsString('LICITAÇÃO', $trecho);
+        $marcadas = array_column(array_filter(\App\Busca\Trecho::partes($trecho, ['licitacao']), fn ($p) => $p[1]), 0);
+        $this->assertSame(['LICITAÇÃO'], array_values($marcadas));
+        $this->assertSame($trecho, implode('', array_column(\App\Busca\Trecho::partes($trecho, ['licitacao']), 0)), 'As partes juntas refazem o trecho.');
+    }
+
     public function test_endereco_antigo_da_aba_documentos_volta_ao_explorador(): void
     {
         $this->como($this->usuario('gestora'))->get('/acervo/documentos')->assertRedirect('/');

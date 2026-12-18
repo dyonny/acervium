@@ -104,6 +104,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
     Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
     Route::get('/acervo/processos', [\App\Http\Controllers\AcervoController::class, 'processos'])->name('acervo.processos');
     Route::redirect('/acervo/documentos', '/')->name('acervo.documentos');
+    Route::get('/acervo/busca', [\App\Http\Controllers\AcervoController::class, 'buscar'])->middleware('throttle:60,1,busca-folhas-tela')->name('acervo.busca');
     // Leitor do processo: estrutura, visor folha a folha com o PDF, texto do OCR e metadados (mesma regra da API).
     Route::middleware('throttle:240,1,leitor')->group(function () {
         Route::get('/acervo/processos/{codigo}', [\App\Http\Controllers\LeitorController::class, 'mostrar'])->where('codigo', '[A-Za-z0-9-]{4,30}')->name('leitor');
