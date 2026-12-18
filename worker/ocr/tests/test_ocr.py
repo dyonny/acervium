@@ -7,7 +7,6 @@ OCRmyPDF/Tesseract não estão instalados (ex.: estação Windows de desenvolvim
 from __future__ import annotations
 
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -183,11 +182,13 @@ class IntegracaoOcrmypdfTest(unittest.TestCase):
     def test_pdf_gerado_no_teste_vira_pdfa_com_texto_por_pagina(self):
         with tempfile.TemporaryDirectory() as pasta:
             entrada = gerar(Path(pasta) / "entrada.pdf", ["Processo 0123/2014", "Medicoes da obra"])
-            # O PDF gerado já tem texto: --force-ocr não é usado (ele rasteriza); skip-text mantém o original.
-            executar = lambda cmd, **kw: subprocess.run([*cmd[:-2], "--skip-text", *cmd[-2:]], **kw)  # noqa: E731
-            r = OcrmypdfTesseract(executar=executar).processar(entrada, Path(pasta) / "saida.pdf", total_paginas=2)
+            # O PDF gerado já tem texto: o OCRmyPDF recusa (código 6) e o provedor tenta de novo com --skip-text,
+            # lendo o texto do próprio PDF (é o caminho do PDF que nasceu digital).
+            r = OcrmypdfTesseract().processar(entrada, Path(pasta) / "saida.pdf", total_paginas=2)
             self.assertTrue((Path(pasta) / "saida.pdf").exists())
             self.assertEqual(len(r.paginas), 2)
+            self.assertIn("0123/2014", r.paginas[0])
+            self.assertIn("Medicoes", r.paginas[1])
 
 
 if __name__ == "__main__":
