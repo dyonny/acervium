@@ -194,10 +194,11 @@
 .ficha .justificar label { font-size: 12px; font-weight: 700; }
 
 /* Digitalização em Tela cheia: ocupa a tela toda, com as quatro etapas lado a lado e rolagem própria. */
-.tela-cheia .digitalizacao { max-width: none; }
-.tela-cheia .digitalizacao .dig-ajuda { display: none; }
-.tela-cheia .digitalizacao .esteira { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tela-cheia .digitalizacao .etapa { max-height: calc(100vh - 120px); overflow: auto; align-content: start; }
+.dig-cab { margin-bottom: 4px; }
+.digitalizacao:fullscreen { overflow: auto; padding: 16px 20px; background: var(--acv-fundo); max-width: none; }
+.digitalizacao:fullscreen .dig-ajuda { display: none; }
+.digitalizacao:fullscreen .esteira { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.digitalizacao:fullscreen .etapa { max-height: calc(100vh - 120px); overflow: auto; align-content: start; }
 
 /* Conferência: fila à esquerda; PDF e campos lado a lado. */
 .conf { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -270,11 +271,12 @@
 .meta-lista dt { font-weight: 700; color: var(--acv-texto-2); margin-top: 6px; }
 .meta-lista dd { margin: 0; overflow-wrap: anywhere; color: var(--acv-texto); }
 .meta-lista .mono { font-family: var(--acv-mono); font-size: 12px; }
-.tela-cheia .leitor .leitor-cab .ajuda { display: none; }
-.tela-cheia .leitor .proc { grid-template-columns: 260px minmax(0, 1fr) 320px; }
-.tela-cheia .leitor .proc-meta { grid-column: auto; max-height: calc(100vh - 120px); overflow: auto; }
-.tela-cheia .leitor .proc-lado { max-height: calc(100vh - 120px); overflow: auto; }
-.tela-cheia .leitor .visor-pdf { height: calc(100vh - 190px); }
+.leitor:fullscreen { overflow: auto; padding: 16px 20px; background: var(--acv-fundo); }
+.leitor:fullscreen .leitor-cab .ajuda { display: none; }
+.leitor:fullscreen .proc { grid-template-columns: 260px minmax(0, 1fr) 320px; }
+.leitor:fullscreen .proc-meta { grid-column: auto; max-height: calc(100vh - 120px); overflow: auto; }
+.leitor:fullscreen .proc-lado { max-height: calc(100vh - 120px); overflow: auto; }
+.leitor:fullscreen .visor-pdf { height: calc(100vh - 190px); }
 .ficha .abrir { font-size: 13px; }
 
 /* Acervo › Processos: abas como no protótipo e tabela com assunto/interessado em duas linhas. */
@@ -384,23 +386,15 @@
     .ex-lado.aberto { display: block; }
     .ex-mostrar-filtros { display: inline-flex; }
 }
-.tela-cheia .acervo-ex .ex-ajuda { display: none; }
-.tela-cheia .acervo-ex .ex { grid-template-columns: 270px minmax(0, 1fr) 330px; }
-.tela-cheia .acervo-ex .ex-previa { grid-column: auto; }
-.tela-cheia .acervo-ex .ex-lista { height: calc(100vh - 330px); min-height: 360px; }
-.tela-cheia .acervo-ex .ex-lado, .tela-cheia .acervo-ex .ex-previa { max-height: calc(100vh - 250px); }
-.tela-cheia .acervo-ex .ex-cabecalho, .tela-cheia .acervo-ex .ex-linha { grid-template-columns: 32px minmax(0, 1fr) 130px 52px 60px 150px 92px; }
-.tela-cheia .acervo-ex .ex-cabecalho > *, .tela-cheia .acervo-ex .ex-linha > * { display: revert; }
-.tela-cheia .acervo-ex .ex-linha > .ex-ti, .tela-cheia .acervo-ex .ex-linha > .ex-tipo { display: grid; }
-
-/* Tela cheia contínua (public/js/tela-cheia.js): a moldura com o sistema dentro ocupa a tela; dentro dela, a
-   página ganha a classe tela-cheia, esconde rodapé e faixa de demonstração e cada tela usa o espaço a mais. */
-#moldura-tela-cheia { position: fixed; inset: 0; z-index: 10000; background: var(--acv-fundo); }
-#moldura-tela-cheia iframe { width: 100%; height: 100%; border: 0; display: block; }
-.moldura-ativa body { overflow: hidden; }
-.tela-cheia .plt-rodape, .tela-cheia .plt-demo { display: none; }
-.cli-topo { display: flex; align-items: center; gap: 12px; }
-.cli-topo .cli-tela-cheia { margin-left: auto; }
+.acervo-ex:fullscreen { overflow: auto; padding: 16px 20px; background: var(--acv-fundo); }
+.acervo-ex:fullscreen .ex-ajuda { display: none; }
+.acervo-ex:fullscreen .ex { grid-template-columns: 270px minmax(0, 1fr) 330px; }
+.acervo-ex:fullscreen .ex-previa { grid-column: auto; }
+.acervo-ex:fullscreen .ex-lista { height: calc(100vh - 330px); min-height: 360px; }
+.acervo-ex:fullscreen .ex-lado, .acervo-ex:fullscreen .ex-previa { max-height: calc(100vh - 250px); }
+.acervo-ex:fullscreen .ex-cabecalho, .acervo-ex:fullscreen .ex-linha { grid-template-columns: 32px minmax(0, 1fr) 130px 52px 60px 150px 92px; }
+.acervo-ex:fullscreen .ex-cabecalho > *, .acervo-ex:fullscreen .ex-linha > * { display: revert; }
+.acervo-ex:fullscreen .ex-linha > .ex-ti, .acervo-ex:fullscreen .ex-linha > .ex-tipo { display: grid; }
 
 /* Painel do arquivo (protótipo, tela "painel"): resumo, certificação por fundo, atenção, meta e evolução. */
 .painel-arquivo .kpis { margin: 4px 0 18px; }

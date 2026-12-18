@@ -24,6 +24,7 @@
             <p class="ajuda">{{ $dossie->assunto }}@if ($dossie->interessado) · Interessado: {{ $dossie->interessado }}@endif · {{ $dossie->ano }}</p>
         </div>
         <div class="acoes">
+            <button type="button" class="btn btn-secundario btn-sm" id="tela-cheia" aria-pressed="false" hidden>Tela cheia</button>
             <a class="btn btn-secundario btn-sm" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('inicio') }}">Voltar</a>
         </div>
     </div>
