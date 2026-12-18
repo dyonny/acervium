@@ -20,6 +20,7 @@
     var tags = document.getElementById('visor-tags');
     var caixaTexto = document.getElementById('visor-texto');
     var texto = document.getElementById('ocr-texto');
+    var cheia = document.getElementById('tela-cheia');
     var cache = {};
 
     var destacar = function (t) {
@@ -111,6 +112,21 @@
         if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1, true); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1, true); }
     });
+
+    // Tela cheia: a área do leitor ocupa a tela, sem menu, com estrutura, visor e metadados lado a lado.
+    if (cheia && raiz.requestFullscreen) {
+        cheia.hidden = false;
+        var marcar = function () {
+            var ligada = document.fullscreenElement === raiz;
+            cheia.textContent = ligada ? 'Sair da tela cheia' : 'Tela cheia';
+            cheia.setAttribute('aria-pressed', ligada ? 'true' : 'false');
+        };
+        cheia.addEventListener('click', function () {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else { raiz.requestFullscreen().catch(function () { window.alert('Este navegador não permitiu a tela cheia.'); }); }
+        });
+        document.addEventListener('fullscreenchange', marcar);
+    }
 
     ir(i, false);
 })();

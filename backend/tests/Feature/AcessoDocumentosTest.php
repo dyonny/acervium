@@ -267,10 +267,8 @@ class AcessoDocumentosTest extends TestCase
         $csp = $resposta->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
-        // Quadro só do próprio site (Tela cheia contínua); outro site não consegue pôr o sistema num quadro.
-        $this->assertStringContainsString("frame-ancestors 'self'", $csp);
-        $this->assertStringNotContainsString('frame-ancestors *', $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertSame('nosniff', $resposta->headers->get('X-Content-Type-Options'));
-        $this->assertSame('SAMEORIGIN', $resposta->headers->get('X-Frame-Options'));
+        $this->assertSame('DENY', $resposta->headers->get('X-Frame-Options'));
     }
 }
