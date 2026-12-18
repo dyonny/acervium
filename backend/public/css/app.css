@@ -223,3 +223,7 @@
 .sem-cert label { font-size: 12px; font-weight: 700; }
 .sem-cert .ajuda { margin: 0; font-size: 12px; }
 .aviso.info { background: var(--acv-ceu-100); color: var(--acv-azul-700); border: 1px solid var(--acv-linha); margin: 10px 0 0; }
+
+/* Selo dentro de cartão estreito (esteira, conferência): quebra a linha em vez de passar da borda. */
+.ficha .selo, .conf-campos .selo, .conf-fila .selo { white-space: normal; max-width: 100%; border-radius: 10px; align-items: flex-start; line-height: 1.35; padding-top: 3px; padding-bottom: 3px; }
+.ficha .selo::before, .conf-campos .selo::before, .conf-fila .selo::before { flex-shrink: 0; margin-top: 5px; }
