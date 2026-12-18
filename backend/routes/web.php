@@ -102,6 +102,8 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
 
     // Estrutura do acervo (fundos e plano de classificação) e envio de documentos pelo navegador.
     Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
+    // Painel do arquivo: números reais do acervo que o perfil pode abrir.
+    Route::get('/painel', [\App\Http\Controllers\PainelController::class, 'mostrar'])->name('painel');
     Route::get('/acervo/processos', [\App\Http\Controllers\AcervoController::class, 'processos'])->name('acervo.processos');
     Route::redirect('/acervo/documentos', '/')->name('acervo.documentos');
     Route::get('/acervo/busca', [\App\Http\Controllers\AcervoController::class, 'buscar'])->middleware('throttle:60,1,busca-folhas-tela')->name('acervo.busca');
