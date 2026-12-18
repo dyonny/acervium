@@ -45,7 +45,7 @@ class DigitalizacaoController extends Controller
             'aguardando' => $capturas->whereIn('status', ['na_fila', 'ocr_falhou'])->values(),
             'paraConferir' => $capturas->where('status', 'para_conferir')->values(),
             'certificacao' => $volumes()->whereIn('status', ['capturado', 'em_conferencia'])->orderBy('id')->limit(100)->get(),
-            'concluidos' => $volumes()->where('status', 'certificado')->orderByDesc('certificado_em')->limit(10)->get(),
+            'concluidos' => $volumes()->whereIn('status', ['certificado', 'sem_certificacao'])->orderByDesc('updated_at')->limit(10)->get(),
             'podeCertificar' => Menu::permite($u, 'estrutura'),
             'fundos' => $this->fundos($request, $orgao),
             'classes' => Classe::query()->where('orgao_id', $orgao)->orderBy('codigo')->get(['id', 'codigo', 'nome']),

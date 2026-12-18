@@ -68,6 +68,7 @@ def processar_pedido(pedido: dict, provedor=None, chave: bytes | None = None, ra
             # Devolve a saída como foi pedida (não o caminho resolvido): o Laravel só aceita o PDF/A no caminho que ele pediu.
             "versao": 1, "volume_id": volume, "ok": True, "motor": r.motor, "idioma": r.idioma, "saida": str(pedido["saida"]),
             "processado_em": r.processado_em,
+            "nato_digital": bool(getattr(r, "nato_digital", False)),
             "paginas": [{"ordem_no_pdf": i + 1, "texto": t, "confianca": (r.confiancas[i] if i < len(r.confiancas) else None)} for i, t in enumerate(r.paginas)],
         }
     except (PedidoRecusado, AssinaturaInvalida) as erro:

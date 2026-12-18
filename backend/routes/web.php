@@ -118,6 +118,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
         Route::post('/enviar/volume', [\App\Http\Controllers\CapturaController::class, 'novoVolume'])->name('captura.volume');
         Route::post('/enviar/volumes/{volume}/justificativa', [\App\Http\Controllers\CapturaController::class, 'justificar'])->whereNumber('volume')->name('captura.justificar');
         Route::post('/enviar/volumes/{volume}/certificar', [\App\Http\Controllers\CapturaController::class, 'certificar'])->whereNumber('volume')->name('captura.certificar');
+        Route::post('/enviar/volumes/{volume}/sem-certificacao', [\App\Http\Controllers\CapturaController::class, 'semCertificacao'])->whereNumber('volume')->name('captura.sem_certificacao');
         Route::post('/digitalizacao', [\App\Http\Controllers\DigitalizacaoController::class, 'enviar'])->name('digitalizacao.enviar');
         Route::post('/digitalizacao/{captura}/conferir', [\App\Http\Controllers\DigitalizacaoController::class, 'conferir'])->whereNumber('captura')->name('digitalizacao.conferir');
         Route::post('/digitalizacao/{captura}/ocr', [\App\Http\Controllers\DigitalizacaoController::class, 'ocr'])->whereNumber('captura')->name('digitalizacao.ocr');

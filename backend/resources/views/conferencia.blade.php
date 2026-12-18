@@ -53,6 +53,9 @@
             <div class="conf-cab">
                 <h2 id="t-arquivo">{{ $captura->arquivo }}</h2>
                 <p class="ajuda">{{ $captura->paginas }} página(s) lida(s) pelo OCR · enviado {{ $captura->created_at?->diffForHumans() }}</p>
+                @if ($captura->sugestao('nato_digital'))
+                    <p class="aviso info" role="note">Este PDF nasceu digital (já tinha texto): não é cópia de um papel. Depois de conferir, ele pode ser arquivado sem certificar, na coluna Certificação da Digitalização.</p>
+                @endif
             </div>
             <div class="conf-lado">
                 <div class="conf-pdf">
