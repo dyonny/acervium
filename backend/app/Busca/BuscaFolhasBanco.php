@@ -3,6 +3,7 @@
 namespace App\Busca;
 
 use App\Models\Pagina;
+use App\Models\Peca;
 use App\Models\User;
 use App\Support\Acesso;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,6 +30,7 @@ class BuscaFolhasBanco implements BuscaFolhas
         $q = Pagina::query()
             ->join('volumes', 'volumes.id', '=', 'paginas.volume_id')
             ->join('dossies', 'dossies.id', '=', 'volumes.dossie_id')
+            ->leftJoin('fundos', 'fundos.id', '=', 'dossies.fundo_id')
             ->whereNotNull('paginas.texto_ocr');
         // Permissão primeiro: o texto só é comparado dentro do que o usuário pode ver.
         Acesso::aplicarDossies($q, $usuario, 'dossies.');
@@ -46,7 +48,11 @@ class BuscaFolhasBanco implements BuscaFolhas
         $total = (clone $q)->count();
         $linhas = $q->orderBy('dossies.codigo')->orderBy('volumes.numero_volume')->orderBy('paginas.numero_folha')->orderBy('paginas.lado')
             ->limit($limite)
-            ->get(['dossies.codigo', 'dossies.numero', 'dossies.natureza', 'volumes.numero_volume', 'paginas.numero_folha', 'paginas.lado', 'paginas.texto_ocr']);
+            ->get(['dossies.codigo', 'dossies.numero', 'dossies.natureza', 'dossies.sigilo', 'fundos.nome_curto', 'volumes.id as volume_id', 'volumes.numero_volume', 'paginas.numero_folha', 'paginas.lado', 'paginas.texto_ocr']);
+
+        // Peça em que cai cada folha (índice do volume), numa consulta só.
+        $pecas = Peca::query()->whereIn('volume_id', $linhas->pluck('volume_id')->unique())
+            ->orderBy('pagina_inicial')->get(['volume_id', 'titulo', 'pagina_inicial', 'pagina_final'])->groupBy('volume_id');
 
         return [
             'total' => $total,
@@ -57,7 +63,11 @@ class BuscaFolhasBanco implements BuscaFolhas
                 'folha' => (int) $l->numero_folha,
                 'lado' => $l->lado,
                 'rotulo' => ($l->natureza === 'processo' ? 'Processo '.$l->numero : 'Documento '.$l->codigo).', volume '.$l->numero_volume.', fl. '.$l->numero_folha.($l->lado === 'verso' ? ' v.' : ''),
-                'trecho' => mb_substr((string) $l->texto_ocr, 0, 300),
+                'secretaria' => $l->nome_curto,
+                'sigilo' => $l->sigilo,
+                'peca' => $pecas->get($l->volume_id)?->first(fn ($p) => $l->numero_folha >= $p->pagina_inicial && $l->numero_folha <= $p->pagina_final)?->titulo,
+                // Trecho em volta do primeiro termo encontrado, não o começo da folha.
+                'trecho' => Trecho::recortar((string) $l->texto_ocr, $termos),
             ])->all(),
         ];
     }

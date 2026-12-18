@@ -285,6 +285,20 @@
 .abas-acervo a:hover { color: var(--acv-texto); }
 .abas-acervo a[aria-current] { color: var(--acv-azul-600); border-bottom-color: var(--acv-azul-600); }
 .filtros .campo-curto { flex: 0 1 140px; min-width: 120px; }
+
+/* Acervo › Busca nas folhas (protótipo, tela "busca"): cada resultado é uma folha, com o trecho e o termo em destaque. */
+.filtros .campo-largo { flex: 2 1 280px; }
+.res-folhas-cartao { padding: 14px 16px; }
+.res-folhas-cartao h2 { margin: 0 0 8px; font-size: 17px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.res-folhas-cartao h2 .ajuda { margin: 0; font-size: 13px; font-weight: 400; }
+.res-folhas { list-style: none; margin: 0; padding: 0; }
+.res-folhas li { padding: 12px 0; border-top: 1px solid var(--acv-linha); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.res-folhas li:first-child { border-top: 0; }
+.res-folhas a { font-weight: 700; overflow-wrap: anywhere; }
+.res-folhas .res-info { color: var(--acv-texto-suave); font-size: 13px; }
+.res-folhas .trecho { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--acv-texto); overflow-wrap: anywhere; }
+.res-folhas mark { background: #FFE58A; color: inherit; padding: 0 1px; }
+.res-folhas-cartao .vazio { margin: 0; color: var(--acv-texto-suave); }
 .tabela-rolagem { overflow-x: auto; }
 .tabela-processos td { vertical-align: top; }
 .tabela-processos td small { display: block; font-size: 12px; color: var(--acv-texto-suave); margin-top: 2px; overflow-wrap: anywhere; }

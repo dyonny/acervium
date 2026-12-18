@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Busca\BuscaFolhas;
 use App\Models\Auditoria;
 use App\Models\Classe;
 use App\Models\Dossie;
@@ -11,6 +12,7 @@ use App\Support\Acesso;
 use App\Support\OrgaoAtual;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -122,6 +124,36 @@ class AcervoController extends Controller
             'classes' => Classe::query()->whereIn('id', $idsClasse)->orderBy('codigo')->get(['id', 'codigo', 'nome']),
             'anos' => (clone $base)->select('ano')->distinct()->orderByDesc('ano')->pluck('ano'),
             'totalVisivel' => (clone $base)->count(),
+        ]);
+    }
+
+    /**
+     * Acervo › Busca nas folhas (protótipo, tela "busca"): procura no texto do OCR de cada folha. Cada resultado aponta
+     * a folha e abre o leitor nela, com o termo em destaque. A permissão entra antes de casar o texto (BuscaFolhas).
+     */
+    public function buscar(Request $request, BuscaFolhas $busca): View
+    {
+        $usuario = $request->user();
+        $orgao = OrgaoAtual::exigir($usuario);
+        $filtros = $request->validate([
+            'q' => ['nullable', 'string', 'min:2', 'max:200'],
+            'fundo' => ['nullable', 'integer', Rule::exists('fundos', 'id')->where('orgao_id', $orgao)],
+            'ano' => ['nullable', 'integer', 'between:1800,2100'],
+        ], [], ['q' => 'termo', 'fundo' => 'secretaria']);
+        $q = trim((string) ($filtros['q'] ?? ''));
+
+        $resultado = null;
+        if ($q !== '') {
+            $resultado = $busca->buscar($usuario, $q, ['secretaria' => $filtros['fundo'] ?? null, 'ano' => $filtros['ano'] ?? null]);
+            // Números do termo (CPF, RG) são mascarados na trilha de auditoria, como na API.
+            Auditoria::registrar($usuario->id, 'busca.folhas', null, ['termo' => preg_replace('/\d/', '#', mb_substr($q, 0, 120)), 'total' => $resultado['total'], 'tela' => 'acervo'], $request->ip(), $request->userAgent());
+        }
+
+        return view('acervo-busca', [
+            'q' => $q,
+            'filtros' => $filtros,
+            'resultado' => $resultado,
+            'fundos' => Fundo::query()->where('orgao_id', $orgao)->orderBy('nome_curto')->get(['id', 'nome_curto']),
         ]);
     }
 
