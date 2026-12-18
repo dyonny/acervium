@@ -193,6 +193,13 @@
 .ficha .justificar { display: grid; gap: 6px; margin-top: 4px; }
 .ficha .justificar label { font-size: 12px; font-weight: 700; }
 
+/* Digitalização em Tela cheia: ocupa a tela toda, com as quatro etapas lado a lado e rolagem própria. */
+.dig-cab { margin-bottom: 4px; }
+.digitalizacao:fullscreen { overflow: auto; padding: 16px 20px; background: var(--acv-fundo); max-width: none; }
+.digitalizacao:fullscreen .dig-ajuda { display: none; }
+.digitalizacao:fullscreen .esteira { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.digitalizacao:fullscreen .etapa { max-height: calc(100vh - 120px); overflow: auto; align-content: start; }
+
 /* Conferência: fila à esquerda; PDF e campos lado a lado. */
 .conf { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .conf { grid-template-columns: minmax(0, 1fr); } }
