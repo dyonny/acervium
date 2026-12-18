@@ -5,6 +5,7 @@
 @section('conteudo')
 <section class="explorador" aria-labelledby="titulo-acervo">
     <h1 id="titulo-acervo">Acervo</h1>
+    @include('_abas-acervo', ['aba' => 'documentos'])
     <p class="ajuda" id="resumo" aria-live="polite">Carregando…</p>
 
     <form id="filtros" class="filtros" role="search" aria-label="Buscar documentos">

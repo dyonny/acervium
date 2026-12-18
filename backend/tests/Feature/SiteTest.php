@@ -142,7 +142,7 @@ class SiteTest extends TestCase
             'orgao_id' => $orgao->id, 'perfil' => 'consulta', 'fundo_id' => null, 'ativo' => true,
         ]);
 
-        $this->actingAs($usuario)->get('/')->assertOk()->assertViewIs('explorar');
+        $this->actingAs($usuario)->get('/')->assertOk()->assertViewIs('acervo-processos');
     }
 
     public function test_area_restrita_continua_mandando_o_visitante_ao_login(): void
