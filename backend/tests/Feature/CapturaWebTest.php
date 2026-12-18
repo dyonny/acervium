@@ -82,7 +82,7 @@ class CapturaWebTest extends TestCase
         $this->assertSame('capturado', $volume->status);
         Storage::disk('local')->assertExists($volume->caminho_objeto);
         $this->assertStringStartsWith('entrada/web/'.$this->ros->id.'/', $volume->caminho_objeto);
-        $this->assertSame(['hash_sha256'], array_keys(array_intersect_key(Volume::METADADOS_DECRETO, array_flip($volume->metadadosVazios()))), 'Só o hash fica para a certificação.');
+        $this->assertSame([], $volume->metadadosVazios(['hash_sha256']), 'Só o hash fica para a certificação.');
         $this->assertSame($operador->name, $volume->meta_responsavel_digitalizacao);
         $this->assertSame($volume->id, $this->app->make(FilaOcr::class)->pedidos[0]['volume_id']);
         $this->assertSame(1, Auditoria::query()->where('acao', 'captura.enviado')->count());
