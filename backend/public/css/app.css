@@ -271,3 +271,17 @@
 .leitor:fullscreen .proc-lado { max-height: calc(100vh - 120px); overflow: auto; }
 .leitor:fullscreen .visor-pdf { height: calc(100vh - 190px); }
 .ficha .abrir { font-size: 13px; }
+
+/* Acervo › Processos: abas como no protótipo e tabela com assunto/interessado em duas linhas. */
+.abas-acervo { display: flex; gap: 4px; border-bottom: 1px solid var(--acv-linha); margin: 10px 0 4px; }
+.abas-acervo a { padding: 8px 14px; text-decoration: none; color: var(--acv-texto-suave); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.abas-acervo a:hover { color: var(--acv-texto); }
+.abas-acervo a[aria-current] { color: var(--acv-azul-600); border-bottom-color: var(--acv-azul-600); }
+.filtros .campo-curto { flex: 0 1 140px; min-width: 120px; }
+.tabela-rolagem { overflow-x: auto; }
+.tabela-processos td { vertical-align: top; }
+.tabela-processos td small { display: block; font-size: 12px; color: var(--acv-texto-suave); margin-top: 2px; overflow-wrap: anywhere; }
+.tabela-processos .num { text-align: right; white-space: nowrap; }
+.tabela-processos .selo { white-space: nowrap; }
+.tabela-processos .mono { font-family: var(--acv-mono); }
+.paginacao [aria-disabled="true"] { opacity: .45; pointer-events: none; }

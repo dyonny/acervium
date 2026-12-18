@@ -83,7 +83,8 @@ Route::post('/redefinir-senha', [SenhaController::class, 'redefinir'])->middlewa
 
 // Aplicação: tudo abaixo exige sessão autenticada
 // Página inicial: visitante vê o site público (landing); servidor conectado vê o Acervo.
-Route::get('/', [ExplorarController::class, 'index'])->middleware(['site.visitante', 'auth', 'orgao', 'segundo.fator'])->name('inicio');
+// Início da área logada: Acervo › Processos (dossiês, volumes e folhas). O cadastro anterior de documentos fica na aba Documentos.
+Route::get('/', [\App\Http\Controllers\AcervoController::class, 'processos'])->middleware(['site.visitante', 'auth', 'orgao', 'segundo.fator'])->name('inicio');
 
 Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
     // Segurança da conta: segundo fator (aplicativo autenticador) e códigos de recuperação.
@@ -101,6 +102,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
 
     // Estrutura do acervo (fundos e plano de classificação) e envio de documentos pelo navegador.
     Route::get('/acervo/estrutura', [\App\Http\Controllers\EstruturaController::class, 'index'])->name('estrutura');
+    Route::get('/acervo/documentos', [ExplorarController::class, 'index'])->name('acervo.documentos');
     // Leitor do processo: estrutura, visor folha a folha com o PDF, texto do OCR e metadados (mesma regra da API).
     Route::middleware('throttle:240,1,leitor')->group(function () {
         Route::get('/acervo/processos/{codigo}', [\App\Http\Controllers\LeitorController::class, 'mostrar'])->where('codigo', '[A-Za-z0-9-]{4,30}')->name('leitor');
