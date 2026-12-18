@@ -4,8 +4,10 @@ namespace App\Servicos\Ocr;
 
 use App\Exceptions\RegraArquivistica;
 use App\Models\Auditoria;
+use App\Models\Captura;
 use App\Models\Pagina;
 use App\Models\Volume;
+use App\Servicos\Captura\ExtratorCampos;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -52,14 +54,39 @@ class ServicoOcr
     }
 
     /**
+     * OCR de um arquivo da fila de captura (Digitalização), antes de existir volume. O pedido usa o
+     * identificador "captura-<id>" no lugar do número do volume; o worker devolve o mesmo valor.
+     *
+     * @return array<string, mixed> O pedido enviado.
+     */
+    public function solicitarCaptura(Captura $captura): array
+    {
+        $pedido = $this->assinatura()->assinarPedido([
+            'versao' => 1,
+            'volume_id' => $captura->idOcr(),
+            'entrada' => $captura->caminho,
+            'saida' => $this->saidaCaptura($captura->id),
+            'idioma' => config('acervium.ocr.idioma', 'por'),
+            'total_paginas' => null,
+        ]);
+        Cache::put(self::PENDENTE.$captura->idOcr(), true, Carbon::now()->addDays(7));
+        $this->fila->enviarPedido($pedido);
+
+        return $pedido;
+    }
+
+    /**
      * Grava um resultado do worker. Falha do worker não muda as páginas e fica na auditoria.
      *
      * @param  array<string, mixed>  $resultado
      */
-    public function registrar(array $resultado): Volume
+    public function registrar(array $resultado): Volume|Captura
     {
         if (! $this->assinatura()->resultadoValido($resultado)) {
             throw new RegraArquivistica('Resultado de OCR sem assinatura válida.');
+        }
+        if (str_starts_with((string) ($resultado['volume_id'] ?? ''), 'captura-')) {
+            return $this->registrarCaptura($resultado);
         }
         $volumeId = (int) ($resultado['volume_id'] ?? 0);
         if (! Cache::has(self::PENDENTE.$volumeId)) {
@@ -150,12 +177,76 @@ class ServicoOcr
                 $this->registrar($resultado);
             } catch (Throwable $e) {
                 // Recusado (assinatura, volume certificado, formato): fica registrado e o lote segue.
-                Auditoria::registrar(null, 'ocr.resultado', 'volume:'.(int) ($resultado['volume_id'] ?? 0), ['ok' => false, 'erro' => 'Resultado recusado: '.mb_substr($e->getMessage(), 0, 200)]);
+                $alvo = (string) ($resultado['volume_id'] ?? '');
+                Auditoria::registrar(null, 'ocr.resultado', str_starts_with($alvo, 'captura-') ? $alvo : 'volume:'.(int) $alvo, ['ok' => false, 'erro' => 'Resultado recusado: '.mb_substr($e->getMessage(), 0, 200)]);
             }
             $feitos++;
         }
 
         return $feitos;
+    }
+
+    /**
+     * Resultado de um arquivo da fila de captura: guarda o texto por página e as sugestões de campos
+     * (ExtratorCampos) para a conferência. O volume só nasce quando alguém confere.
+     *
+     * @param  array<string, mixed>  $resultado
+     */
+    private function registrarCaptura(array $resultado): Captura
+    {
+        $id = (string) $resultado['volume_id'];
+        if (! Cache::has(self::PENDENTE.$id)) {
+            throw new RegraArquivistica('Resultado de OCR sem pedido em andamento para esta captura.');
+        }
+        $capturaId = (int) substr($id, strlen('captura-'));
+
+        $captura = DB::transaction(function () use ($capturaId, $resultado) {
+            $captura = Captura::query()->lockForUpdate()->findOrFail($capturaId);
+            if ($captura->status !== 'na_fila') {
+                throw new RegraArquivistica('Esta captura já saiu da fila de OCR.');
+            }
+            if (! ($resultado['ok'] ?? false)) {
+                $captura->update(['status' => 'ocr_falhou', 'erro' => mb_substr((string) ($resultado['erro'] ?? 'erro desconhecido'), 0, 500)]);
+
+                return $captura;
+            }
+            $paginas = [];
+            foreach (is_array($resultado['paginas'] ?? null) ? $resultado['paginas'] : [] as $p) {
+                $ordem = is_array($p) ? (int) ($p['ordem_no_pdf'] ?? 0) : 0;
+                if ($ordem >= 1 && ! isset($paginas[$ordem])) {
+                    $confianca = isset($p['confianca']) && is_numeric($p['confianca']) ? max(0, min(1, (float) $p['confianca'])) : null;
+                    $paginas[$ordem] = ['ordem' => $ordem, 'texto' => mb_substr((string) ($p['texto'] ?? ''), 0, 200000), 'confianca' => $confianca];
+                }
+            }
+            ksort($paginas);
+            $paginas = array_values($paginas);
+            if ($paginas === []) {
+                $captura->update(['status' => 'ocr_falhou', 'erro' => 'O OCR não devolveu nenhuma página.']);
+
+                return $captura;
+            }
+            $classes = \App\Models\Classe::query()->where('orgao_id', $captura->orgao_id)->get(['id', 'codigo', 'nome']);
+            $sugestoes = (new ExtratorCampos)->extrair(array_column($paginas, 'texto'), $classes);
+            $captura->update([
+                'status' => 'para_conferir', 'erro' => null, 'paginas' => count($paginas),
+                'texto_paginas' => json_encode($paginas, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+                'sugestoes' => $sugestoes,
+                'ocr_motor' => mb_substr((string) ($resultado['motor'] ?? 'desconhecido'), 0, 120),
+                'ocr_em' => $this->data($resultado['processado_em'] ?? null),
+                'caminho_pdfa' => ($resultado['saida'] ?? null) === $this->saidaCaptura($captura->id) ? $resultado['saida'] : null,
+            ]);
+
+            return $captura;
+        });
+        Cache::forget(self::PENDENTE.$id);
+        Auditoria::registrar(null, 'ocr.resultado', $id, ['ok' => $captura->status === 'para_conferir', 'paginas' => $captura->paginas, 'erro' => $captura->erro]);
+
+        return $captura;
+    }
+
+    private function saidaCaptura(int $capturaId): string
+    {
+        return rtrim((string) config('acervium.ocr.pasta_saida'), '/\\').'/captura-'.$capturaId.'-pdfa.pdf';
     }
 
     private function saidaEsperada(int $volumeId): string

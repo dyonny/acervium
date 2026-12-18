@@ -102,6 +102,8 @@ return [
         'pai' => 'classe superior',
         'password' => 'senha',
         'pdf' => 'PDF',
+        'pdfs' => 'arquivos PDF',
+        'pdfs.*' => 'PDF',
         'perfil' => 'perfil',
         'planilha' => 'planilha',
         'prazo_corrente_anos' => 'anos na fase corrente',
