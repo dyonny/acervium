@@ -2,8 +2,8 @@
 
 @section('titulo', 'Enviar documentos')
 
-@php($rotuloStatus = ['capturado' => 'Aguardando OCR', 'em_conferencia' => 'Em conferência', 'certificado' => 'Certificado', 'bloqueado' => 'Bloqueado'])
-@php($seloStatus = ['capturado' => 'atencao', 'em_conferencia' => '', 'certificado' => 'ok', 'bloqueado' => 'critico'])
+@php($rotuloStatus = ['capturado' => 'Aguardando OCR', 'em_conferencia' => 'Em conferência', 'certificado' => 'Certificado', 'bloqueado' => 'Bloqueado', 'sem_certificacao' => 'Sem certificação'])
+@php($seloStatus = ['capturado' => 'atencao', 'em_conferencia' => '', 'certificado' => 'ok', 'bloqueado' => 'critico', 'sem_certificacao' => 'marca'])
 @php($generos = \App\Servicos\Captura\CapturaWeb::GENEROS)
 
 @section('conteudo')

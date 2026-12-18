@@ -80,6 +80,7 @@ class ProvedoresTest(unittest.TestCase):
         self.assertIn("--skip-text", comandos[1])
         self.assertLess(comandos[1].index("--skip-text"), comandos[1].index("--"), "a opção vem antes do fim das opções")
         self.assertEqual(r.paginas, ["Comunicado digital", "Texto escaneado da folha 2"])
+        self.assertTrue(r.nato_digital)
         self.assertEqual(lidas, [0])
 
     def test_paddle_e_opcional_e_vem_desligado(self):

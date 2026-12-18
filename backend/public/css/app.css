@@ -214,3 +214,12 @@
 .conf-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 16px; }
 .conf-rodape .herda { margin: 0; flex: 1 1 400px; }
 .ocr-texto { white-space: pre-wrap; max-height: 320px; overflow: auto; background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 12px; font-size: 13px; }
+
+/* Arquivar sem certificar (Digitalização). */
+.ficha.sem { border-left: 3px solid var(--acv-azul-600); }
+.sem-cert { margin-top: 6px; }
+.sem-cert summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--acv-marinho-800); }
+.sem-cert form { display: grid; gap: 6px; margin-top: 8px; }
+.sem-cert label { font-size: 12px; font-weight: 700; }
+.sem-cert .ajuda { margin: 0; font-size: 12px; }
+.aviso.info { background: var(--acv-ceu-100); color: var(--acv-azul-700); border: 1px solid var(--acv-linha); margin: 10px 0 0; }

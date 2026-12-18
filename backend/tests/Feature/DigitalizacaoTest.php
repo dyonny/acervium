@@ -50,7 +50,7 @@ class DigitalizacaoTest extends TestCase
     }
 
     /** Simula o worker devolvendo o texto das páginas para o último pedido feito. */
-    private function ocrDevolve(array $textos, bool $ok = true): void
+    private function ocrDevolve(array $textos, bool $ok = true, array $extra = []): void
     {
         $fila = $this->app->make(FilaOcr::class);
         $pedido = end($fila->pedidos);
@@ -61,7 +61,7 @@ class DigitalizacaoTest extends TestCase
         }
         $fila->resultados[] = (new AssinaturaOcr((string) config('acervium.ocr.chave')))->assinarResultado($ok
             ? ['versao' => 1, 'volume_id' => $pedido['volume_id'], 'ok' => true, 'motor' => 'teste', 'idioma' => 'por', 'saida' => $pedido['saida'],
-                'processado_em' => '2026-12-18T10:00:00+00:00', 'paginas' => $paginas]
+                'processado_em' => '2026-12-18T10:00:00+00:00', 'paginas' => $paginas] + $extra
             : ['versao' => 1, 'volume_id' => $pedido['volume_id'], 'ok' => false, 'erro' => 'PDF corrompido']);
         $this->artisan('acervium:ocr-resultados')->assertSuccessful();
     }
@@ -202,6 +202,50 @@ class DigitalizacaoTest extends TestCase
         $this->como($u)->from('/digitalizacao')->post(route('digitalizacao.descartar', $c))->assertRedirect('/digitalizacao');
         $this->assertSame(0, Captura::query()->count());
         Storage::disk('local')->assertMissing($c->caminho);
+    }
+
+    public function test_pdf_nato_digital_pode_ser_arquivado_sem_certificar_e_certificado_depois(): void
+    {
+        $u = $this->usuario('operador');
+        $this->como($u)->post('/digitalizacao', ['pdfs' => [$this->pdf()]]);
+        $this->ocrDevolve([self::CAPA, 'Despacho: de acordo.'], true, ['nato_digital' => true]);
+        $c = Captura::query()->firstOrFail();
+        $this->assertTrue($c->sugestao('nato_digital'));
+        $this->como($u)->get(route('digitalizacao.conferencia', $c))->assertSee('Este PDF nasceu digital');
+        $this->como($u)->post(route('digitalizacao.conferir', $c), $this->campos())->assertSessionHasNoErrors();
+        $volume = Volume::query()->findOrFail($c->refresh()->volume_id);
+        $this->assertTrue($volume->nato_digital);
+
+        $gestora = $this->usuario('gestora');
+        $this->como($gestora)->get('/digitalizacao')->assertSee('Arquivar sem certificar')->assertSee('Nasceu digital: a certificação pode ser dispensada');
+        $this->como($u)->post(route('captura.sem_certificacao', $volume), ['motivo' => 'nato_digital'])->assertForbidden();
+        $this->como($gestora)->post(route('captura.sem_certificacao', $volume), ['motivo' => 'inventado'])->assertSessionHasErrors('motivo');
+
+        $this->como($gestora)->post(route('captura.sem_certificacao', $volume), ['motivo' => 'nato_digital', 'observacao' => 'Comunicado publicado no site', 'voltar' => 'digitalizacao'])
+            ->assertRedirect(route('digitalizacao'))->assertSessionHasNoErrors();
+        $volume->refresh();
+        $this->assertSame('sem_certificacao', $volume->status);
+        $this->assertSame($gestora->id, $volume->arquivado_por);
+        $this->assertSame('Comunicado publicado no site', $volume->observacao_sem_certificacao);
+        $this->assertSame(1, \App\Models\Auditoria::query()->where('acao', 'volume.sem_certificacao')->count());
+        $this->como($gestora)->get('/digitalizacao')->assertSee('Sem certificação: nasceu digital')->assertSee('Certificar agora');
+
+        // Mudou de ideia: ainda dá para certificar.
+        $this->como($gestora)->post(route('captura.certificar', $volume), ['voltar' => 'digitalizacao'])->assertSessionHasNoErrors();
+        $this->assertSame('certificado', $volume->refresh()->status);
+    }
+
+    public function test_volume_sem_ocr_pronto_nao_e_arquivado_sem_certificar(): void
+    {
+        $this->como($this->usuario('operador'))->post('/enviar/dossie', [
+            'fundo_id' => Fundo::query()->where('orgao_id', $this->ros->id)->value('id'), 'classe_id' => Classe::query()->where('orgao_id', $this->ros->id)->value('id'),
+            'natureza' => 'processo', 'numero' => '0999/2016', 'ano' => 2016, 'assunto' => 'Teste', 'sigilo' => 'restrito',
+            'tipo_documental' => 'Ofício', 'data_producao' => '2016', 'folhas' => 1, 'pdf' => $this->pdf('manual'),
+        ]);
+        $volume = Volume::query()->where('status', 'capturado')->firstOrFail();
+        $this->como($this->usuario('gestora'))->post(route('captura.sem_certificacao', $volume), ['motivo' => 'so_consulta'])
+            ->assertSessionHasErrors('certificacao');
+        $this->assertSame('capturado', $volume->refresh()->status);
     }
 
     public function test_arquivo_de_outro_orgao_nao_aparece_nem_abre(): void

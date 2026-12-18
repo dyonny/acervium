@@ -61,11 +61,12 @@
         <section class="etapa" role="listitem" aria-labelledby="col-conf">
             <h2 id="col-conf">Para conferir <span>{{ $paraConferir->count() }}</span></h2>
             @forelse ($paraConferir as $c)
-                @php($achados = collect($c->sugestoes ?? [])->except(['folhas'])->count())
+                @php($achados = collect($c->sugestoes ?? [])->except(['folhas', 'nato_digital'])->count())
                 <article class="ficha">
                     <b class="nome">{{ $c->sugestao('numero') ? 'Nº '.$c->sugestao('numero') : $c->arquivo }}</b>
                     <small>{{ \Illuminate\Support\Str::limit($c->sugestao('assunto') ?? $c->arquivo, 80) }}</small>
                     <small>{{ $c->paginas }} página(s) · {{ $achados }} campo(s) encontrado(s)</small>
+                    @if ($c->sugestao('nato_digital'))<span class="selo marca">Nasceu digital</span>@endif
                     <div class="ficha-acoes"><a class="btn btn-sm btn-primario" href="{{ route('digitalizacao.conferencia', $c) }}">Conferir<span class="sr"> {{ $c->arquivo }}</span></a></div>
                 </article>
             @empty
@@ -83,6 +84,7 @@
                         <span class="selo atencao">Aguardando o OCR</span>
                     @else
                         <small>Folhas: {{ $v->folhas_declaradas }} declaradas, {{ $v->folhas_lidas ?? '—' }} lidas</small>
+                        @if ($v->nato_digital)<span class="selo marca">Nasceu digital: a certificação pode ser dispensada</span>@endif
                         @if (! $podeCertificar)
                             <span class="selo">Aguarda a gestão do arquivo certificar</span>
                         @elseif ($v->contagemLiberada())
@@ -92,6 +94,21 @@
                                 <label for="just-{{ $v->id }}">As folhas não batem: por quê?</label>
                                 <input id="just-{{ $v->id }}" name="justificativa" required minlength="10" maxlength="1000" placeholder="Ex.: versos em branco não escaneados">
                                 <button type="submit" class="btn btn-sm btn-secundario">Justificar</button></form>
+                        @endif
+                        @if ($podeCertificar)
+                            <details class="sem-cert" @if ($v->nato_digital) open @endif>
+                                <summary>Arquivar sem certificar</summary>
+                                <form method="post" action="{{ route('captura.sem_certificacao', $v) }}">@csrf<input type="hidden" name="voltar" value="digitalizacao">
+                                    <label for="motivo-{{ $v->id }}">Motivo</label>
+                                    <select id="motivo-{{ $v->id }}" name="motivo" required>
+                                        @foreach (\App\Models\Volume::MOTIVOS_SEM_CERTIFICACAO as $chave => $rotulo)<option value="{{ $chave }}" @selected($v->nato_digital ? $chave === 'nato_digital' : $chave === 'so_consulta')>{{ $rotulo }}</option>@endforeach
+                                    </select>
+                                    <label for="obs-{{ $v->id }}">Observação (opcional)</label>
+                                    <input id="obs-{{ $v->id }}" name="observacao" maxlength="500">
+                                    <p class="ajuda">Sem certificação, a cópia digital não substitui o papel: o original não pode ser descartado com base nela. Dá para certificar depois.</p>
+                                    <button type="submit" class="btn btn-sm btn-secundario">Arquivar sem certificar<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></button>
+                                </form>
+                            </details>
                         @endif
                     @endif
                 </article>
@@ -103,10 +120,18 @@
         <section class="etapa" role="listitem" aria-labelledby="col-ok">
             <h2 id="col-ok">Concluído <span>{{ $concluidos->count() }}</span></h2>
             @forelse ($concluidos as $v)
-                <article class="ficha ok">
+                <article class="ficha {{ $v->certificado() ? 'ok' : 'sem' }}">
                     <b class="nome">{{ $v->dossie->codigo }} · vol. {{ $v->numero_volume }}</b>
                     <small>{{ \Illuminate\Support\Str::limit($v->dossie->assunto, 80) }}</small>
-                    <small>Certificado {{ $v->certificado_em?->diffForHumans() }}</small>
+                    @if ($v->certificado())
+                        <small>Certificado {{ $v->certificado_em?->diffForHumans() }}</small>
+                    @else
+                        <span class="selo marca" title="{{ $v->observacao_sem_certificacao }}">Sem certificação: {{ mb_strtolower(\App\Models\Volume::MOTIVOS_SEM_CERTIFICACAO[$v->motivo_sem_certificacao] ?? '') }}</span>
+                        <small>Arquivado {{ $v->arquivado_em?->diffForHumans() }}</small>
+                        @if ($podeCertificar)
+                            <form method="post" action="{{ route('captura.certificar', $v) }}">@csrf<input type="hidden" name="voltar" value="digitalizacao"><button type="submit" class="btn btn-sm btn-secundario">Certificar agora<span class="sr"> {{ $v->dossie->codigo }} volume {{ $v->numero_volume }}</span></button></form>
+                        @endif
+                    @endif
                 </article>
             @empty
                 <p class="vazio">Os volumes certificados aparecem aqui.</p>

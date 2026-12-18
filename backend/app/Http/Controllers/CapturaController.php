@@ -29,7 +29,7 @@ class CapturaController extends Controller
         $situacao = $request->query('situacao', 'pendentes');
         $volumes = Volume::query()->with('dossie:id,codigo,assunto,orgao_id')
             ->whereHas('dossie', fn ($q) => $q->where('orgao_id', $orgao)->when($request->user()->fundo_id, fn ($q, $f) => $q->where('fundo_id', $f)))
-            ->when($situacao === 'pendentes', fn ($q) => $q->where('status', '!=', 'certificado'))
+            ->when($situacao === 'pendentes', fn ($q) => $q->whereNotIn('status', ['certificado', 'sem_certificacao']))
             ->when($situacao === 'certificados', fn ($q) => $q->where('status', 'certificado'))
             ->orderByDesc('id')->limit(100)->get();
         $orgaoModelo = Orgao::query()->find($orgao);
@@ -88,6 +88,18 @@ class CapturaController extends Controller
         $d = $request->validate(['justificativa' => ['required', 'string', 'min:10', 'max:1000']]);
 
         return $this->executar(fn () => $servico->justificar($volume, $request->user(), $d['justificativa'], $request->ip()), 'Justificativa registrada. O volume já pode ser certificado.');
+    }
+
+    public function semCertificacao(Request $request, Volume $volume, ServicoCertificacao $servico): RedirectResponse
+    {
+        $this->volumeDoOrgao($request, $volume, true);
+        $d = $request->validate([
+            'motivo' => ['required', Rule::in(array_keys(Volume::MOTIVOS_SEM_CERTIFICACAO))],
+            'observacao' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        return $this->executar(fn () => $servico->arquivarSemCertificar($volume, $request->user(), $d['motivo'], $d['observacao'] ?? null, $request->ip()),
+            'Volume arquivado sem certificação. Ele continua pesquisável; se precisar, ainda pode ser certificado depois.');
     }
 
     public function certificar(Request $request, Volume $volume, ServicoCertificacao $servico): RedirectResponse

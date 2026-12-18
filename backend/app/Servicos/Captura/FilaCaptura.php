@@ -151,6 +151,7 @@ final class FilaCaptura
             'ocr_motor' => $captura->ocr_motor, 'ocr_idioma' => config('acervium.ocr.idioma', 'por'), 'ocr_em' => $captura->ocr_em,
             'caminho_pdfa' => $captura->caminho_pdfa,
             'status' => 'em_conferencia',
+            'nato_digital' => (bool) $captura->sugestao('nato_digital'),
         ]);
     }
 }

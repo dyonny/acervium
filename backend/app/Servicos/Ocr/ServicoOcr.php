@@ -227,6 +227,10 @@ class ServicoOcr
             }
             $classes = \App\Models\Classe::query()->where('orgao_id', $captura->orgao_id)->get(['id', 'codigo', 'nome']);
             $sugestoes = (new ExtratorCampos)->extrair(array_column($paginas, 'texto'), $classes);
+            if (! empty($resultado['nato_digital'])) {
+                // O OCRmyPDF achou texto no PDF: ele nasceu digital (não é cópia de papel), então pode dispensar a certificação.
+                $sugestoes['nato_digital'] = ['valor' => true, 'nivel' => 'alto', 'fonte' => 'o PDF já tinha texto'];
+            }
             $captura->update([
                 'status' => 'para_conferir', 'erro' => null, 'paginas' => count($paginas),
                 'texto_paginas' => json_encode($paginas, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),

@@ -14,7 +14,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Volume extends Model
 {
-    public const STATUS = ['capturado', 'em_conferencia', 'certificado', 'bloqueado'];
+    public const STATUS = ['capturado', 'em_conferencia', 'certificado', 'bloqueado', 'sem_certificacao'];
+
+    /**
+     * Motivos para concluir sem a certificação do Decreto 10.278. Sem ela, a cópia digital não substitui o papel:
+     * o volume fica pesquisável e consultável, mas o papel não pode ser descartado com base nele.
+     */
+    public const MOTIVOS_SEM_CERTIFICACAO = [
+        'nato_digital' => 'Nasceu digital (não é cópia de um papel)',
+        'so_consulta' => 'Digitalizado só para consulta',
+        'papel_mantido' => 'O papel original será mantido',
+    ];
 
     /** Decreto 10.278, Anexo II: os 13 metadados obrigatórios para órgão público, coluna => rótulo. */
     public const METADADOS_DECRETO = [
@@ -47,6 +57,8 @@ class Volume extends Model
         'ocr_em' => 'datetime',
         'folhas_declaradas' => 'integer',
         'folhas_lidas' => 'integer',
+        'nato_digital' => 'boolean',
+        'arquivado_em' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -111,6 +123,12 @@ class Volume extends Model
     public function certificado(): bool
     {
         return $this->status === 'certificado';
+    }
+
+    /** Concluído sem certificação (ainda pode ser certificado depois). */
+    public function semCertificacao(): bool
+    {
+        return $this->status === 'sem_certificacao';
     }
 
     public function contagemConfere(): bool

@@ -31,6 +31,7 @@ class ResultadoOcr:
     paginas: list[str]
     saida: str
     confiancas: list[float | None] = field(default_factory=list)
+    nato_digital: bool = False  # o PDF já tinha texto (exportado de editor): não é cópia de papel
     processado_em: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
 
@@ -87,7 +88,7 @@ class OcrmypdfTesseract(ProvedorOcr):
                 # No sidecar, a página pulada vem como "[OCR skipped on page(s) N]": o texto vem do próprio PDF.
                 paginas = [self._ler_texto(Path(entrada), i) if (not t or self.PULADA.match(t)) else t for i, t in enumerate(paginas)]
         # O sidecar não traz confiança; o Laravel grava nulo e a conferência trata como "a confirmar".
-        return ResultadoOcr(motor=self.motor(), idioma=idioma, paginas=paginas, saida=str(saida), confiancas=[None] * len(paginas))
+        return ResultadoOcr(motor=self.motor(), idioma=idioma, paginas=paginas, saida=str(saida), confiancas=[None] * len(paginas), nato_digital=digital)
 
 
 def _texto_embutido(pdf: Path, indice: int) -> str:

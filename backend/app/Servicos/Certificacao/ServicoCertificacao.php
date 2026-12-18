@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
  * - certificar(): só com a contagem de folhas conferida ou justificada e os 13 metadados do Decreto
  *   preenchidos; calcula o SHA-256 do PDF/A, assina, carimba e trava o volume;
  * - justificar(): libera a diferença de folhas com quem justificou e por quê;
+ * - arquivarSemCertificar(): conclui sem certificar, com motivo (o volume pode ser certificado depois);
  * - corrigirMetadado(): volume certificado não muda; a correção vira nova versão, com motivo;
  * - juntar(): documento novo entra como volume novo; os anteriores não mudam.
  * Tudo vai para a trilha de auditoria.
@@ -26,6 +27,38 @@ class ServicoCertificacao
 {
     public function __construct(private Assinador $assinador, private CarimboTempo $carimbo)
     {
+    }
+
+    /**
+     * Conclui o volume sem a certificação do Decreto 10.278 (ex.: documento que já nasceu digital). Ele continua
+     * pesquisável, mas a cópia não substitui o papel. Pode ser certificado depois: certificar() aceita este status.
+     */
+    public function arquivarSemCertificar(Volume $volume, User $usuario, string $motivo, ?string $observacao = null, ?string $ip = null): Volume
+    {
+        if (! array_key_exists($motivo, Volume::MOTIVOS_SEM_CERTIFICACAO)) {
+            throw new RegraArquivistica('Motivo inválido: escolha um dos motivos da lista.');
+        }
+        $volume = DB::transaction(function () use ($volume, $usuario, $motivo, $observacao) {
+            $volume = Volume::query()->lockForUpdate()->findOrFail($volume->id);
+            if ($volume->certificado()) {
+                throw new RegraArquivistica('Este volume já está certificado.');
+            }
+            if ($volume->status !== 'em_conferencia') {
+                throw new RegraArquivistica('Só volume conferido, com o OCR pronto, pode ser arquivado sem certificar: espere o OCR terminar.');
+            }
+            $volume->update([
+                'status' => 'sem_certificacao', 'motivo_sem_certificacao' => $motivo,
+                'observacao_sem_certificacao' => filled($observacao) ? mb_substr(trim((string) $observacao), 0, 500) : null,
+                'arquivado_por' => $usuario->id, 'arquivado_em' => Carbon::now(),
+            ]);
+
+            return $volume;
+        });
+        Auditoria::registrar($usuario->id, 'volume.sem_certificacao', 'volume:'.$volume->id, [
+            'motivo' => $motivo, 'observacao' => $volume->observacao_sem_certificacao, 'nato_digital' => (bool) $volume->nato_digital,
+        ], $ip);
+
+        return $volume;
     }
 
     public function justificar(Volume $volume, User $usuario, string $motivo, ?string $ip = null): Volume
