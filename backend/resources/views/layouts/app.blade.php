@@ -32,7 +32,7 @@
             </a>
             @auth
                 @php($itensMenu = \App\Support\Menu::para($eu, request()->path()))
-                @php($icones = ['acervo' => 'acervo', 'auditoria' => 'escudo', 'usuarios' => 'usuarios', 'meu_contrato' => 'contrato', 'plataforma' => 'painel', 'gestao' => 'grafico', 'lai' => 'lai', 'campo' => 'qr', 'prototipo' => 'prototipo'])
+                @php($icones = ['acervo' => 'acervo', 'auditoria' => 'escudo', 'usuarios' => 'usuarios', 'meu_contrato' => 'contrato', 'plataforma' => 'painel', 'gestao' => 'grafico', 'lai' => 'lai', 'campo' => 'qr', 'prototipo' => 'prototipo', 'captura' => 'paginas', 'estrutura' => 'acervo'])
                 @if (count($itensMenu) > 0)
                     <nav aria-label="Principal" class="navegacao plt-nav">
                         <h2>Menu</h2>

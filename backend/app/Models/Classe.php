@@ -29,6 +29,11 @@ class Classe extends Model
         return $this->belongsTo(self::class, 'pai_id');
     }
 
+    public function dossies(): HasMany
+    {
+        return $this->hasMany(Dossie::class);
+    }
+
     public function filhas(): HasMany
     {
         return $this->hasMany(self::class, 'pai_id');
