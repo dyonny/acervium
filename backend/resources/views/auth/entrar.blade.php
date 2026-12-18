@@ -20,6 +20,9 @@
 
         <section class="entrada-cartao" aria-labelledby="titulo-entrada">
             <h1 id="titulo-entrada">Entrar no acervo</h1>
+            @if (! empty($clienteDoEndereco))
+                <p class="entrada-orgao">{{ $clienteDoEndereco->nome_curto ?: $clienteDoEndereco->nome }}</p>
+            @endif
             <p class="entrada-ajuda">Use o seu e-mail institucional e a senha do seu perfil.</p>
             @if (session('status'))
                 <p class="entrada-aviso" role="status">{{ session('status') }}</p>

@@ -24,6 +24,10 @@ return [
     // Ligada por padrão (protótipo e testes). Em produção com cliente real: ACERVIUM_DEMONSTRACAO=false.
     'demonstracao' => env('ACERVIUM_DEMONSTRACAO', true),
 
+    // Endereço principal do Acervium (sem "www."). Os clientes com endereço próprio (orgaos.endereco_acesso)
+    // usam subdomínios dele; subdomínio que não é de nenhum cliente responde 404. Padrão: o host do APP_URL.
+    'dominio' => env('ACERVIUM_DOMINIO', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
+
     'versao' => '4.0.0',
 
     // Protótipo de design (/prototipo): página com dados simulados e CSP mais frouxa (script e estilo inline).

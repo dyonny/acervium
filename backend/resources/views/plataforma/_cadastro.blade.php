@@ -12,7 +12,7 @@
         <div class="campo"><label for="uf">UF <span class="obrigatorio" aria-hidden="true">*</span></label><input id="uf" name="uf" value="{{ $v('uf') }}" required maxlength="2"></div>
         <div class="campo"><label for="municipio">Município</label><input id="municipio" name="municipio" value="{{ $v('municipio') }}" maxlength="120"></div>
         <div class="campo"><label for="codigo_ibge">Código IBGE do município</label><input id="codigo_ibge" name="codigo_ibge" value="{{ $v('codigo_ibge') }}" maxlength="7" inputmode="numeric"></div>
-        <div class="campo"><label for="endereco_acesso">Endereço de acesso</label><input id="endereco_acesso" name="endereco_acesso" value="{{ $v('endereco_acesso') }}" maxlength="120" aria-describedby="endereco-ajuda"><p id="endereco-ajuda" class="ajuda">Para o futuro subdomínio próprio. Ex.: rosario.acervium.com.br.</p></div>
+        <div class="campo"><label for="endereco_acesso">Endereço de acesso</label><input id="endereco_acesso" name="endereco_acesso" value="{{ $v('endereco_acesso') }}" maxlength="120" aria-describedby="endereco-ajuda"><p id="endereco-ajuda" class="ajuda">Endereço próprio do cliente. Ex.: rosario.acervium.com.br. Preenchido, os usuários do cliente só entram por ele (o DNS precisa estar ativo antes).</p></div>
     </div>
 </fieldset>
 <fieldset>

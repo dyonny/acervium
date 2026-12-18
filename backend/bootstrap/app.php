@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CabecalhosSeguranca::class,
             // Trocou a senha (redefinição por e-mail ou outra), as outras sessões abertas caem no pedido seguinte.
             \Illuminate\Session\Middleware\AuthenticateSession::class,
+            // Endereço próprio do cliente (ex.: institutojk.acervium.com.br): só os usuários daquele órgão entram por ele.
+            \App\Http\Middleware\IdentificaClientePeloEndereco::class,
         ]);
 
         // Escolha do aviso de cookies: gravada pelo JavaScript (public/js/cookies.js), então não vem criptografada.
