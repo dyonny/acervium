@@ -38,7 +38,7 @@ class EstruturaController extends Controller
         $orgao = $this->autorizar($request);
         $d = $request->validate($this->regrasFundo($orgao, null));
         $fundo = Fundo::query()->create(['orgao_id' => $orgao, 'sigla' => mb_strtoupper($d['sigla']), 'nome' => $d['nome'],
-            'nome_curto' => $d['nome_curto'] ?: $d['nome'], 'ativa' => true]);
+            'nome_curto' => ($d['nome_curto'] ?? null) ?: $d['nome'], 'ativa' => true]);
         Auditoria::registrar($request->user()->id, 'estrutura.fundo_criado', 'fundo:'.$fundo->id, ['sigla' => $fundo->sigla], $request->ip(), $request->userAgent());
 
         return redirect()->route('estrutura')->with('status', "Fundo {$fundo->sigla} cadastrado.");
@@ -50,7 +50,7 @@ class EstruturaController extends Controller
         abort_unless($fundo->orgao_id === $orgao, 404);
         $d = $request->validate($this->regrasFundo($orgao, $fundo));
         $usado = Dossie::query()->where('fundo_id', $fundo->id)->exists();
-        $fundo->update(['nome' => $d['nome'], 'nome_curto' => $d['nome_curto'] ?: $d['nome'], 'ativa' => $request->boolean('ativa')]
+        $fundo->update(['nome' => $d['nome'], 'nome_curto' => ($d['nome_curto'] ?? null) ?: $d['nome'], 'ativa' => $request->boolean('ativa')]
             + ($usado ? [] : ['sigla' => mb_strtoupper($d['sigla'])]));
         Auditoria::registrar($request->user()->id, 'estrutura.fundo_alterado', 'fundo:'.$fundo->id, ['sigla' => $fundo->sigla, 'ativa' => $fundo->ativa], $request->ip(), $request->userAgent());
 

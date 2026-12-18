@@ -152,13 +152,15 @@ final class CapturaWeb
         }
     }
 
-    /** Código público do dossiê: PA-<número>-<ano> para processo numerado; senão PA/DOC-<sequência>-<ano>. */
+    /** Código público do dossiê: PA-<número>[-<ano>] para processo numerado; senão PA/DOC-<sequência>-<ano>. */
     private function codigo(int $orgaoId, string $natureza, ?string $numero, int $ano): string
     {
         $existe = fn (string $c) => Dossie::query()->where('orgao_id', $orgaoId)->where('codigo', $c)->exists();
         $limpo = trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', (string) $numero), '-');
         if ($natureza === 'processo' && $limpo !== '') {
-            $codigo = 'PA-'.mb_strtoupper(mb_substr($limpo, 0, 20)).'-'.$ano;
+            // "0123/2014" vira PA-0123-2014: o ano só entra no fim se o número ainda não termina nele.
+            $limpo = mb_strtoupper(mb_substr($limpo, 0, 20));
+            $codigo = 'PA-'.$limpo.(str_ends_with($limpo, '-'.$ano) ? '' : '-'.$ano);
             if ($existe($codigo)) {
                 throw new RegraArquivistica("Já existe o dossiê {$codigo}. Para incluir mais um volume nele, use \"Novo volume em dossiê existente\".");
             }
