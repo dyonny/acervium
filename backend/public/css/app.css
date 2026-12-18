@@ -177,11 +177,11 @@
 .esteira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; margin-top: 8px; }
 @media (max-width: 1100px) { .esteira { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .esteira { grid-template-columns: minmax(0, 1fr); } }
-.etapa { background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); padding: 12px; display: grid; gap: 10px; }
+.etapa { background: var(--acv-superficie-2); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio-l); padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .etapa h2 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
 .etapa h2 span { font-size: 12px; font-weight: 700; background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: 999px; padding: 1px 9px; color: var(--acv-texto-suave); }
 .etapa .vazio { margin: 0; font-size: 13px; color: var(--acv-texto-suave); }
-.ficha { background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 10px 12px; display: grid; gap: 4px; box-shadow: var(--acv-sombra-1); }
+.ficha { background: var(--acv-superficie); border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; overflow-wrap: anywhere; box-shadow: var(--acv-sombra-1); }
 .ficha .nome { overflow-wrap: anywhere; font-size: 14px; }
 .ficha small { color: var(--acv-texto-suave); font-size: 12px; }
 .ficha.falhou { border-color: var(--acv-critico); }
