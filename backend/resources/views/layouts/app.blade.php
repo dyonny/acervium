@@ -17,6 +17,13 @@
     @endif
     @php($eu = auth()->user())
     @php($orgaoAtual = $eu?->orgao_id ? \App\Models\Orgao::query()->find($eu->orgao_id) : null)
+    @php($emSuporte = \App\Support\AcessoSuporte::naRequisicao(request()))
+    @if ($emSuporte)
+        <div class="cli-suporte" role="status">
+            <span>Você está no sistema de <b>{{ $orgaoAtual?->nome_curto ?: $orgaoAtual?->nome }}</b> como equipe da plataforma, com perfil de administrador. Tudo o que for feito fica na auditoria.</span>
+            <form method="post" action="{{ route('plataforma.acesso.sair') }}">@csrf<button type="submit">Voltar ao painel da plataforma</button></form>
+        </div>
+    @endif
     <div class="plt-app">
         <aside class="plt-lateral" aria-label="Acervium">
             <a class="plt-marca" href="{{ route('inicio') }}">
@@ -37,7 +44,7 @@
                 <div class="plt-usuario">
                     <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($eu->name, 0, 1)) }}</span>
                     <span><b>{{ \Illuminate\Support\Str::limit($eu->name, 22) }}</b><small>{{ $eu->perfil === 'plataforma' ? config('acervium.papel_plataforma') : config('acervium.perfis.'.$eu->perfil.'.papel', $eu->perfil) }}</small></span>
-                    <a class="plt-conta" href="{{ route('conta.seguranca') }}">Segurança da conta</a>
+                    @unless ($emSuporte)<a class="plt-conta" href="{{ route('conta.seguranca') }}">Segurança da conta</a>@endunless
                     <form method="post" action="{{ route('sair') }}">@csrf<button type="submit" class="plt-sair">Sair</button></form>
                 </div>
             @endauth

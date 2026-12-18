@@ -210,6 +210,28 @@ class PlataformaController extends Controller
         return $this->feito(fn () => $this->clientes->local($orgao, $dados['papel'], $dados, $request->user()), $orgao, 'preservacao', 'Local de armazenamento salvo.');
     }
 
+    /** "Acessar" na lista de clientes: abre o sistema do cliente como administrador dele (ver AcessoSuporte). */
+    public function acessarCliente(Request $request, Orgao $orgao): RedirectResponse
+    {
+        if (in_array($orgao->situacao, \App\Support\OrgaoAtual::SITUACOES_SEM_ACESSO, true)) {
+            return redirect()->to(route('plataforma').'#clientes')
+                ->with('status', 'O acesso de '.($orgao->nome_curto ?: $orgao->nome).' está suspenso ou encerrado: o sistema dele não abre.');
+        }
+        \App\Support\AcessoSuporte::iniciar($request, $request->user(), $orgao);
+
+        return redirect()->route('inicio');
+    }
+
+    /** "Voltar ao painel da plataforma", na faixa do sistema do cliente: encerra o acesso. */
+    public function sairDoCliente(Request $request): RedirectResponse
+    {
+        $orgaoId = \App\Support\AcessoSuporte::encerrar($request, $request->user());
+        $nome = $orgaoId ? Orgao::query()->whereKey($orgaoId)->value('sigla') : null;
+
+        return redirect()->to(route('plataforma').'#clientes')
+            ->with('status', $nome ? "Acesso ao sistema de {$nome} encerrado." : 'Nenhum acesso a sistema de cliente estava aberto.');
+    }
+
     public function medir(Request $request, Orgao $orgao): RedirectResponse
     {
         $m = $this->preservacao->medir($orgao, $request->user()->id, $request->ip());
