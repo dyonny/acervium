@@ -43,6 +43,9 @@ class Auditoria extends Model
     /** Versão do cálculo do hash usada nos registros novos (ver calcularHash). */
     public const VERSAO_HASH = 2;
 
+    /** Quantas vezes registrar() tenta gravar quando o banco desfaz a gravação por concorrência. */
+    public const TENTATIVAS = 5;
+
     public $timestamps = false;
 
     protected $guarded = [];
@@ -66,6 +69,11 @@ class Auditoria extends Model
     /**
      * Grava um evento. A cadeia é serializada com bloqueio de linha, para que dois
      * registros simultâneos não recebam o mesmo hash anterior.
+     *
+     * Dois registros no mesmo instante podem disputar o bloqueio do fim da tabela e o banco
+     * desfaz um deles (deadlock). Esse é refeito do zero, lendo de novo o último hash, até
+     * TENTATIVAS vezes: a cadeia continua íntegra e a tela não dá erro. Dentro de uma transação
+     * maior não há como refazer só este trecho, e o erro sobe para quem a abriu.
      *
      * @param  array<string, mixed>  $detalhes
      */
@@ -96,7 +104,7 @@ class Auditoria extends Model
             $registro->save();
 
             return $registro;
-        });
+        }, self::TENTATIVAS);
     }
 
     /** Recalcula toda a cadeia. Retorna o id do primeiro registro inválido, ou null se íntegra. */
