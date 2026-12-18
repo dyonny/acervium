@@ -6,6 +6,7 @@
     <title>Entrar — Acervium</title>
     <link rel="icon" href="{{ asset('img/favicon-32.png') }}" sizes="32x32">
     <link rel="stylesheet" href="@ativo('css/entrar.css')">
+    <script src="@ativo('js/mostrar-senha.js')" defer></script>
 </head>
 <body class="entrada">
     @if (config('acervium.demonstracao'))
@@ -43,9 +44,17 @@
 
                 <div class="entrada-campo">
                     <label for="password">Senha</label>
-                    <input id="password" name="password" type="password"
-                           autocomplete="current-password" required maxlength="200"
-                           @error('email') aria-invalid="true" aria-describedby="erro-email" @enderror>
+                    <div class="entrada-senha">
+                        <input id="password" name="password" type="password"
+                               autocomplete="current-password" required maxlength="200"
+                               @error('email') aria-invalid="true" aria-describedby="erro-email" @enderror>
+                        {{-- Olho de mostrar a senha: fica escondido até o js/mostrar-senha.js carregar (sem JS, campo normal). --}}
+                        <button type="button" class="entrada-olho" data-mostrar-senha="password" aria-controls="password"
+                                aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" hidden>
+                            <svg class="olho-aberto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                            <svg class="olho-fechado" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </div>
                 </div>
 
                 @error('email')
