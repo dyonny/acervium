@@ -65,7 +65,8 @@ def processar_pedido(pedido: dict, provedor=None, chave: bytes | None = None, ra
         provedor = provedor or OcrmypdfTesseract()
         r = provedor.processar(entrada, saida, pedido.get("idioma", "por"), pedido.get("total_paginas"))
         resultado = {
-            "versao": 1, "volume_id": volume, "ok": True, "motor": r.motor, "idioma": r.idioma, "saida": r.saida,
+            # Devolve a saída como foi pedida (não o caminho resolvido): o Laravel só aceita o PDF/A no caminho que ele pediu.
+            "versao": 1, "volume_id": volume, "ok": True, "motor": r.motor, "idioma": r.idioma, "saida": str(pedido["saida"]),
             "processado_em": r.processado_em,
             "paginas": [{"ordem_no_pdf": i + 1, "texto": t, "confianca": (r.confiancas[i] if i < len(r.confiancas) else None)} for i, t in enumerate(r.paginas)],
         }

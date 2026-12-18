@@ -166,6 +166,20 @@ class SegurancaTest(unittest.TestCase):
             fora = assinar_pedido({**base, "entrada": str(Path(pasta) / "outro.pdf")}, self.CHAVE)
             self.assertIn("fora da pasta", processar_pedido(fora, provedor, self.CHAVE, raizes)["erro"])
 
+            # Caminho relativo à pasta de trabalho do worker: o resultado devolve a saída como foi pedida.
+            from acervium_ocr.autenticidade import assinar_pedido as assinar
+            import os
+            antes = os.getcwd()
+            os.chdir(pasta)
+            try:
+                gera = SimpleNamespace(processar=lambda e, s, i, t: SimpleNamespace(motor="teste", idioma=i, paginas=["a"], saida=str(s), confiancas=[None], processado_em="2026-12-18T10:00:00+00:00"))
+                relativo = assinar({**base, "entrada": "bruto/7.pdf", "saida": "pdfa/8.pdf"}, self.CHAVE)
+                r = processar_pedido(relativo, gera, self.CHAVE, raizes)
+                self.assertTrue(r["ok"], r.get("erro"))
+                self.assertEqual(r["saida"], "pdfa/8.pdf")
+            finally:
+                os.chdir(antes)
+
             (pdfa / "7.pdf").write_bytes(b"%PDF certificado")
             existente = assinar_pedido(base, self.CHAVE)
             self.assertIn("não é sobrescrito", processar_pedido(existente, provedor, self.CHAVE, raizes)["erro"])
