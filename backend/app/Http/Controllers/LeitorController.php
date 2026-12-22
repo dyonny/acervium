@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\RegraArquivistica;
+use App\Models\AssinaturaVolume;
 use App\Models\Auditoria;
 use App\Models\Dossie;
 use App\Models\Pagina;
 use App\Models\Volume;
+use App\Servicos\Assinatura\AssinaturaToque;
 use App\Support\OrgaoAtual;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -45,7 +50,9 @@ class LeitorController extends Controller
             'folhaInicial' => (int) $request->query('folha', 0),
             'termo' => mb_substr(trim((string) $request->query('termo', '')), 0, 100),
             'metadados' => collect($volume->metadadosVigentes())->mapWithKeys(fn ($valor, $coluna) => [Volume::METADADOS_DECRETO[$coluna] => $valor])->all(),
-            'temPdf' => $this->arquivo($volume) !== null,
+            'temPdf' => $temPdf = $this->arquivo($volume) !== null,
+            'assinaturas' => $assinaturas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em']),
+            'podeAssinar' => $temPdf && AssinaturaToque::aceitaAssinatura($volume) && ! $assinaturas->contains('usuario_id', $request->user()->id),
         ]);
     }
 
@@ -68,16 +75,42 @@ class LeitorController extends Controller
         return response()->json(['texto' => (string) ($pagina?->texto_ocr ?? ''), 'confianca' => $pagina?->confianca_ocr !== null ? (float) $pagina->confianca_ocr : null]);
     }
 
+    /** Assina o volume com o desenho e a senha de quem está logado; gera a versão assinada. */
+    public function assinar(Request $request, AssinaturaToque $assinaturas, string $codigo, int $numero): RedirectResponse
+    {
+        $volume = $this->volume($request, $codigo, $numero);
+        $dados = $request->validate([
+            'desenho' => ['required', 'string', 'max:600000'],
+            'senha' => ['required', 'string', 'max:255'],
+        ], [], ['desenho' => 'assinatura', 'senha' => 'senha']);
+        $voltar = redirect()->route('leitor', ['codigo' => $codigo, 'volume' => $numero]);
+        if (! Hash::check($dados['senha'], (string) $request->user()->password)) {
+            return $voltar->withErrors(['assinatura' => 'A senha não confere. A assinatura não foi registrada.']);
+        }
+        try {
+            $assinaturas->assinar($volume, $request->user(), $dados['desenho'], $request->ip(), $request->userAgent());
+        } catch (RegraArquivistica $e) {
+            return $voltar->withErrors(['assinatura' => $e->getMessage()]);
+        }
+
+        return $voltar->with('status', 'Assinatura registrada. A versão assinada já pode ser baixada.');
+    }
+
+    /** Versão assinada mais recente (o PDF do volume com a folha de todas as assinaturas até agora). */
+    public function pdfAssinado(Request $request, string $codigo, int $numero): StreamedResponse
+    {
+        $volume = $this->volume($request, $codigo, $numero);
+        $ultima = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderByDesc('assinado_em')->orderByDesc('id')->first();
+        abort_if($ultima === null || ! Storage::disk('local')->exists($ultima->caminho_pdf), 404);
+        Auditoria::registrar($request->user()->id, 'volume.pdf_assinado_aberto', 'volume:'.$volume->id, ['dossie' => $volume->dossie->codigo ?? $codigo, 'volume' => $numero, 'hash_pdf' => $ultima->hash_pdf], $request->ip(), $request->userAgent());
+
+        return Storage::disk('local')->response($ultima->caminho_pdf, mb_strtoupper($codigo).'-V'.$numero.'-assinado.pdf', ['Content-Type' => 'application/pdf'], 'inline');
+    }
+
     /** PDF/A do OCR quando existe; senão o PDF capturado. Só o disco local, onde a captura e o OCR gravam. */
     private function arquivo(Volume $volume): ?string
     {
-        foreach ([$volume->caminho_pdfa, $volume->caminho_objeto] as $caminho) {
-            if ($caminho && ! str_starts_with($caminho, '/') && Storage::disk('local')->exists($caminho)) {
-                return $caminho;
-            }
-        }
-
-        return null;
+        return AssinaturaToque::arquivoBase($volume);
     }
 
     private function volume(Request $request, string $codigo, int $numero): Volume

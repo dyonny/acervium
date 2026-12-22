@@ -32,6 +32,9 @@ Route::get('/termos-lai', [PaginasPublicasController::class, 'termosLai'])->name
 // navegar pelos processos gastava a das ações (429 sem motivo). Teste: SegurancaProducaoTest.
 Route::post('/proposta', [\App\Http\Controllers\PropostaController::class, 'enviar'])->middleware('throttle:30,1,proposta')->name('proposta.enviar');
 
+// Conferência pública de uma assinatura por toque (o QR da folha de assinaturas aponta para cá). Não mostra o conteúdo.
+Route::get('/verificar/assinatura/{codigo}', [\App\Http\Controllers\VerificarAssinaturaController::class, 'mostrar'])->where('codigo', '[A-Za-z0-9]{40}')->middleware('throttle:30,1,verificar-assinatura')->name('assinatura.verificar');
+
 // Portal LAI (seção 13, item 10): só versões tarjadas, revisadas e publicadas por um servidor.
 Route::middleware('throttle:60,1,transparencia')->group(function () {
     Route::get('/transparencia', [PortalLaiController::class, 'index'])->name('transparencia');
@@ -113,6 +116,9 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
         Route::get('/acervo/processos/{codigo}/volumes/{numero}/pdf', [\App\Http\Controllers\LeitorController::class, 'pdf'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->name('leitor.pdf');
         Route::get('/acervo/processos/{codigo}/volumes/{numero}/paginas/{ordem}', [\App\Http\Controllers\LeitorController::class, 'texto'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}', 'ordem' => '[0-9]{1,5}'])->name('leitor.texto');
     });
+    // Assinatura por toque: desenhar e confirmar com a senha; baixar a versão assinada (PDF do volume + folha de assinaturas).
+    Route::post('/acervo/processos/{codigo}/volumes/{numero}/assinar', [\App\Http\Controllers\LeitorController::class, 'assinar'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->middleware('throttle:10,1,assinar')->name('leitor.assinar');
+    Route::get('/acervo/processos/{codigo}/volumes/{numero}/assinado', [\App\Http\Controllers\LeitorController::class, 'pdfAssinado'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->middleware('throttle:60,1,pdf-assinado')->name('leitor.assinado');
     Route::get('/enviar', [\App\Http\Controllers\CapturaController::class, 'index'])->name('captura');
     // Digitalização: escanear primeiro, conferir depois (fila de captura com OCR e campos sugeridos).
     Route::get('/digitalizacao', [\App\Http\Controllers\DigitalizacaoController::class, 'index'])->name('digitalizacao');

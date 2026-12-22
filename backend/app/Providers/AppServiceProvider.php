@@ -34,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         ));
         $this->app->singleton(\App\Servicos\Certificacao\CarimboTempo::class, \App\Servicos\Certificacao\CarimboTempoTeste::class);
 
+        // Assinatura por toque: a versão assinada é montada por um script Python (pikepdf + reportlab).
+        $this->app->singleton(\App\Servicos\Assinatura\GeradorPdfAssinado::class, \App\Servicos\Assinatura\GeradorPdfAssinadoPython::class);
+
         // Busca por folha: banco agora; OpenSearch (com analisador em português) entra atrás da mesma interface.
         $this->app->singleton(\App\Busca\BuscaFolhas::class, \App\Busca\BuscaFolhasBanco::class);
 

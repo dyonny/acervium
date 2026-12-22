@@ -25,10 +25,11 @@ class MigracoesReversiveisTest extends TestCase
         $this->seed(\Database\Seeders\DocumentosSeeder::class);
         $documentosAntes = Documento::query()->count();
 
-        // 14 passos: as 9 migrações do modelo vendável, a do site público (pedidos_proposta), a dos códigos de
-        // recuperação do segundo fator, a do endereço de acesso único, a da fila de captura e a do volume sem
-        // certificação. Migração nova soma 1.
-        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 14, '--force' => true]));
+        // 15 passos: as 9 migrações do modelo vendável, a do site público (pedidos_proposta), a dos códigos de
+        // recuperação do segundo fator, a do endereço de acesso único, a da fila de captura, a do volume sem
+        // certificação e a da assinatura por toque. Migração nova soma 1.
+        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 15, '--force' => true]));
+        $this->assertFalse(Schema::hasTable('assinaturas_volume'));
         $this->assertFalse(Schema::hasColumn('users', 'codigos_recuperacao'));
         foreach (['volumes', 'paginas', 'dossies', 'classes', 'lotes', 'configuracoes_orgao', 'pedidos_lai', 'alertas', 'estacoes', 'pacotes_exportacao', 'pedidos_proposta', 'capturas'] as $tabela) {
             $this->assertFalse(Schema::hasTable($tabela), "A tabela {$tabela} deveria ter sido removida pelo down.");
