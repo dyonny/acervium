@@ -7,7 +7,11 @@
     $sigilo = ['publico' => ['Público', 'ok'], 'restrito' => ['Restrito', 'atencao'], 'sigiloso' => ['Sigiloso', 'critico']][$dossie->sigilo] ?? [$dossie->sigilo, ''];
     $indice = max(0, (int) $folhas->search(fn ($f) => $f['folha'] === $folhaInicial));
     $atual = $folhas[$indice] ?? null;
-    $pdf = $temPdf ? route('leitor.pdf', [$dossie->codigo, $volume->numero_volume]) : null;
+    $pdf = $versaoAssinada ? route('leitor.assinado', [$dossie->codigo, $volume->numero_volume])
+        : ($temPdf ? route('leitor.pdf', [$dossie->codigo, $volume->numero_volume]) : null);
+    // Quem escolheu ver o original continua nele ao trocar de folha ou de peça.
+    $extra = $temAssinada && ! $versaoAssinada ? ['versao' => 'original'] : [];
+    $rotuloFolha = fn ($f) => ($f['assinaturas'] ?? false) ? $f['rotulo'] : 'Folha '.$f['folha'].($f['lado'] === 'verso' ? ' verso' : '');
 @endphp
 
 @section('titulo', $titulo)
@@ -24,6 +28,12 @@
             <p class="ajuda">{{ $dossie->assunto }}@if ($dossie->interessado) · Interessado: {{ $dossie->interessado }}@endif · {{ $dossie->ano }}</p>
         </div>
         <div class="acoes">
+            @if ($temAssinada)
+                <nav class="versoes" aria-label="Versão do PDF">
+                    <a href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume]) }}" @if ($versaoAssinada) aria-current="page" @endif>Versão assinada</a>
+                    <a href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'versao' => 'original']) }}" @if (! $versaoAssinada) aria-current="page" @endif>Original certificado</a>
+                </nav>
+            @endif
             <button type="button" class="btn btn-secundario btn-sm" id="tela-cheia" aria-pressed="false" hidden>Tela cheia</button>
             <a class="btn btn-secundario btn-sm" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('inicio') }}">Voltar</a>
         </div>
@@ -45,7 +55,7 @@
             @else
                 <ol class="proc-lista" aria-labelledby="t-pecas">
                     @foreach ($volume->pecas->sortBy('pagina_inicial') as $p)
-                        <li><a href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $p->pagina_inicial]) }}" data-ir-folha="{{ $p->pagina_inicial }}">
+                        <li><a href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $p->pagina_inicial] + $extra) }}" data-ir-folha="{{ $p->pagina_inicial }}">
                             <span><b>{{ $p->titulo }}</b></span><small>fl. {{ $p->pagina_inicial === $p->pagina_final ? $p->pagina_inicial : $p->pagina_inicial.'–'.$p->pagina_final }}</small></a></li>
                     @endforeach
                 </ol>
@@ -57,19 +67,20 @@
                 <div class="cartao"><p class="vazio">O PDF deste volume ainda não está disponível (aguardando captura ou OCR).</p></div>
             @else
                 <div class="visor-barra">
-                    <a class="btn btn-secundario btn-sm" id="fl-ant" href="{{ $indice > 0 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice - 1]['folha']]) : '#' }}" @if ($indice === 0) aria-disabled="true" @endif>‹ Anterior</a>
+                    <a class="btn btn-secundario btn-sm" id="fl-ant" href="{{ $indice > 0 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice - 1]['folha']] + $extra) : '#' }}" @if ($indice === 0) aria-disabled="true" @endif>‹ Anterior</a>
                     <span class="visor-pos" id="visor-pos" aria-live="polite">
-                        @if ($atual)<b>Folha {{ $atual['folha'] }}{{ $atual['lado'] === 'verso' ? ' verso' : '' }}</b> · página {{ $atual['ordem'] }} do PDF @else Volume {{ $volume->numero_volume }} @endif
+                        @if ($atual)<b>{{ $rotuloFolha($atual) }}</b> · página {{ $atual['ordem'] }} do PDF @else Volume {{ $volume->numero_volume }} @endif
                     </span>
-                    <a class="btn btn-secundario btn-sm" id="fl-prox" href="{{ $indice < $folhas->count() - 1 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice + 1]['folha']]) : '#' }}" @if ($indice >= $folhas->count() - 1) aria-disabled="true" @endif>Próxima ›</a>
+                    <a class="btn btn-secundario btn-sm" id="fl-prox" href="{{ $indice < $folhas->count() - 1 ? route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => $folhas[$indice + 1]['folha']] + $extra) : '#' }}" @if ($indice >= $folhas->count() - 1) aria-disabled="true" @endif>Próxima ›</a>
                     <form class="visor-ir" method="get" action="{{ route('leitor', $dossie->codigo) }}" id="ir-folha">
                         <input type="hidden" name="volume" value="{{ $volume->numero_volume }}">
+                        @if ($extra)<input type="hidden" name="versao" value="original">@endif
                         <label for="folha" class="sr">Ir para a folha</label>
                         <input id="folha" name="folha" inputmode="numeric" placeholder="Folha" size="6">
                         <button type="submit" class="btn btn-secundario btn-sm">Ir</button>
                     </form>
                 </div>
-                <iframe class="visor-pdf" id="visor-pdf" src="{{ $pdf }}#page={{ $atual['ordem'] ?? 1 }}" title="PDF do volume {{ $volume->numero_volume }} de {{ $dossie->codigo }}"></iframe>
+                <iframe class="visor-pdf" id="visor-pdf" src="{{ $pdf }}#page={{ $atual['ordem'] ?? 1 }}" title="{{ $versaoAssinada ? 'Versão assinada do' : 'PDF do' }} volume {{ $volume->numero_volume }} de {{ $dossie->codigo }}"></iframe>
                 <div class="visor-tags" id="visor-tags">
                     @if ($atual && $atual['conf'] !== null)<span class="selo {{ $atual['conf'] < 0.9 ? 'atencao' : 'ok' }}">OCR {{ round($atual['conf'] * 100) }}%</span>@endif
                 </div>
@@ -110,7 +121,12 @@
                         <li><b>{{ $a->nome }}</b><span>{{ $a->papel }} · {{ $a->assinado_em->format('d/m/Y H:i') }}</span></li>
                     @endforeach
                 </ul>
-                <p><a class="btn btn-secundario btn-sm" href="{{ route('leitor.assinado', [$dossie->codigo, $volume->numero_volume]) }}" target="_blank" rel="noopener">Baixar versão assinada</a></p>
+                <p class="assin-links">
+                    @if ($versaoAssinada)
+                        <a class="btn btn-secundario btn-sm" href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => 'assinaturas']) }}" data-ir-folha="assinaturas">Ver a folha de assinaturas</a>
+                    @endif
+                    <a class="btn btn-secundario btn-sm" href="{{ route('leitor.assinado', [$dossie->codigo, $volume->numero_volume]) }}" target="_blank" rel="noopener">Baixar versão assinada</a>
+                </p>
             @endif
             @if ($podeAssinar)
                 <p><button type="button" class="btn btn-destaque btn-sm" id="assin-abrir" hidden>Assinar este volume</button></p>

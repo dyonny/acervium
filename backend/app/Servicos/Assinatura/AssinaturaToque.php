@@ -17,8 +17,9 @@ use Throwable;
 /**
  * Assinatura por toque (assinatura eletrônica, Lei 14.063/2020): quem pode abrir o volume desenha a assinatura
  * e confirma com a senha (a senha é conferida no controller). O sistema guarda o desenho, quem, quando, de onde
- * e o hash do PDF assinado, e gera uma versão nova: o PDF do volume, sem alteração, com a folha de assinaturas
- * no fim. O PDF do volume (o certificado) nunca muda; cada nova assinatura gera outra versão com todas as anteriores.
+ * e o hash do PDF assinado, e gera uma versão nova: as páginas do volume com um carimbo de assinatura no rodapé
+ * e a folha de assinaturas no fim. O PDF do volume (o certificado) nunca muda; cada nova assinatura gera outra
+ * versão com todas as anteriores.
  */
 class AssinaturaToque
 {
@@ -92,7 +93,7 @@ class AssinaturaToque
                     'nome' => $nome, 'papel' => $papel, 'quando' => $agora->format('d/m/Y H:i'),
                     'codigo' => $codigo, 'imagem' => $disco->path($imagem),
                 ])->values()->all();
-                $this->gerador->gerar($disco->path($base), $disco->path($pdf), [
+                $paginas = $this->gerador->gerar($disco->path($base), $disco->path($pdf), [
                     'documento' => $volume->dossie->codigo.' · volume '.$volume->numero_volume,
                     'titulo' => (string) ($volume->meta_titulo ?: $volume->dossie->assunto),
                     'orgao' => (string) (Orgao::query()->whereKey($volume->dossie->orgao_id)->value('nome') ?? ''),
@@ -115,6 +116,8 @@ class AssinaturaToque
                     'hash_base' => $hashBase,
                     'caminho_pdf' => $pdf,
                     'hash_pdf' => hash_file('sha256', $disco->path($pdf)),
+                    'paginas_pdf' => $paginas['paginas'] ?: null,
+                    'paginas_folha' => max(1, $paginas['paginas_folha']),
                     'ip' => $ip,
                     'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 255) : null,
                     'assinado_em' => $agora,

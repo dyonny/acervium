@@ -40,18 +40,43 @@ class LeitorController extends Controller
             ->get(['id', 'ordem_no_pdf', 'numero_folha', 'lado', 'verso_em_branco', 'confianca_ocr', 'perfil_imagem']);
         Auditoria::registrar($request->user()->id, 'dossie.visualizado', 'dossie:'.$dossie->codigo, ['volume' => $volume->numero_volume, 'tela' => 'leitor'], $request->ip(), $request->userAgent());
 
+        $temPdf = $this->arquivo($volume) !== null;
+        $assinaturas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')
+            ->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em', 'caminho_pdf', 'paginas_pdf', 'paginas_folha']);
+        $ultima = $assinaturas->last();
+        // Como nas plataformas de assinatura: com assinatura, a tela mostra a versão assinada; o original certificado
+        // continua a um clique ("Original certificado"), sem alteração.
+        $temAssinada = $ultima !== null && Storage::disk('local')->exists($ultima->caminho_pdf);
+        $versaoAssinada = $temAssinada && $request->query('versao') !== 'original';
+
+        $folhas = $paginas->map(fn (Pagina $p) => [
+            'folha' => $p->numero_folha, 'lado' => $p->lado, 'ordem' => $p->ordem_no_pdf, 'branco' => (bool) $p->verso_em_branco,
+            'conf' => $p->confianca_ocr !== null ? (float) $p->confianca_ocr : null,
+        ])->values();
+        if ($versaoAssinada) {
+            // A folha de assinaturas fica no fim da versão assinada: entra na navegação como "folhas" a mais.
+            $daFolha = max(1, (int) ($ultima->paginas_folha ?? 1));
+            $inicio = $ultima->paginas_pdf ? $ultima->paginas_pdf - $daFolha : (int) $paginas->max('ordem_no_pdf');
+            for ($k = 1; $k <= $daFolha; $k++) {
+                $folhas->push([
+                    'folha' => $k === 1 ? 'assinaturas' : 'assinaturas-'.$k, 'lado' => null, 'ordem' => $inicio + $k, 'branco' => false,
+                    'conf' => null, 'assinaturas' => true, 'rotulo' => 'Folha de assinaturas'.($daFolha > 1 ? ' ('.$k.' de '.$daFolha.')' : ''),
+                ]);
+            }
+        }
+        $folha = (string) $request->query('folha', '');
+
         return view('leitor', [
             'dossie' => $dossie,
             'volume' => $volume,
-            'folhas' => $paginas->map(fn (Pagina $p) => [
-                'folha' => $p->numero_folha, 'lado' => $p->lado, 'ordem' => $p->ordem_no_pdf, 'branco' => (bool) $p->verso_em_branco,
-                'conf' => $p->confianca_ocr !== null ? (float) $p->confianca_ocr : null,
-            ])->values(),
-            'folhaInicial' => (int) $request->query('folha', 0),
+            'folhas' => $folhas,
+            'folhaInicial' => preg_match('/^assinaturas(-\d{1,2})?$/', $folha) ? $folha : (int) $folha,
             'termo' => mb_substr(trim((string) $request->query('termo', '')), 0, 100),
             'metadados' => collect($volume->metadadosVigentes())->mapWithKeys(fn ($valor, $coluna) => [Volume::METADADOS_DECRETO[$coluna] => $valor])->all(),
-            'temPdf' => $temPdf = $this->arquivo($volume) !== null,
-            'assinaturas' => $assinaturas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em']),
+            'temPdf' => $temPdf,
+            'temAssinada' => $temAssinada,
+            'versaoAssinada' => $versaoAssinada,
+            'assinaturas' => $assinaturas,
             'podeAssinar' => $temPdf && AssinaturaToque::aceitaAssinatura($volume) && ! $assinaturas->contains('usuario_id', $request->user()->id),
         ]);
     }

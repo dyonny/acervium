@@ -45,6 +45,8 @@
         if (!texto || !caixaTexto.open || !folhas[i]) { return; }
         var ordem = folhas[i].ordem;
         var mostrar = function (t) { texto.textContent = ''; texto.appendChild(destacar(t || '(sem texto nesta folha)')); };
+        // A folha de assinaturas é gerada pelo sistema na versão assinada: não passou pelo OCR.
+        if (folhas[i].assinaturas) { texto.textContent = 'Folha de assinaturas gerada pelo Acervium: não tem texto de OCR. Confira os dados pelo QR da folha.'; return; }
         if (cache[ordem] !== undefined) { mostrar(cache[ordem]); return; }
         texto.textContent = 'Carregando…';
         fetch(urlTexto.replace('__ORDEM__', ordem), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
@@ -61,7 +63,7 @@
         if (pos) {
             pos.textContent = '';
             var b = document.createElement('b');
-            b.textContent = 'Folha ' + f.folha + (f.lado === 'verso' ? ' verso' : '');
+            b.textContent = f.assinaturas ? f.rotulo : 'Folha ' + f.folha + (f.lado === 'verso' ? ' verso' : '');
             pos.appendChild(b);
             pos.appendChild(document.createTextNode(' · página ' + f.ordem + ' do PDF · ' + (i + 1) + ' de ' + folhas.length));
         }
@@ -84,8 +86,13 @@
         carregarTexto();
     };
 
-    var porFolha = function (numero) {
-        for (var k = 0; k < folhas.length; k++) { if (folhas[k].folha === numero) { return k; } }
+    // Folha pelo número digitado ("12") ou pelo nome ("assinaturas", a folha de assinaturas da versão assinada).
+    var porFolha = function (valor) {
+        var texto = String(valor).trim().toLowerCase();
+        var numero = parseInt(texto, 10);
+        for (var k = 0; k < folhas.length; k++) {
+            if (String(folhas[k].folha) === texto || (/^\d+$/.test(texto) && folhas[k].folha === numero)) { return k; }
+        }
         return -1;
     };
 
@@ -94,13 +101,13 @@
     var form = document.getElementById('ir-folha');
     if (form) {
         form.addEventListener('submit', function (e) {
-            var k = porFolha(parseInt(document.getElementById('folha').value, 10));
+            var k = porFolha(document.getElementById('folha').value);
             if (k >= 0) { e.preventDefault(); ir(k, true); }
         });
     }
     document.querySelectorAll('[data-ir-folha]').forEach(function (a) {
         a.addEventListener('click', function (e) {
-            var k = porFolha(parseInt(a.getAttribute('data-ir-folha'), 10));
+            var k = porFolha(a.getAttribute('data-ir-folha'));
             if (k >= 0) { e.preventDefault(); ir(k, true); }
         });
     });

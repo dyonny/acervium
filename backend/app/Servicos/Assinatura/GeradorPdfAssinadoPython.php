@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
  */
 class GeradorPdfAssinadoPython implements GeradorPdfAssinado
 {
-    public function gerar(string $entrada, string $saida, array $dados): void
+    public function gerar(string $entrada, string $saida, array $dados): array
     {
         $processo = new Process([config('acervium.assinatura.python', 'python3'), resource_path('assinatura/pdf_assinado.py')]);
         $processo->setInput(json_encode(['entrada' => $entrada, 'saida' => $saida] + $dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
@@ -24,5 +24,11 @@ class GeradorPdfAssinadoPython implements GeradorPdfAssinado
             report($e);
             throw new RegraArquivistica('Não foi possível gerar a versão assinada do PDF. Tente de novo; se continuar, avise o suporte.');
         }
+        $saidaJson = json_decode($processo->getOutput(), true);
+
+        return [
+            'paginas' => (int) ($saidaJson['paginas'] ?? 0),
+            'paginas_folha' => (int) ($saidaJson['paginas_folha'] ?? 1),
+        ];
     }
 }
