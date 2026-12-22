@@ -14,6 +14,7 @@
             <dt>Código da assinatura</dt><dd><code class="hash">{{ $assinatura->codigo }}</code></dd>
             <dt>Hash SHA-256 deste PDF assinado</dt><dd><code class="hash">{{ $assinatura->hash_pdf }}</code></dd>
             <dt>Hash SHA-256 do PDF certificado (o original, sem a folha e sem os carimbos)</dt><dd><code class="hash">{{ $assinatura->hash_base }}</code></dd>
+            <dt>Plataforma</dt><dd>{{ \App\Servicos\Assinatura\AssinaturaToque::plataforma() }}</dd>
         </dl>
     </div>
 </section>

@@ -213,6 +213,10 @@ return [
     // Assinatura por toque: o Python que monta a versão assinada (pikepdf, reportlab e Pillow).
     'assinatura' => [
         'python' => env('ACERVIUM_ASSINATURA_PYTHON', '/usr/bin/python3'),
+        // Empresa que opera a plataforma: aparece na folha de assinaturas e na conferência pública.
+        // Acervium é a marca do produto; quem responde pela plataforma é a operadora. CNPJ de teste até o real ir para o .env.
+        'operadora_nome' => env('ACERVIUM_OPERADORA_NOME', 'EVORIUN CAPACITAÇÃO E SOLUÇÕES DIGITAIS LTDA.'),
+        'operadora_cnpj' => env('ACERVIUM_OPERADORA_CNPJ', 'XX.XXX.XXX/XXXX-XX'),
     ],
 
     'certificacao' => [

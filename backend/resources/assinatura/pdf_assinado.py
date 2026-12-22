@@ -11,6 +11,7 @@ Chamado pelo Acervium (App\\Servicos\\Assinatura\\GeradorPdfAssinadoPython) com 
   "orgao": "Instituto ...",
   "hash_base": "<sha256 do PDF do volume>",
   "url_verificacao": "https://.../verificar/assinatura/<codigo>",
+  "plataforma": "PLATAFORMA ACERVIUM, OPERADA POR ... , CNPJ ...",
   "assinaturas": [{"nome": "...", "papel": "...", "quando": "22/12/2026 18:00", "codigo": "...", "imagem": "/caminho.png"}]
 }
 Escreve na saída padrão um JSON com o total de páginas do PDF gerado e quantas são da folha de assinaturas. Usa pikepdf, reportlab e Pillow.
@@ -162,6 +163,17 @@ def folha(dados):
                  'certificado de hash indicado acima; o original continua guardado sem alteração no Acervium.')
         for i, linha in enumerate(quebrar(c, texto, normal, 7.5, larg - 2 * m - lado - 12)[:4]):
             c.drawString(m + lado + 12, 74 - i * 10, linha)
+    # Quem opera a plataforma (a marca Acervium não é pessoa jurídica): linha centralizada no pé da folha.
+    plataforma = dados.get('plataforma', '')
+    if plataforma:
+        c.setLineWidth(0.4)
+        c.line(m, 32, larg - m, 32)
+        tamanho = 7.5
+        while tamanho > 6 and c.stringWidth(plataforma, negrito, tamanho) > larg - 2 * m:
+            tamanho -= 0.25
+        c.setFont(negrito, tamanho)
+        for i, linha in enumerate(quebrar(c, plataforma, negrito, tamanho, larg - 2 * m)[:2]):
+            c.drawCentredString(larg / 2, 22 - i * 9, linha)
     c.save()
     return buf.getvalue()
 
