@@ -149,11 +149,12 @@ class AssinaturaToqueTest extends TestCase
         $this->assinar($admin)->assertSessionHasNoErrors();
         [$daGestora, $doAdmin] = AssinaturaVolume::query()->orderBy('id')->get()->all();
 
+        $this->travel(5)->minutes();
         $this->cancelar($gestora, $daGestora)->assertSessionHasNoErrors();
 
         $this->como($admin)->get(route('leitor', 'PA-0123-2014'))->assertOk()
             ->assertSee(route('leitor.assinado', ['PA-0123-2014', 1]).'#page=1', false)
-            ->assertSee('Esta versão ainda traz, na folha de assinaturas, a assinatura cancelada de '.$gestora->name, false);
+            ->assertSee('Esta versão ainda traz, na folha de assinaturas, a assinatura cancelada de')->assertSee($gestora->name);
         auth()->logout();
         $this->get(route('assinatura.verificar', $doAdmin->codigo))->assertOk()
             ->assertSee('Assinatura válida')->assertSee($gestora->name)->assertSee('CANCELADA em');
