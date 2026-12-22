@@ -210,6 +210,11 @@ return [
     | certificado ICP-Brasil real e carimbo real ficam fora do escopo (especificação, seção 15).
     | Nunca commitar certificado nem senha: caminhos e senha vêm do .env.
     */
+    // Assinatura por toque: o Python que monta a versão assinada (pikepdf, reportlab e Pillow).
+    'assinatura' => [
+        'python' => env('ACERVIUM_ASSINATURA_PYTHON', '/usr/bin/python3'),
+    ],
+
     'certificacao' => [
         'assinador' => env('ACERVIUM_ASSINADOR', 'teste'),
         'certificado' => env('ACERVIUM_CERT_ARQUIVO'),

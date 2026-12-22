@@ -97,6 +97,46 @@
                 <dt>Folhas</dt><dd>{{ $volume->folhas_declaradas }} declaradas, {{ $volume->folhas_lidas ?? '—' }} lidas</dd>
                 @if ($volume->ocr_motor)<dt>OCR</dt><dd>{{ $volume->ocr_motor }}</dd>@endif
             </dl>
+            <h2 id="t-assinaturas">Assinaturas</h2>
+            @if (session('status'))<p class="aviso ok" role="status">{{ session('status') }}</p>@endif
+            @foreach (['assinatura', 'desenho', 'senha'] as $campo)
+                @error($campo)<p class="aviso erro" role="alert">{{ $message }}</p>@enderror
+            @endforeach
+            @if ($assinaturas->isEmpty())
+                <p class="ajuda">Nenhuma assinatura neste volume.</p>
+            @else
+                <ul class="assin-lista">
+                    @foreach ($assinaturas as $a)
+                        <li><b>{{ $a->nome }}</b><span>{{ $a->papel }} · {{ $a->assinado_em->format('d/m/Y H:i') }}</span></li>
+                    @endforeach
+                </ul>
+                <p><a class="btn btn-secundario btn-sm" href="{{ route('leitor.assinado', [$dossie->codigo, $volume->numero_volume]) }}" target="_blank" rel="noopener">Baixar versão assinada</a></p>
+            @endif
+            @if ($podeAssinar)
+                <p><button type="button" class="btn btn-destaque btn-sm" id="assin-abrir" hidden>Assinar este volume</button></p>
+                <dialog class="assin-janela" id="assin-janela" aria-labelledby="assin-titulo">
+                    <form method="post" action="{{ route('leitor.assinar', [$dossie->codigo, $volume->numero_volume]) }}" id="assin-form">
+                        @csrf
+                        <h2 id="assin-titulo">Assinar {{ $dossie->codigo }}, volume {{ $volume->numero_volume }}</h2>
+                        <p class="ajuda">Desenhe sua assinatura com o dedo, a caneta ou o mouse. O PDF certificado não muda: o sistema gera uma versão assinada, com a folha de assinaturas no fim e um QR para conferência.</p>
+                        <canvas class="assin-quadro" id="assin-quadro" width="900" height="300" aria-label="Quadro para desenhar a assinatura"></canvas>
+                        <p class="assin-linha"><span>{{ auth()->user()->name }} · {{ \App\Servicos\Assinatura\AssinaturaToque::papel(auth()->user()) }}</span>
+                            <button type="button" class="btn btn-secundario btn-sm" id="assin-limpar">Limpar</button></p>
+                        <input type="hidden" name="desenho" id="assin-desenho">
+                        <div class="campo">
+                            <label for="assin-senha">Sua senha, para confirmar</label>
+                            <input type="password" name="senha" id="assin-senha" autocomplete="current-password" required>
+                        </div>
+                        <p class="aviso erro" id="assin-erro" role="alert" hidden></p>
+                        <div class="assin-acoes">
+                            <button type="button" class="btn btn-secundario" id="assin-cancelar">Cancelar</button>
+                            <button type="submit" class="btn btn-destaque" id="assin-confirmar">Confirmar assinatura</button>
+                        </div>
+                    </form>
+                </dialog>
+            @elseif (! \App\Servicos\Assinatura\AssinaturaToque::aceitaAssinatura($volume))
+                <p class="ajuda">Só volumes certificados ou arquivados sem certificação podem ser assinados.</p>
+            @endif
             <h2 id="t-meta">Metadados (Decreto 10.278)</h2>
             <dl class="meta-lista">
                 @foreach ($metadados as $rotulo => $valor)
@@ -107,4 +147,5 @@
     </div>
 </section>
 <script src="@ativo('js/leitor.js')" defer></script>
+@if ($podeAssinar)<script src="@ativo('js/assinatura.js')" defer></script>@endif
 @endsection
