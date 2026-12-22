@@ -42,7 +42,7 @@ class LeitorController extends Controller
 
         $temPdf = $this->arquivo($volume) !== null;
         $todas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')
-            ->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em', 'caminho_pdf', 'paginas_pdf', 'paginas_folha', 'cancelada_em', 'motivo_cancelamento']);
+            ->get(['id', 'volume_id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em', 'caminho_pdf', 'paginas_pdf', 'paginas_folha', 'cancelada_em', 'motivo_cancelamento']);
         $assinaturas = $todas->reject->cancelada()->values();
         $ultima = $assinaturas->last();
         // A versão mais nova pode ainda trazer, na folha, a assinatura de alguém que cancelou depois: avisa na tela.
