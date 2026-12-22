@@ -34,11 +34,13 @@ class AssinaturaToqueTest extends TestCase
         Storage::disk('local')->put(self::PDF, "%PDF-1.7 original\n");
         self::$chamadas = [];
         $this->app->instance(GeradorPdfAssinado::class, new class implements GeradorPdfAssinado {
-            public function gerar(string $entrada, string $saida, array $dados): void
+            public function gerar(string $entrada, string $saida, array $dados): array
             {
                 AssinaturaToqueTest::$chamadas[] = $dados;
                 @mkdir(dirname($saida), 0777, true);
                 file_put_contents($saida, file_get_contents($entrada).'%% folha com '.count($dados['assinaturas'])." assinatura(s)\n");
+
+                return ['paginas' => 99, 'paginas_folha' => 1];
             }
         });
     }
@@ -91,6 +93,33 @@ class AssinaturaToqueTest extends TestCase
         $resposta = $this->como($gestora)->get(route('leitor.assinado', ['PA-0123-2014', 1]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringContainsString('1 assinatura(s)', $resposta->streamedContent());
         $this->assertSame(1, Auditoria::query()->where('acao', 'volume.pdf_assinado_aberto')->count());
+    }
+
+    public function test_leitor_mostra_a_versao_assinada_e_o_original_a_um_clique(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $assinado = route('leitor.assinado', ['PA-0123-2014', 1]);
+        $original = route('leitor.pdf', ['PA-0123-2014', 1]);
+
+        // Por padrão, a versão assinada, com a folha de assinaturas como última "folha" da navegação.
+        $this->como($gestora)->get(route('leitor', 'PA-0123-2014'))->assertOk()
+            ->assertSee($assinado.'#page=1', false)->assertDontSee($original.'#page', false)
+            ->assertSee('Versão assinada')->assertSee('Original certificado')->assertSee('Ver a folha de assinaturas')
+            ->assertSee('"folha":"assinaturas"', false)->assertSee('"ordem":99', false);
+        $this->como($gestora)->get(route('leitor', ['PA-0123-2014', 'folha' => 'assinaturas']))->assertOk()
+            ->assertSee($assinado.'#page=99', false)->assertSee('Folha de assinaturas');
+
+        // O original certificado continua a um clique, sem a folha de assinaturas, e a navegação fica nele.
+        $this->como($gestora)->get(route('leitor', ['PA-0123-2014', 'versao' => 'original']))->assertOk()
+            ->assertSee($original.'#page=1', false)->assertDontSee('"folha":"assinaturas"', false)
+            ->assertSee('versao=original', false);
+
+        // A versão assinada abre dentro do leitor (quadro do próprio site), como o PDF original.
+        $this->como($gestora)->get($assinado)->assertOk()->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $a = AssinaturaVolume::query()->sole();
+        $this->assertSame(99, $a->paginas_pdf);
+        $this->assertSame(1, $a->paginas_folha);
     }
 
     public function test_segunda_pessoa_gera_versao_com_as_duas_assinaturas(): void
@@ -198,15 +227,19 @@ class AssinaturaToqueTest extends TestCase
             file_put_contents($png, base64_decode(substr($this->desenho(), strlen('data:image/png;base64,'))));
             $saida = $pasta.'/assinado.pdf';
 
-            (new GeradorPdfAssinadoPython)->gerar($base, $saida, [
+            $paginasGeradas = (new GeradorPdfAssinadoPython)->gerar($base, $saida, [
                 'documento' => 'PA-0123-2014 · volume 1', 'titulo' => 'Reforma da escola', 'orgao' => 'Órgão de teste',
                 'hash_base' => hash_file('sha256', $base), 'url_verificacao' => 'https://exemplo.test/verificar/assinatura/abc',
                 'assinaturas' => [['nome' => 'Maria José', 'papel' => 'Gestora de arquivo', 'quando' => '22/12/2026 10:00', 'codigo' => 'abc', 'imagem' => $png]],
             ]);
 
-            $paginas = new Process([$python, '-c', 'import pikepdf,sys; print(len(pikepdf.open(sys.argv[1]).pages))', $saida]);
+            $this->assertSame(['paginas' => 2, 'paginas_folha' => 1], $paginasGeradas);
+            // A página do documento ganhou o carimbo de assinatura (um XObject "Assin..." desenhado no rodapé).
+            $paginas = new Process([$python, '-c', 'import pikepdf,sys; p=pikepdf.open(sys.argv[1]); print(len(p.pages)); print(" ".join(str(k) for k in p.pages[0].resources.get("/XObject", {}).keys()))', $saida]);
             $paginas->mustRun();
-            $this->assertSame('2', trim($paginas->getOutput()));
+            [$total, $objetos] = array_pad(explode("\n", trim($paginas->getOutput())), 2, '');
+            $this->assertSame('2', $total);
+            $this->assertStringContainsString('/Assin', $objetos);
         } finally {
             array_map('unlink', glob($pasta.'/*') ?: []);
             @rmdir($pasta);

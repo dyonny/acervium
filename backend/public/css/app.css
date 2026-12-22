@@ -435,3 +435,11 @@
 .assin-linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0 14px; font-size: 13px; color: var(--acv-texto-suave); border-top: 1px solid var(--acv-texto-2); padding-top: 6px; }
 .assin-acoes { display: flex; justify-content: flex-end; gap: 8px; }
 .assin-janela .campo input { max-width: 320px; }
+
+/* Leitor: escolha entre a versão assinada e o original certificado */
+.versoes { display: inline-flex; border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); overflow: hidden; }
+.versoes a { padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--acv-texto-2); text-decoration: none; background: var(--acv-superficie); }
+.versoes a + a { border-left: 1px solid var(--acv-linha); }
+.versoes a[aria-current="page"] { background: var(--acv-texto-2); color: #fff; }
+.versoes a:focus-visible { outline: 2px solid var(--acv-texto-2); outline-offset: -3px; }
+.assin-links { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -59,8 +59,9 @@ class CabecalhosSeguranca
                 $csp
             );
         }
-        // O PDF da Conferência abre num quadro da própria página (ao lado dos campos): só ele aceita quadro, e só do próprio site.
-        $quadroProprio = in_array($request->route()?->getName(), ['digitalizacao.pdf', 'leitor.pdf'], true);
+        // Os PDFs da Conferência e do leitor (original e versão assinada) abrem num quadro da própria página: só eles
+        // aceitam quadro, e só do próprio site.
+        $quadroProprio = in_array($request->route()?->getName(), ['digitalizacao.pdf', 'leitor.pdf', 'leitor.assinado'], true);
         if ($quadroProprio) {
             $csp = str_replace("frame-ancestors 'none'", "frame-ancestors 'self'", $csp);
         }

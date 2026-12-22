@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Versão assinada de um volume: o PDF original com uma folha de assinaturas no fim.
+"""Versão assinada de um volume: o PDF original com um carimbo de assinatura no rodapé de cada página e uma
+folha de assinaturas no fim. O arquivo do volume (o certificado) não é alterado: tudo vai para um arquivo novo.
 
 Chamado pelo Acervium (App\\Servicos\\Assinatura\\GeradorPdfAssinadoPython) com um JSON na entrada padrão:
 {
@@ -12,7 +13,7 @@ Chamado pelo Acervium (App\\Servicos\\Assinatura\\GeradorPdfAssinadoPython) com 
   "url_verificacao": "https://.../verificar/assinatura/<codigo>",
   "assinaturas": [{"nome": "...", "papel": "...", "quando": "22/12/2026 18:00", "codigo": "...", "imagem": "/caminho.png"}]
 }
-Escreve na saída padrão um JSON com o número de páginas do PDF gerado. Usa pikepdf, reportlab e Pillow.
+Escreve na saída padrão um JSON com o total de páginas do PDF gerado e quantas são da folha de assinaturas. Usa pikepdf, reportlab e Pillow.
 """
 import io
 import json
@@ -110,7 +111,7 @@ def folha(dados):
         c.drawString(m + 80, y, linha)
         y -= 13
     c.setFont(negrito, 10)
-    c.drawString(m, y, 'Hash SHA-256 do documento assinado (as páginas anteriores a esta folha)')
+    c.drawString(m, y, 'Hash SHA-256 do PDF certificado (o original, sem esta folha e sem os carimbos de rodapé)')
     y -= 12
     c.setFont(normal, 8)
     c.drawString(m, y, dados.get('hash_base', ''))
@@ -157,22 +158,101 @@ def folha(dados):
         c.setFont(normal, 8)
         for i, linha in enumerate(quebrar(c, url, normal, 8, larg - 2 * m - lado - 12)[:2]):
             c.drawString(m + lado + 12, 99 - i * 11, linha)
-        texto = ('Documento assinado eletronicamente no Acervium (Lei 14.063/2020). A assinatura confirma o '
-                 'documento de hash indicado acima; qualquer alteração nas páginas anteriores muda esse hash.')
+        texto = ('Documento assinado eletronicamente no Acervium (Lei 14.063/2020). A assinatura confirma o PDF '
+                 'certificado de hash indicado acima; o original continua guardado sem alteração no Acervium.')
         for i, linha in enumerate(quebrar(c, texto, normal, 7.5, larg - 2 * m - lado - 12)[:4]):
             c.drawString(m + lado + 12, 74 - i * 10, linha)
     c.save()
     return buf.getvalue()
 
 
+def herdado(pagina, chave):
+    """Atributo da página que pode vir do nó pai (/Rotate, /MediaBox, /CropBox)."""
+    no = pagina.obj
+    while no is not None:
+        if chave in no:
+            return no[chave]
+        no = no.get('/Parent')
+    return None
+
+
+def texto_carimbo(dados):
+    nomes = [a.get('nome', '') for a in dados.get('assinaturas', [])]
+    if len(nomes) == 1:
+        quem = nomes[0] + ' (' + dados['assinaturas'][0].get('papel', '') + ') em ' + dados['assinaturas'][0].get('quando', '')
+    elif len(nomes) <= 3:
+        quem = ', '.join(nomes[:-1]) + ' e ' + nomes[-1]
+    else:
+        quem = ', '.join(nomes[:2]) + ' e mais ' + str(len(nomes) - 2) + ' pessoas'
+    return 'Assinado eletronicamente por ' + quem, 'Confira a autenticidade em ' + dados.get('url_verificacao', '')
+
+
+def carimbo(dados, largura, altura, giro):
+    """Rodapé de uma página, no espaço da página sem giro; o desenho é girado para ficar no pé de quem lê."""
+    normal, negrito = fontes()
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=(largura, altura))
+    giro = int(giro or 0) % 360
+    if giro == 90:
+        c.translate(largura, 0)
+        c.rotate(90)
+        w = altura
+    elif giro == 180:
+        c.translate(largura, altura)
+        c.rotate(180)
+        w = largura
+    elif giro == 270:
+        c.translate(0, altura)
+        c.rotate(270)
+        w = altura
+    else:
+        w = largura
+    linha1, linha2 = texto_carimbo(dados)
+    tamanho = 7
+    util = w - 24
+    while tamanho > 4.5 and max(c.stringWidth(linha1, negrito, tamanho), c.stringWidth(linha2, normal, tamanho)) > util:
+        tamanho -= 0.25
+    faixa = tamanho * 2 + 8
+    c.saveState()
+    c.setFillColorRGB(1, 1, 1)
+    c.setFillAlpha(0.8)
+    c.rect(0, 0, w, faixa, stroke=0, fill=1)
+    c.restoreState()
+    c.setFillColorRGB(0.04, 0.16, 0.29)
+    c.setFont(negrito, tamanho)
+    c.drawCentredString(w / 2, faixa - tamanho - 3, linha1)
+    c.setFont(normal, tamanho)
+    c.drawCentredString(w / 2, 4, linha2)
+    c.save()
+    return buf.getvalue()
+
+
+def carimbar(pdf, dados):
+    """Põe o carimbo no rodapé de cada página do PDF, como um Form XObject desenhado por cima do conteúdo."""
+    for n, pagina in enumerate(pdf.pages):
+        caixa = herdado(pagina, '/CropBox') or herdado(pagina, '/MediaBox')
+        x0, y0, x1, y1 = [float(v) for v in caixa]
+        x0, x1 = min(x0, x1), max(x0, x1)
+        y0, y1 = min(y0, y1), max(y0, y1)
+        with pikepdf.open(io.BytesIO(carimbo(dados, x1 - x0, y1 - y0, herdado(pagina, '/Rotate')))) as sobre:
+            forma = pdf.copy_foreign(sobre.pages[0].as_form_xobject())
+        nome = pagina.add_resource(forma, pikepdf.Name.XObject, prefix='Assin')
+        # q/Q em volta do conteúdo antigo: o carimbo não herda transformações que a página deixou abertas.
+        pagina.contents_add(pikepdf.Stream(pdf, b'q\n'), prepend=True)
+        pagina.contents_add(pikepdf.Stream(pdf, b'Q\nq 1 0 0 1 %.4f %.4f cm %s Do Q\n' % (x0, y0, str(nome).encode())))
+
+
 def main():
     dados = json.load(sys.stdin)
     pagina = folha(dados)
     with pikepdf.open(dados['entrada']) as pdf, pikepdf.open(io.BytesIO(pagina)) as assin:
+        if dados.get('carimbo', True):
+            carimbar(pdf, dados)
         pdf.pages.extend(assin.pages)
         pdf.save(dados['saida'])
         total = len(pdf.pages)
-    json.dump({'paginas': total}, sys.stdout)
+        folhas = len(assin.pages)
+    json.dump({'paginas': total, 'paginas_folha': folhas}, sys.stdout)
 
 
 if __name__ == '__main__':
