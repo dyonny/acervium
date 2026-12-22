@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AssinaturaVolume;
 use App\Models\Orgao;
+use App\Servicos\Assinatura\AssinaturaToque;
 use Illuminate\View\View;
 
 /**
@@ -18,17 +19,17 @@ class VerificarAssinaturaController extends Controller
         $assinatura = AssinaturaVolume::query()->with('volume.dossie:id,codigo,orgao_id')->where('codigo', $codigo)->first();
         abort_if($assinatura === null || $assinatura->volume?->dossie === null, 404);
 
-        // As assinaturas que estão na folha deste PDF: a desta conferência e as anteriores do mesmo volume.
-        $doVolume = AssinaturaVolume::query()->where('volume_id', $assinatura->volume_id)->orderBy('assinado_em')->orderBy('id')
-            ->get(['id', 'nome', 'papel', 'assinado_em']);
-        $posicao = $doVolume->search(fn (AssinaturaVolume $a) => $a->id === $assinatura->id);
+        // As assinaturas que estão na folha deste PDF: a desta conferência e as anteriores ainda ativas quando ele foi
+        // gerado. As que foram canceladas depois aparecem marcadas como canceladas.
+        $nestePdf = AssinaturaToque::naVersaoDe($assinatura);
+        $depois = AssinaturaVolume::query()->ativas()->where('volume_id', $assinatura->volume_id)->where('id', '>', $assinatura->id)->count();
 
         return view('publico.verificar-assinatura', [
             'assinatura' => $assinatura,
             'documento' => $assinatura->volume->dossie->codigo.' · volume '.$assinatura->volume->numero_volume,
             'orgao' => (string) (Orgao::query()->whereKey($assinatura->volume->dossie->orgao_id)->value('nome') ?? ''),
-            'nestePdf' => $doVolume->slice(0, $posicao + 1)->values(),
-            'depois' => $doVolume->count() - $posicao - 1,
+            'nestePdf' => $nestePdf,
+            'depois' => $depois,
         ]);
     }
 }

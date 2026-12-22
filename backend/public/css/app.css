@@ -443,3 +443,13 @@
 .versoes a[aria-current="page"] { background: var(--acv-texto-2); color: #fff; }
 .versoes a:focus-visible { outline: 2px solid var(--acv-texto-2); outline-offset: -3px; }
 .assin-links { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Cancelamento de assinatura (leitor) */
+.assin-cancelar { margin-top: 4px; font-size: 13px; }
+.assin-cancelar summary { cursor: pointer; color: var(--acv-texto-suave); text-decoration: underline; width: fit-content; }
+.assin-cancelar form { margin-top: 8px; padding: 10px; border: 1px solid var(--acv-linha); border-radius: var(--acv-raio); background: var(--acv-fundo); }
+.assin-cancelar textarea { width: 100%; font: inherit; }
+.assin-canceladas { margin: 0 0 10px; font-size: 13px; }
+.assin-canceladas summary { cursor: pointer; font-weight: 600; color: var(--acv-texto-2); }
+.assin-canceladas .assin-lista li { opacity: .85; }
+.assin-canceladas .assin-lista b { text-decoration: line-through; }

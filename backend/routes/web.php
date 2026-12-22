@@ -118,6 +118,7 @@ Route::middleware(['auth', 'orgao', 'segundo.fator'])->group(function () {
     });
     // Assinatura por toque: desenhar e confirmar com a senha; baixar a versão assinada (PDF do volume + folha de assinaturas).
     Route::post('/acervo/processos/{codigo}/volumes/{numero}/assinar', [\App\Http\Controllers\LeitorController::class, 'assinar'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->middleware('throttle:10,1,assinar')->name('leitor.assinar');
+    Route::post('/acervo/processos/{codigo}/volumes/{numero}/assinaturas/{assinatura}/cancelar', [\App\Http\Controllers\LeitorController::class, 'cancelarAssinatura'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}', 'assinatura' => '[0-9]{1,10}'])->middleware('throttle:10,1,cancelar-assinatura')->name('leitor.assinatura.cancelar');
     Route::get('/acervo/processos/{codigo}/volumes/{numero}/assinado', [\App\Http\Controllers\LeitorController::class, 'pdfAssinado'])->where(['codigo' => '[A-Za-z0-9-]{4,30}', 'numero' => '[0-9]{1,4}'])->middleware('throttle:60,1,pdf-assinado')->name('leitor.assinado');
     Route::get('/enviar', [\App\Http\Controllers\CapturaController::class, 'index'])->name('captura');
     // Digitalização: escanear primeiro, conferir depois (fila de captura com OCR e campos sugeridos).

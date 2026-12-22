@@ -41,9 +41,12 @@ class LeitorController extends Controller
         Auditoria::registrar($request->user()->id, 'dossie.visualizado', 'dossie:'.$dossie->codigo, ['volume' => $volume->numero_volume, 'tela' => 'leitor'], $request->ip(), $request->userAgent());
 
         $temPdf = $this->arquivo($volume) !== null;
-        $assinaturas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')
-            ->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em', 'caminho_pdf', 'paginas_pdf', 'paginas_folha']);
+        $todas = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')
+            ->get(['id', 'usuario_id', 'nome', 'papel', 'codigo', 'assinado_em', 'caminho_pdf', 'paginas_pdf', 'paginas_folha', 'cancelada_em', 'motivo_cancelamento']);
+        $assinaturas = $todas->reject->cancelada()->values();
         $ultima = $assinaturas->last();
+        // A versão mais nova pode ainda trazer, na folha, a assinatura de alguém que cancelou depois: avisa na tela.
+        $canceladasNaVersao = $ultima ? AssinaturaToque::naVersaoDe($ultima)->filter->cancelada()->values() : collect();
         // Como nas plataformas de assinatura: com assinatura, a tela mostra a versão assinada; o original certificado
         // continua a um clique ("Original certificado"), sem alteração.
         $temAssinada = $ultima !== null && Storage::disk('local')->exists($ultima->caminho_pdf);
@@ -77,6 +80,9 @@ class LeitorController extends Controller
             'temAssinada' => $temAssinada,
             'versaoAssinada' => $versaoAssinada,
             'assinaturas' => $assinaturas,
+            'canceladas' => $todas->filter->cancelada()->values(),
+            'canceladasNaVersao' => $canceladasNaVersao,
+            'podeCancelar' => $assinaturas->mapWithKeys(fn (AssinaturaVolume $a) => [$a->id => AssinaturaToque::podeCancelar($a, $request->user())]),
             'podeAssinar' => $temPdf && AssinaturaToque::aceitaAssinatura($volume) && ! $assinaturas->contains('usuario_id', $request->user()->id),
         ]);
     }
@@ -121,11 +127,33 @@ class LeitorController extends Controller
         return $voltar->with('status', 'Assinatura registrada. A versão assinada já pode ser baixada.');
     }
 
+    /** Cancela uma assinatura do volume (motivo e senha de quem cancela); nada é apagado. */
+    public function cancelarAssinatura(Request $request, AssinaturaToque $servico, string $codigo, int $numero, int $assinatura): RedirectResponse
+    {
+        $volume = $this->volume($request, $codigo, $numero);
+        $registro = AssinaturaVolume::query()->where('volume_id', $volume->id)->findOrFail($assinatura);
+        $dados = $request->validate([
+            'motivo' => ['required', 'string', 'min:5', 'max:500'],
+            'senha_cancelar' => ['required', 'string', 'max:255'],
+        ], [], ['motivo' => 'motivo do cancelamento', 'senha_cancelar' => 'senha']);
+        $voltar = redirect()->route('leitor', ['codigo' => $codigo, 'volume' => $numero]);
+        if (! Hash::check($dados['senha_cancelar'], (string) $request->user()->password)) {
+            return $voltar->withErrors(['assinatura' => 'A senha não confere. A assinatura não foi cancelada.']);
+        }
+        try {
+            $servico->cancelar($registro, $request->user(), $dados['motivo'], $request->ip(), $request->userAgent());
+        } catch (RegraArquivistica $e) {
+            return $voltar->withErrors(['assinatura' => $e->getMessage()]);
+        }
+
+        return $voltar->with('status', 'Assinatura de '.$registro->nome.' cancelada. Ela continua no histórico, marcada como cancelada.');
+    }
+
     /** Versão assinada mais recente (o PDF do volume com a folha de todas as assinaturas até agora). */
     public function pdfAssinado(Request $request, string $codigo, int $numero): StreamedResponse
     {
         $volume = $this->volume($request, $codigo, $numero);
-        $ultima = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderByDesc('assinado_em')->orderByDesc('id')->first();
+        $ultima = AssinaturaVolume::query()->ativas()->where('volume_id', $volume->id)->orderByDesc('assinado_em')->orderByDesc('id')->first();
         abort_if($ultima === null || ! Storage::disk('local')->exists($ultima->caminho_pdf), 404);
         Auditoria::registrar($request->user()->id, 'volume.pdf_assinado_aberto', 'volume:'.$volume->id, ['dossie' => $volume->dossie->codigo ?? $codigo, 'volume' => $numero, 'hash_pdf' => $ultima->hash_pdf], $request->ip(), $request->userAgent());
 

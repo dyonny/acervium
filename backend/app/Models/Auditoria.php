@@ -22,7 +22,7 @@ class Auditoria extends Model
         // pedir descarte e mudar configuração, além das etapas de captura e certificação.
         'dossies.listado', 'dossie.visualizado', 'dossie.negado', 'dossie.nao_encontrado', 'busca.folhas',
         'documento.baixado', 'metadado.alterado', 'exportacao', 'descarte.pedido', 'descarte.recusado',
-        'configuracao.alterada', 'volume.justificado', 'volume.certificado', 'volume.assinado', 'volume.pdf_assinado_aberto', 'volume.juntada', 'ocr.resultado',
+        'configuracao.alterada', 'volume.justificado', 'volume.certificado', 'volume.assinado', 'volume.pdf_assinado_aberto', 'assinatura.cancelada', 'volume.juntada', 'ocr.resultado',
         // Seções 12 e 13: gestão do contrato, custódia do original, LAI, estações e assistente.
         'imagem.controle', 'amostragem.sorteada', 'amostragem.decidida', 'original.retirado', 'original.devolvido',
         'dossie.congelado', 'dossie.liberado', 'relacao.consultada', 'lai.pedido', 'lai.prorrogado', 'lai.respondido',
