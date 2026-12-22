@@ -135,7 +135,7 @@
             + (EX.ano ? '<button type="button" class="btn btn-secundario btn-sm" data-ano="">Ver todos os anos</button>' : '') + '</div>'
             + '<div class="ex-barras" role="group" aria-label="Filtrar por ano">' + ys.map(function (y) {
                 var n = c[y] || 0;
-                return '<button type="button" class="ex-barra-ano' + (EX.ano && EX.ano !== y ? ' apagada' : '') + '" data-ano="' + y + '" aria-pressed="' + (EX.ano === y) + '" aria-label="' + y + ': ' + fmt(n) + ' volumes" title="' + y + ': ' + fmt(n) + '"><i style="height:' + Math.round(n / mx * 100) + '%"></i></button>';
+                return '<button type="button" class="ex-barra-ano' + (EX.ano && EX.ano !== y ? ' apagada' : '') + '" data-ano="' + y + '" aria-pressed="' + (EX.ano === y) + '" aria-label="' + y + ': ' + fmt(n) + ' volumes" title="' + y + ': ' + fmt(n) + '"><i data-alt="' + Math.round(n / mx * 100) + '"></i></button>';
             }).join('') + '</div><div class="ex-anos" aria-hidden="true">' + ys.map(function (y) { return '<span>' + (y === ini || y === fim || y % 5 === 0 ? y : '') + '</span>'; }).join('') + '</div>';
     };
 
@@ -156,7 +156,7 @@
 
     var linha = function (d, i) {
         var sub = esc(d.c) + (d.nv > 1 ? ' · vol. ' + d.v : '') + ' · ' + esc(nomeSec(d.sec)) + (d.cx ? ' · caixa ' + esc(d.cx) : '');
-        return '<div role="option" id="ex-op-' + i + '" aria-selected="' + (i === EX.act) + '" class="ex-linha' + (i === EX.act ? ' ativa' : '') + '" data-i="' + i + '" style="top:' + (i * ALT) + 'px">'
+        return '<div role="option" id="ex-op-' + i + '" aria-selected="' + (i === EX.act) + '" class="ex-linha' + (i === EX.act ? ' ativa' : '') + '" data-i="' + i + '">'
             + '<span class="ex-tipo" aria-hidden="true">' + esc((d.tp || '?').charAt(0)) + '</span>'
             + '<span class="ex-ti"><b>' + esc(d.t) + '</b><small>' + sub + '</small></span>'
             + '<span class="ex-corta">' + esc(d.tp) + '</span><span class="num">' + d.ano + '</span><span class="num">' + fmt(d.pg) + '</span>'
@@ -180,6 +180,10 @@
         var html = '';
         for (var i = a; i < b; i++) { html += linha(F[i], i); }
         linhas.innerHTML = html;
+        // A CSP do site bloqueia style="" no HTML; a posição de cada linha vai pelo CSSOM, que ela permite.
+        Array.prototype.forEach.call(linhas.querySelectorAll('.ex-linha'), function (el) {
+            el.style.top = (parseInt(el.getAttribute('data-i'), 10) * ALT) + 'px';
+        });
     };
 
     var textoCache = {}, textoTimer = null;
@@ -225,6 +229,10 @@
         var foco = document.activeElement, idFoco = foco && foco.getAttribute && (foco.getAttribute('data-sec') || foco.getAttribute('data-cls') || foco.getAttribute('data-tipo') || foco.getAttribute('data-st') || foco.getAttribute('data-sig'));
         $('ex-lado').innerHTML = lado();
         $('ex-hist').innerHTML = historico();
+        // Altura das barras do gráfico pelo CSSOM (a CSP bloqueia style="" no HTML).
+        Array.prototype.forEach.call($('ex-hist').querySelectorAll('i[data-alt]'), function (el) {
+            el.style.height = el.getAttribute('data-alt') + '%';
+        });
         $('ex-migalhas').innerHTML = migalhas();
         visoes();
         desenhar();
