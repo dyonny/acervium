@@ -86,6 +86,7 @@ class AssinaturaToqueTest extends TestCase
         Storage::disk('local')->assertExists([$a->caminho_imagem, $a->caminho_pdf]);
         $this->assertSame($a->hash_pdf, hash('sha256', Storage::disk('local')->get($a->caminho_pdf)));
         $this->assertSame(route('assinatura.verificar', $a->codigo), self::$chamadas[0]['url_verificacao']);
+        $this->assertSame('PLATAFORMA ACERVIUM, OPERADA POR EVORIUN CAPACITAÇÃO E SOLUÇÕES DIGITAIS LTDA., CNPJ XX.XXX.XXX/XXXX-XX', self::$chamadas[0]['plataforma']);
         $this->assertSame(1, Auditoria::query()->where('acao', 'volume.assinado')->where('alvo', 'volume:'.$a->volume_id)->count());
 
         $this->como($gestora)->get(route('leitor', 'PA-0123-2014'))->assertOk()
@@ -186,7 +187,7 @@ class AssinaturaToqueTest extends TestCase
         auth()->logout();
         $this->get(route('assinatura.verificar', $a->codigo))->assertOk()
             ->assertSee('Assinatura válida')->assertSee('PA-0123-2014 · volume 1')->assertSee($gestora->name)
-            ->assertSee($a->hash_pdf)->assertDontSee('Reforma da Escola Municipal Dom Pedro II');
+            ->assertSee($a->hash_pdf)->assertSee('PLATAFORMA ACERVIUM, OPERADA POR EVORIUN')->assertDontSee('Reforma da Escola Municipal Dom Pedro II');
         $this->get('/verificar/assinatura/'.str_repeat('x', 40))->assertNotFound();
     }
 

@@ -50,6 +50,13 @@ class AssinaturaToque
         return null;
     }
 
+    /** Identificação da plataforma na folha de assinaturas e na conferência pública. */
+    public static function plataforma(): string
+    {
+        return sprintf('PLATAFORMA ACERVIUM, OPERADA POR %s, CNPJ %s',
+            (string) config('acervium.assinatura.operadora_nome'), (string) config('acervium.assinatura.operadora_cnpj'));
+    }
+
     /** Papel de quem assina, como aparece no sistema (perfil do órgão ou equipe da plataforma). */
     public static function papel(User $usuario): string
     {
@@ -99,6 +106,7 @@ class AssinaturaToque
                     'orgao' => (string) (Orgao::query()->whereKey($volume->dossie->orgao_id)->value('nome') ?? ''),
                     'hash_base' => $hashBase,
                     'url_verificacao' => route('assinatura.verificar', $codigo),
+                    'plataforma' => self::plataforma(),
                     'assinaturas' => $assinaturas,
                 ]);
                 if (! $disco->exists($pdf)) {
