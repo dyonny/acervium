@@ -110,7 +110,7 @@
             </dl>
             <h2 id="t-assinaturas">Assinaturas</h2>
             @if (session('status'))<p class="aviso ok" role="status">{{ session('status') }}</p>@endif
-            @foreach (['assinatura', 'desenho', 'senha'] as $campo)
+            @foreach (['assinatura', 'desenho', 'senha', 'motivo', 'senha_cancelar'] as $campo)
                 @error($campo)<p class="aviso erro" role="alert">{{ $message }}</p>@enderror
             @endforeach
             @if ($assinaturas->isEmpty())
@@ -118,15 +118,47 @@
             @else
                 <ul class="assin-lista">
                     @foreach ($assinaturas as $a)
-                        <li><b>{{ $a->nome }}</b><span>{{ $a->papel }} · {{ $a->assinado_em->format('d/m/Y H:i') }}</span></li>
+                        <li><b>{{ $a->nome }}</b><span>{{ $a->papel }} · {{ $a->assinado_em->format('d/m/Y H:i') }}</span>
+                            @if ($podeCancelar[$a->id] ?? false)
+                                <details class="assin-cancelar">
+                                    <summary>Cancelar assinatura</summary>
+                                    <form method="post" action="{{ route('leitor.assinatura.cancelar', [$dossie->codigo, $volume->numero_volume, $a->id]) }}">
+                                        @csrf
+                                        <p class="ajuda">A assinatura não é apagada: fica no histórico como cancelada, e a conferência pelo QR passa a mostrar o cancelamento.{{ $a->usuario_id === auth()->id() ? ' Depois você pode assinar de novo.' : '' }}</p>
+                                        <div class="campo">
+                                            <label for="motivo-{{ $a->id }}">Motivo do cancelamento</label>
+                                            <textarea name="motivo" id="motivo-{{ $a->id }}" rows="2" minlength="5" maxlength="500" required></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="senha-cancelar-{{ $a->id }}">Sua senha, para confirmar</label>
+                                            <input type="password" name="senha_cancelar" id="senha-cancelar-{{ $a->id }}" autocomplete="current-password" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-secundario btn-sm">Cancelar a assinatura de {{ $a->nome }}</button>
+                                    </form>
+                                </details>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
+                @if ($versaoAssinada && $canceladasNaVersao->isNotEmpty())
+                    <p class="aviso info">Esta versão ainda traz, na folha de assinaturas, {{ $canceladasNaVersao->count() === 1 ? 'a assinatura cancelada de' : 'as assinaturas canceladas de' }} {{ $canceladasNaVersao->pluck('nome')->join(', ', ' e ') }}. A conferência pelo QR mostra o cancelamento; a próxima assinatura gera uma versão sem {{ $canceladasNaVersao->count() === 1 ? 'ela' : 'elas' }}.</p>
+                @endif
                 <p class="assin-links">
                     @if ($versaoAssinada)
                         <a class="btn btn-secundario btn-sm" href="{{ route('leitor', [$dossie->codigo, 'volume' => $volume->numero_volume, 'folha' => 'assinaturas']) }}" data-ir-folha="assinaturas">Ver a folha de assinaturas</a>
                     @endif
                     <a class="btn btn-secundario btn-sm" href="{{ route('leitor.assinado', [$dossie->codigo, $volume->numero_volume]) }}" target="_blank" rel="noopener">Baixar versão assinada</a>
                 </p>
+            @endif
+            @if ($canceladas->isNotEmpty())
+                <details class="assin-canceladas">
+                    <summary>Assinaturas canceladas ({{ $canceladas->count() }})</summary>
+                    <ul class="assin-lista">
+                        @foreach ($canceladas as $c)
+                            <li><b>{{ $c->nome }}</b><span>{{ $c->papel }} · assinada em {{ $c->assinado_em->format('d/m/Y H:i') }} · cancelada em {{ $c->cancelada_em->format('d/m/Y H:i') }}</span><span>Motivo: {{ $c->motivo_cancelamento }}</span></li>
+                        @endforeach
+                    </ul>
+                </details>
             @endif
             @if ($podeAssinar)
                 <p><button type="button" class="btn btn-destaque btn-sm" id="assin-abrir" hidden>Assinar este volume</button></p>

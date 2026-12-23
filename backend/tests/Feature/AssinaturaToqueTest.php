@@ -67,6 +67,99 @@ class AssinaturaToqueTest extends TestCase
         return $this->como($u)->post(route('leitor.assinar', [$codigo, $volume]), $dados + ['desenho' => $this->desenho(), 'senha' => 'password']);
     }
 
+    private function cancelar(User $u, AssinaturaVolume $a, array $dados = [])
+    {
+        return $this->como($u)->post(route('leitor.assinatura.cancelar', ['PA-0123-2014', 1, $a->id]), $dados + ['motivo' => 'Assinatura feita para teste', 'senha_cancelar' => 'password']);
+    }
+
+    public function test_quem_assinou_cancela_e_pode_assinar_de_novo(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $primeira = AssinaturaVolume::query()->sole();
+
+        $this->cancelar($gestora, $primeira)->assertSessionHasNoErrors()->assertSessionHas('status');
+        $primeira->refresh();
+        $this->assertTrue($primeira->cancelada());
+        $this->assertSame($gestora->id, $primeira->cancelada_por);
+        $this->assertSame('Assinatura feita para teste', $primeira->motivo_cancelamento);
+        Storage::disk('local')->assertExists([$primeira->caminho_imagem, $primeira->caminho_pdf]);
+        $this->assertSame(1, Auditoria::query()->where('acao', 'assinatura.cancelada')->count());
+
+        // Sem assinatura ativa, a tela volta ao original certificado e oferece assinar de novo.
+        $this->como($gestora)->get(route('leitor', 'PA-0123-2014'))->assertOk()
+            ->assertSee(route('leitor.pdf', ['PA-0123-2014', 1]).'#page=1', false)->assertDontSee('Versão assinada')
+            ->assertSee('Assinaturas canceladas (1)')->assertSee('Motivo: Assinatura feita para teste')->assertSee('Assinar este volume');
+        $this->como($gestora)->get(route('leitor.assinado', ['PA-0123-2014', 1]))->assertNotFound();
+
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $nova = AssinaturaVolume::query()->ativas()->sole();
+        $this->assertNotSame($primeira->id, $nova->id);
+        $this->assertCount(1, self::$chamadas[1]['assinaturas'], 'a versão nova não leva a assinatura cancelada');
+        $this->assertStringEndsWith('-assinado-2.pdf', $nova->caminho_pdf);
+
+        // A conferência pelo QR da versão antiga mostra o cancelamento.
+        auth()->logout();
+        $this->get(route('assinatura.verificar', $primeira->codigo))->assertOk()
+            ->assertSee('Assinatura cancelada')->assertSee('Motivo: Assinatura feita para teste')->assertDontSee('Assinatura válida');
+        $this->get(route('assinatura.verificar', $nova->codigo))->assertOk()->assertSee('Assinatura válida');
+    }
+
+    public function test_gestora_e_admin_cancelam_a_de_outra_pessoa_e_os_demais_nao(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $comissao = $this->usuario('comissao');
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $a = AssinaturaVolume::query()->sole();
+
+        $this->como($comissao)->get(route('leitor', 'PA-0123-2014'))->assertOk()->assertDontSee('Cancelar assinatura');
+        $this->cancelar($comissao, $a)->assertSessionHasErrors(['assinatura' => 'Só quem assinou, a gestora ou o administrador podem cancelar esta assinatura.']);
+        $this->assertFalse($a->refresh()->cancelada());
+
+        $admin = $this->usuario('admin');
+        $this->como($admin)->get(route('leitor', 'PA-0123-2014'))->assertOk()->assertSee('Cancelar a assinatura de '.$gestora->name);
+        $this->cancelar($admin, $a)->assertSessionHasNoErrors();
+        $this->assertSame($admin->id, $a->refresh()->cancelada_por);
+    }
+
+    public function test_cancelar_exige_senha_e_motivo_e_so_uma_vez(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $a = AssinaturaVolume::query()->sole();
+
+        $this->cancelar($gestora, $a, ['senha_cancelar' => 'errada'])->assertSessionHasErrors('assinatura');
+        $this->cancelar($gestora, $a, ['motivo' => ''])->assertSessionHasErrors('motivo');
+        $this->assertFalse($a->refresh()->cancelada());
+
+        $this->cancelar($gestora, $a)->assertSessionHasNoErrors();
+        $this->cancelar($gestora, $a, ['motivo' => 'De novo, outro motivo'])->assertSessionHasErrors(['assinatura' => 'Esta assinatura já foi cancelada.']);
+        $this->assertSame('Assinatura feita para teste', $a->refresh()->motivo_cancelamento);
+
+        // Cancelada, continua imutável: nem o motivo muda, nem dá para apagar.
+        $this->expectException(LogicException::class);
+        $a->update(['motivo_cancelamento' => 'Outro']);
+    }
+
+    public function test_versao_mais_nova_com_assinatura_cancelada_depois_avisa_na_tela_e_na_conferencia(): void
+    {
+        $gestora = $this->usuario('gestora');
+        $admin = $this->usuario('admin');
+        $this->assinar($gestora)->assertSessionHasNoErrors();
+        $this->assinar($admin)->assertSessionHasNoErrors();
+        [$daGestora, $doAdmin] = AssinaturaVolume::query()->orderBy('id')->get()->all();
+
+        $this->travel(5)->minutes();
+        $this->cancelar($gestora, $daGestora)->assertSessionHasNoErrors();
+
+        $this->como($admin)->get(route('leitor', 'PA-0123-2014'))->assertOk()
+            ->assertSee(route('leitor.assinado', ['PA-0123-2014', 1]).'#page=1', false)
+            ->assertSee('Esta versão ainda traz, na folha de assinaturas, a assinatura cancelada de')->assertSee($gestora->name);
+        auth()->logout();
+        $this->get(route('assinatura.verificar', $doAdmin->codigo))->assertOk()
+            ->assertSee('Assinatura válida')->assertSee($gestora->name)->assertSee('CANCELADA em');
+    }
+
     public function test_assina_gera_versao_assinada_e_mantem_o_original(): void
     {
         $gestora = $this->usuario('gestora');

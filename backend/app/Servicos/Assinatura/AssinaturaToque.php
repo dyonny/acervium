@@ -76,7 +76,7 @@ class AssinaturaToque
                 throw new RegraArquivistica('Só volumes certificados ou arquivados sem certificação podem ser assinados: os outros ainda podem mudar.');
             }
             $base = self::arquivoBase($volume) ?? throw new RegraArquivistica('O PDF deste volume não está no servidor: não há o que assinar.');
-            if (AssinaturaVolume::query()->where('volume_id', $volume->id)->where('usuario_id', $usuario->id)->exists()) {
+            if (AssinaturaVolume::query()->ativas()->where('volume_id', $volume->id)->where('usuario_id', $usuario->id)->exists()) {
                 throw new RegraArquivistica('Você já assinou este volume.');
             }
 
@@ -84,8 +84,10 @@ class AssinaturaToque
             $codigo = Str::random(40);
             $pasta = 'assinaturas/'.$volume->id;
             $imagem = $pasta.'/'.$codigo.'.png';
-            $anteriores = AssinaturaVolume::query()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')->get();
-            $pdf = sprintf('%s/%s-V%d-assinado-%d.pdf', $pasta, $volume->dossie->codigo, $volume->numero_volume, $anteriores->count() + 1);
+            // A versão nova leva só as assinaturas ativas; as canceladas ficam no histórico, fora do PDF.
+            $anteriores = AssinaturaVolume::query()->ativas()->where('volume_id', $volume->id)->orderBy('assinado_em')->orderBy('id')->get();
+            $versao = AssinaturaVolume::query()->where('volume_id', $volume->id)->count() + 1;
+            $pdf = sprintf('%s/%s-V%d-assinado-%d.pdf', $pasta, $volume->dossie->codigo, $volume->numero_volume, $versao);
             $agora = Carbon::now();
             $nome = (string) $usuario->name;
             $papel = self::papel($usuario);
@@ -141,6 +143,55 @@ class AssinaturaToque
 
             return $assinatura;
         });
+    }
+
+    /** Quem assinou cancela a própria assinatura; gestora e admin do órgão cancelam a de qualquer pessoa. */
+    public static function podeCancelar(AssinaturaVolume $assinatura, User $usuario): bool
+    {
+        return ! $assinatura->cancelada()
+            && ($assinatura->usuario_id === $usuario->id || in_array($usuario->perfil, ['gestora', 'admin'], true));
+    }
+
+    /**
+     * Cancela uma assinatura: nada é apagado (o desenho, as versões em PDF e o registro continuam); a assinatura
+     * fica marcada como cancelada, a conferência pública mostra o cancelamento e a pessoa pode assinar de novo.
+     */
+    public function cancelar(AssinaturaVolume $assinatura, User $usuario, string $motivo, ?string $ip = null, ?string $userAgent = null): AssinaturaVolume
+    {
+        $motivo = trim(preg_replace('/\s+/u', ' ', $motivo) ?? '');
+        if (mb_strlen($motivo) < 5) {
+            throw new RegraArquivistica('Escreva o motivo do cancelamento.');
+        }
+
+        return DB::transaction(function () use ($assinatura, $usuario, $motivo, $ip, $userAgent) {
+            Volume::query()->lockForUpdate()->findOrFail($assinatura->volume_id);
+            $assinatura = AssinaturaVolume::query()->lockForUpdate()->findOrFail($assinatura->id);
+            if ($assinatura->cancelada()) {
+                throw new RegraArquivistica('Esta assinatura já foi cancelada.');
+            }
+            if (! self::podeCancelar($assinatura, $usuario)) {
+                throw new RegraArquivistica('Só quem assinou, a gestora ou o administrador podem cancelar esta assinatura.');
+            }
+            $assinatura->forceFill([
+                'cancelada_em' => Carbon::now(),
+                'cancelada_por' => $usuario->id,
+                'motivo_cancelamento' => mb_substr($motivo, 0, 500),
+            ])->save();
+            Auditoria::registrar($usuario->id, 'assinatura.cancelada', 'volume:'.$assinatura->volume_id, [
+                'codigo' => mb_substr($assinatura->codigo, 0, 8), 'assinante' => $assinatura->usuario_id,
+                'propria' => $assinatura->usuario_id === $usuario->id, 'motivo' => mb_substr($motivo, 0, 200),
+            ], $ip, $userAgent);
+
+            return $assinatura;
+        });
+    }
+
+    /** Assinaturas que estão na folha da versão gerada por esta assinatura: as anteriores ainda ativas naquele momento. */
+    public static function naVersaoDe(AssinaturaVolume $assinatura): \Illuminate\Support\Collection
+    {
+        return AssinaturaVolume::query()->where('volume_id', $assinatura->volume_id)->where('id', '<=', $assinatura->id)
+            ->where(fn ($q) => $q->whereNull('cancelada_em')->orWhere('cancelada_em', '>', $assinatura->assinado_em)->orWhere('id', $assinatura->id))
+            ->orderBy('assinado_em')->orderBy('id')->get();
     }
 
     /** O desenho chega como data URL PNG; confere formato, tamanho e dimensões antes de gravar. */
